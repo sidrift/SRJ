@@ -1,0 +1,29 @@
+# BUILD
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+
+WORKDIR /src
+
+# Copy source code
+COPY . .
+
+# Restore dependencies
+RUN dotnet restore src/srj.Blazor/srj.Blazor.csproj
+
+# Publish Blazor
+RUN dotnet publish src/srj.Blazor/srj.Blazor.csproj \
+    -c Release \
+    -o /app/publish \
+    --no-restore
+
+# RUNTIME
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
+
+WORKDIR /app
+
+COPY --from=build /app/publish .
+
+ENV ASPNETCORE_HTTP_PORTS=8080
+
+EXPOSE 8080
+
+ENTRYPOINT ["dotnet", "srj.Blazor.dll"]

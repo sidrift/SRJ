@@ -13,12 +13,14 @@ public class JewelryItem
     public long CategoryId { get; set; }
     public ItemCategory Category { get; set; } = null!;
 
+    public bool IsSold { get; set; }
+
     // Common
     public decimal WeightInGrams { get; set; }
 
     public decimal PurityInPercentage { get; set; }
 
-    public string BarcodeImageUrl { get; set; } = string.Empty;
+    public string? BarcodeFilePath { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; }
 

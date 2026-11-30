@@ -12,10 +12,15 @@ namespace TheSRJProject.Controller.Gold;
 public class GoldJewelryItemController : ControllerBase
 {
     private readonly IGoldJewelryItemService _itemService;
+    private readonly ILogger<GoldJewelryItemController> _logger;
 
-    public GoldJewelryItemController(IGoldJewelryItemService itemService)
+    public GoldJewelryItemController(
+        IGoldJewelryItemService itemService,
+        ILogger<GoldJewelryItemController> logger
+    )
     {
         _itemService = itemService;
+        _logger = logger;
     }
 
     [HttpGet("{sku}")]
@@ -26,25 +31,20 @@ public class GoldJewelryItemController : ControllerBase
             var item = await _itemService.GetBySkuAsync(sku);
 
             if (item.Category?.Metal != Metal.Gold)
-                return BadRequest(new
-                {
-                    message = $"SKU '{sku}' is not a gold jewellery item."
-                });
+                return BadRequest(new { message = $"SKU '{sku}' is not a gold jewellery item." });
 
             return Ok(ToResponse(item));
         }
         catch (KeyNotFoundException ex)
         {
-            return NotFound(new
-            {
-                message = ex.Message
-            });
+            return NotFound(new { message = ex.Message });
         }
     }
 
     [HttpPost]
     public async Task<ActionResult<GoldJewelryDetailsResponse>> Create(
-        CreateGoldJewelryRequest request)
+        CreateGoldJewelryRequest request
+    )
     {
         try
         {
@@ -54,30 +54,24 @@ public class GoldJewelryItemController : ControllerBase
         }
         catch (KeyNotFoundException ex)
         {
-            return NotFound(new
-            {
-                message = ex.Message
-            });
+            return NotFound(new { message = ex.Message });
         }
         catch (InvalidOperationException ex)
         {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
+            return BadRequest(new { message = ex.Message });
         }
         catch (Exception ex)
         {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
+            _logger.LogError(ex, "Failed to create gold jewellery item.");
+
+            return StatusCode(500, new { message = ex.Message, details = ex.ToString() });
         }
     }
 
     [HttpPut]
     public async Task<ActionResult<GoldJewelryDetailsResponse>> Update(
-        UpdateGoldJewelryRequest request)
+        UpdateGoldJewelryRequest request
+    )
     {
         try
         {
@@ -87,24 +81,15 @@ public class GoldJewelryItemController : ControllerBase
         }
         catch (KeyNotFoundException ex)
         {
-            return NotFound(new
-            {
-                message = ex.Message
-            });
+            return NotFound(new { message = ex.Message });
         }
         catch (InvalidOperationException ex)
         {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
+            return BadRequest(new { message = ex.Message });
         }
         catch (Exception ex)
         {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
+            return BadRequest(new { message = ex.Message });
         }
     }
 
@@ -119,10 +104,7 @@ public class GoldJewelryItemController : ControllerBase
         }
         catch (KeyNotFoundException ex)
         {
-            return NotFound(new
-            {
-                message = ex.Message
-            });
+            return NotFound(new { message = ex.Message });
         }
     }
 
@@ -148,7 +130,7 @@ public class GoldJewelryItemController : ControllerBase
             MakingChargeWeight = item.MakingChargeWeight!.Value,
             HallMarkCharge = item.HallMarkCharge!.Value,
 
-            BarcodeImageUrl = item.BarcodeImageUrl
+            BarcodeFilePath = item.BarcodeFilePath,
         };
     }
 }

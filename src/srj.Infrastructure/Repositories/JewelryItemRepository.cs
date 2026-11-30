@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using srj.Application.Dtos.Commons;
 using srj.Application.Dtos.Request.Jewelery;
@@ -25,168 +26,243 @@ public class JewelryItemRepository : IJewelryItemRepository
 
     public async Task<JewelryItem?> GetBySkuAsync(string sku)
     {
-        return await _context.JewelryItems
-            .Include(x => x.Category)
+        return await _context
+            .JewelryItems.Include(x => x.Category)
             .FirstOrDefaultAsync(x => x.Sku == sku);
     }
 
     public async Task<List<JewelryItem>> GetAllAsync(Metal? metal = null, string? category = null)
     {
-        var query = _context.JewelryItems.AsNoTracking().AsQueryable();
+        var query = _context.JewelryItems.AsNoTracking().Include(x => x.Category).AsQueryable();
 
-        if (metal.HasValue) query = query.Where(x => x.Category.Metal == metal.Value);
+        if (metal.HasValue)
+            query = query.Where(x => x.Category.Metal == metal.Value);
 
         if (!string.IsNullOrWhiteSpace(category))
-            query = query.Where(x =>
-                x.Category.Name.ToLower().Contains(category.ToLower()));
+        {
+            var categorySearch = category.ToLower();
+
+            query = query.Where(x => x.Category.Name.ToLower().Contains(categorySearch));
+        }
 
         return await query.OrderByDescending(x => x.CreatedAt).ToListAsync();
     }
 
     public async Task<JewelryItem> CreateAsync(JewelryItem item)
     {
-        item.Id = Guid.NewGuid();
+        if (item.Id == Guid.Empty)
+            item.Id = Guid.NewGuid();
+
         item.CreatedAt = DateTime.UtcNow;
 
         _context.JewelryItems.Add(item);
+
         await _context.SaveChangesAsync();
+
         return item;
     }
 
     public async Task UpdateAsync(JewelryItem item)
     {
         _context.JewelryItems.Update(item);
+
         await _context.SaveChangesAsync();
     }
 
     public async Task DeleteBySkuAsync(string sku)
     {
-        var item = await _context.JewelryItems
-            .FirstOrDefaultAsync(x => x.Sku == sku);
+        var item = await _context.JewelryItems.FirstOrDefaultAsync(x => x.Sku == sku);
 
-        if (item == null) throw new KeyNotFoundException($"Jewelry item with SKU '{sku}' was not found.");
+        if (item == null)
+            throw new KeyNotFoundException($"Jewelry item with SKU '{sku}' was not found.");
 
         _context.JewelryItems.Remove(item);
+
         await _context.SaveChangesAsync();
     }
 
     public async Task<bool> HasItemsByCategoryIdAsync(long categoryId)
     {
-        return await _context.JewelryItems
-            .AnyAsync(x => x.CategoryId == categoryId);
+        return await _context.JewelryItems.AnyAsync(x => x.CategoryId == categoryId);
     }
 
-   public async Task<PagedResponse<JewelryListResponse>> SearchAsync(JewelrySearchRequest request)
-{
-    var query = _context.JewelryItems
-        .AsNoTracking()
-        .Include(x => x.Category)
-        .AsQueryable();
-
-    // SKU
-    if (!string.IsNullOrWhiteSpace(request.Sku))
+    public async Task<PagedResponse<JewelryListResponse>> SearchAsync(JewelrySearchRequest request)
     {
-        query = query.Where(x =>
-            x.Sku.ToLower().Contains(request.Sku.ToLower()));
-    }
+        var query = _context.JewelryItems.AsNoTracking().Include(x => x.Category).AsQueryable();
 
-    // Category
-    if (request.CategoryId.HasValue)
-    {
-        query = query.Where(x =>
-            x.CategoryId == request.CategoryId.Value);
-    }
-
-    // Metal
-    if (request.Metal.HasValue)
-    {
-        query = query.Where(x =>
-            x.Category.Metal == request.Metal.Value);
-    }
-
-    // Has Stones
-    if (request.HasStones.HasValue)
-    {
-        query = query.Where(x =>
-            x.HasStones == request.HasStones.Value);
-    }
-
-    // Purity
-    if (request.Purity.HasValue)
-    {
-        switch (request.PurityComparison)
+        // SKU
+        if (!string.IsNullOrWhiteSpace(request.Sku))
         {
-            case ComparisonType.GreaterThan:
-                query = query.Where(x =>
-                    x.PurityInPercentage > request.Purity.Value);
-                break;
+            var skuSearch = request.Sku.ToLower();
 
-            case ComparisonType.LessThan:
-                query = query.Where(x =>
-                    x.PurityInPercentage < request.Purity.Value);
-                break;
+            query = query.Where(x => x.Sku.ToLower().Contains(skuSearch));
+        }
 
-            default:
-                query = query.Where(x =>
-                    x.PurityInPercentage == request.Purity.Value);
-                break;
+        // Category
+        if (request.CategoryId.HasValue)
+            query = query.Where(x => x.CategoryId == request.CategoryId.Value);
+
+        // Metal
+        if (request.Metal.HasValue)
+            query = query.Where(x => x.Category.Metal == request.Metal.Value);
+
+        // Has Stones
+        if (request.HasStones.HasValue)
+            query = query.Where(x => x.HasStones == request.HasStones.Value);
+
+        // Purity
+        if (request.Purity.HasValue)
+            switch (request.PurityComparison)
+            {
+                case ComparisonType.GreaterThan:
+                    query = query.Where(x => x.PurityInPercentage > request.Purity.Value);
+                    break;
+
+                case ComparisonType.LessThan:
+                    query = query.Where(x => x.PurityInPercentage < request.Purity.Value);
+                    break;
+
+                default:
+                    query = query.Where(x => x.PurityInPercentage == request.Purity.Value);
+                    break;
+            }
+
+        // Weight
+        if (request.Weight.HasValue)
+            switch (request.WeightComparison)
+            {
+                case ComparisonType.GreaterThan:
+                    query = query.Where(x => x.WeightInGrams > request.Weight.Value);
+                    break;
+
+                case ComparisonType.LessThan:
+                    query = query.Where(x => x.WeightInGrams < request.Weight.Value);
+                    break;
+
+                default:
+                    query = query.Where(x => x.WeightInGrams == request.Weight.Value);
+                    break;
+            }
+
+        var totalRecords = await query.CountAsync();
+
+        var items = await query
+            .OrderByDescending(x => x.CreatedAt)
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .Select(x => new JewelryListResponse
+            {
+                Id = x.Id,
+                Sku = x.Sku,
+                CategoryId = x.CategoryId,
+                CategoryName = x.Category.Name,
+                Metal = x.Category.Metal,
+                WeightInGrams = x.WeightInGrams,
+                Purity = x.PurityInPercentage,
+                HasStones = x.HasStones,
+                StoneWeight = x.StoneWeight,
+                StonePrice = x.StonePrice,
+                HallMarkCharge = x.HallMarkCharge,
+                MakingChargeType = x.MakingChargeType,
+                MakingChargePercentage = x.MakingChargePercentage,
+                MakingChargeWeight = x.MakingChargeWeight,
+                CreatedAt = x.CreatedAt,
+            })
+            .ToListAsync();
+
+        return new PagedResponse<JewelryListResponse>
+        {
+            Items = items,
+            PageNumber = request.PageNumber,
+            PageSize = request.PageSize,
+            TotalCount = totalRecords,
+        };
+    }
+
+    public async Task<JewelryItem> CreateWithPrintJobAsync(JewelryItem item)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            if (item.Id == Guid.Empty)
+                item.Id = Guid.NewGuid();
+
+            item.CreatedAt = DateTime.UtcNow;
+
+            // Barcode will be generated by PrintAgent.
+            item.BarcodeFilePath = null;
+
+            _context.JewelryItems.Add(item);
+
+            var printJob = CreatePrintJob(item);
+            _context.PrintJobs.Add(printJob);
+
+            var outboxMessage = CreateOutboxMessage(printJob);
+            _context.OutboxMessages.Add(outboxMessage);
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return item;
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
         }
     }
 
-    // Weight
-    if (request.Weight.HasValue)
+    public async Task UpdateWithPrintJobAsync(JewelryItem item)
     {
-        switch (request.WeightComparison)
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        try
         {
-            case ComparisonType.GreaterThan:
-                query = query.Where(x =>
-                    x.WeightInGrams > request.Weight.Value);
-                break;
+            // Save the changed jewellery item.
+            _context.JewelryItems.Update(item);
 
-            case ComparisonType.LessThan:
-                query = query.Where(x =>
-                    x.WeightInGrams < request.Weight.Value);
-                break;
+            // Create a new print job for the updated weight.
+            var printJob = CreatePrintJob(item);
 
-            default:
-                query = query.Where(x =>
-                    x.WeightInGrams == request.Weight.Value);
-                break;
+            _context.PrintJobs.Add(printJob);
+
+            // Queue the print request through the transactional outbox.
+            var outboxMessage = CreateOutboxMessage(printJob);
+
+            _context.OutboxMessages.Add(outboxMessage);
+
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
         }
     }
 
-    var totalRecords = await query.CountAsync();
-
-    var items = await query
-        .OrderByDescending(x => x.CreatedAt)
-        .Skip((request.PageNumber - 1) * request.PageSize)
-        .Take(request.PageSize)
-        .Select(x => new JewelryListResponse
-        {
-            Id = x.Id,
-            Sku = x.Sku,
-            CategoryId = x.CategoryId,
-            CategoryName = x.Category.Name,
-            Metal = x.Category.Metal,
-            WeightInGrams = x.WeightInGrams,
-            Purity = x.PurityInPercentage,
-            HasStones = x.HasStones,
-            StoneWeight = x.StoneWeight,
-            StonePrice = x.StonePrice,
-            HallMarkCharge = x.HallMarkCharge,
-            MakingChargeType = x.MakingChargeType,
-            MakingChargePercentage = x.MakingChargePercentage,
-            MakingChargeWeight = x.MakingChargeWeight,
-            CreatedAt = x.CreatedAt
-        })
-        .ToListAsync();
-
-    return new PagedResponse<JewelryListResponse>
+    private static PrintJob CreatePrintJob(JewelryItem item)
     {
-        Items = items,
-        PageNumber = request.PageNumber,
-        PageSize = request.PageSize,
-        TotalCount = totalRecords
-    };
-}
+        return new PrintJob
+        {
+            Id = Guid.NewGuid(),
+            JewelryItemId = item.Id,
+            Sku = item.Sku,
+            Status = "Pending",
+            CreatedAt = DateTime.UtcNow,
+        };
+    }
+
+    private static OutboxMessage CreateOutboxMessage(PrintJob printJob)
+    {
+        return new OutboxMessage
+        {
+            Id = Guid.NewGuid(),
+            Type = "PrintJobRequested",
+            Payload = JsonSerializer.Serialize(new { PrintJobId = printJob.Id }),
+            CreatedAt = DateTime.UtcNow,
+        };
+    }
 }

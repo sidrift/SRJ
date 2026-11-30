@@ -12,10 +12,15 @@ namespace TheSRJProject.Controller.Silver;
 public class SilverJewelryItemController : ControllerBase
 {
     private readonly ISilverJewelryItemService _itemService;
+    private readonly ILogger<SilverJewelryItemController> _logger;
 
-    public SilverJewelryItemController(ISilverJewelryItemService itemService)
+    public SilverJewelryItemController(
+        ISilverJewelryItemService itemService,
+        ILogger<SilverJewelryItemController> logger
+    )
     {
         _itemService = itemService;
+        _logger = logger;
     }
 
     [HttpGet("{sku}")]
@@ -26,25 +31,20 @@ public class SilverJewelryItemController : ControllerBase
             var item = await _itemService.GetBySkuAsync(sku);
 
             if (item.Category?.Metal != Metal.Silver)
-                return BadRequest(new
-                {
-                    message = $"SKU '{sku}' is not a silver jewellery item."
-                });
+                return BadRequest(new { message = $"SKU '{sku}' is not a silver jewellery item." });
 
             return Ok(ToResponse(item));
         }
         catch (KeyNotFoundException ex)
         {
-            return NotFound(new
-            {
-                message = ex.Message
-            });
+            return NotFound(new { message = ex.Message });
         }
     }
 
     [HttpPost]
     public async Task<ActionResult<SilverJewelryDetailsResponse>> Create(
-        CreateSilverJewelryRequest request)
+        CreateSilverJewelryRequest request
+    )
     {
         try
         {
@@ -54,30 +54,24 @@ public class SilverJewelryItemController : ControllerBase
         }
         catch (KeyNotFoundException ex)
         {
-            return NotFound(new
-            {
-                message = ex.Message
-            });
+            return NotFound(new { message = ex.Message });
         }
         catch (InvalidOperationException ex)
         {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
+            return BadRequest(new { message = ex.Message });
         }
         catch (Exception ex)
         {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
+            _logger.LogError(ex, "Failed to create silver jewellery item.");
+
+            return StatusCode(500, new { message = ex.Message, details = ex.ToString() });
         }
     }
 
     [HttpPut]
     public async Task<ActionResult<SilverJewelryDetailsResponse>> Update(
-        UpdateSilverJewelryRequest request)
+        UpdateSilverJewelryRequest request
+    )
     {
         try
         {
@@ -87,24 +81,15 @@ public class SilverJewelryItemController : ControllerBase
         }
         catch (KeyNotFoundException ex)
         {
-            return NotFound(new
-            {
-                message = ex.Message
-            });
+            return NotFound(new { message = ex.Message });
         }
         catch (InvalidOperationException ex)
         {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
+            return BadRequest(new { message = ex.Message });
         }
         catch (Exception ex)
         {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
+            return BadRequest(new { message = ex.Message });
         }
     }
 
@@ -119,10 +104,7 @@ public class SilverJewelryItemController : ControllerBase
         }
         catch (KeyNotFoundException ex)
         {
-            return NotFound(new
-            {
-                message = ex.Message
-            });
+            return NotFound(new { message = ex.Message });
         }
     }
 
@@ -139,7 +121,7 @@ public class SilverJewelryItemController : ControllerBase
             Purity = item.PurityInPercentage,
             SilverMakingChargePerGram = item.SilverMakingChargePerGram ?? 0,
 
-            BarcodeImageUrl = item.BarcodeImageUrl
+            BarcodeFilePath = item.BarcodeFilePath,
         };
     }
 }

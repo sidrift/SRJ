@@ -100,20 +100,8 @@
 	@if (_itemLoaded) {
 		<EditForm EditContext = "_editContext">
 			<div class = "rate-card mt-3">
-
-				<!-- Barcode -->
-				@if (!string.IsNullOrWhiteSpace(BarcodeImageDataUrl))
-				{
-					<div class="barcode-section">
-						<img src="@BarcodeImageDataUrl"
-						     class="barcode-image"
-						     alt="Jewellery Barcode" />
-					</div>
-				}
-
-
 				@if (IsGold) {
-				<!-- GOLD DETAILS -->
+					<!-- GOLD DETAILS -->
 					<div class = "rate-section gold-section">
 						<!-- Category -->
 						<div class = "rate-section">
@@ -282,81 +270,81 @@
 						</div>
 					</div>
 				} else if (IsSilver) {
-				<!-- SILVER DETAILS -->
-					<div class = "rate-section silver-section">
-						<!-- Category -->
-						<div class = "rate-section">
-							<h5>
-								<i class = "bi bi-tags-fill">
-								</i>
-								Category
-							</h5>
-							<div class = "rate-field">
-								<label>
+					<!-- SILVER DETAILS -->
+						<div class = "rate-section silver-section">
+							<!-- Category -->
+							<div class = "rate-section">
+								<h5>
+									<i class = "bi bi-tags-fill">
+									</i>
 									Category
-								</label>
-								<InputSelect class = "form-select"
-								             @bind-Value = "_selectedCategoryId"
-								             @bind-Value:after = "NotifyChange"
-								             @bind-Value:after = "CategoryChanged"
-								             disabled = "@(!_isEditing)">
-									<option value = "0">
-										Select Category
-									</option>
-									@foreach (var category in _categories) {
-										<option value = "@category.Id">
-											@category.Name
+								</h5>
+								<div class = "rate-field">
+									<label>
+										Category
+									</label>
+									<InputSelect class = "form-select"
+									             @bind-Value = "_selectedCategoryId"
+									             @bind-Value:after = "NotifyChange"
+									             @bind-Value:after = "CategoryChanged"
+									             disabled = "@(!_isEditing)">
+										<option value = "0">
+											Select Category
 										</option>
-									}
-								</InputSelect>
-							</div>
-						</div>
-						<!-- Weight & Purity -->
-						<div class = "rate-section">
-							<h5>
-								<i class = "bi bi-speedometer2">
-								</i>
-								Weight & Purity
-							</h5>
-							<div class = "rate-grid">
-								<div class = "rate-field">
-									<label>
-										Weight (grams)
-									</label>
-									<InputNumber class = "form-control"
-									             @bind-Value = "_silverItem!.WeightInGrams"
-									             disabled = "@(!_isEditing)" />
-								</div>
-								<div class = "rate-field">
-									<label>
-										Purity (%)
-									</label>
-									<InputNumber class = "form-control"
-									             @bind-Value = "_silverItem!.Purity"
-									             disabled = "@(!_isEditing)" />
+										@foreach (var category in _categories) {
+											<option value = "@category.Id">
+												@category.Name
+											</option>
+										}
+									</InputSelect>
 								</div>
 							</div>
-						</div>
-						<!-- Silver Making Charges -->
-						<div class = "rate-section">
-							<h5>
-								<i class = "bi bi-cash-stack">
-								</i>
-								Making Charges
-							</h5>
-							<div class = "rate-field">
-								<label>
-									Making Charge (₹ / gram)
-								</label>
-								<InputNumber class = "form-control"
-								             @bind-Value = "_silverItem!.SilverMakingChargePerGram"
-								             disabled = "@(!_isEditing)" />
+							<!-- Weight & Purity -->
+							<div class = "rate-section">
+								<h5>
+									<i class = "bi bi-speedometer2">
+									</i>
+									Weight & Purity
+								</h5>
+								<div class = "rate-grid">
+									<div class = "rate-field">
+										<label>
+											Weight (grams)
+										</label>
+										<InputNumber class = "form-control"
+										             @bind-Value = "_silverItem!.WeightInGrams"
+										             disabled = "@(!_isEditing)" />
+									</div>
+									<div class = "rate-field">
+										<label>
+											Purity (%)
+										</label>
+										<InputNumber class = "form-control"
+										             @bind-Value = "_silverItem!.Purity"
+										             disabled = "@(!_isEditing)" />
+									</div>
+								</div>
+							</div>
+							<!-- Silver Making Charges -->
+							<div class = "rate-section">
+								<h5>
+									<i class = "bi bi-cash-stack">
+									</i>
+									Making Charges
+								</h5>
+								<div class = "rate-field">
+									<label>
+										Making Charge (₹ / gram)
+									</label>
+									<InputNumber class = "form-control"
+									             @bind-Value = "_silverItem!.SilverMakingChargePerGram"
+									             disabled = "@(!_isEditing)" />
+								</div>
 							</div>
 						</div>
-					</div>
 				}
-				<!-- Common Actions -->
-				<!-- Common Actions -->
+					<!-- Common Actions -->
+					<!-- Common Actions -->
 				<div class = "action-buttons mt-4">
 					<div class = "left-actions">
 						@if (!_isEditing) {
@@ -573,7 +561,6 @@
 	private async Task LoadItem() {
 		_loading = true;
 		_error = null;
-		BarcodeImageDataUrl = null;
 		_goldItem = null;
 		_silverItem = null;
 
@@ -654,15 +641,7 @@
 				}
 			}
 
-			var barcodeSku = IsGold
-				? _goldItem?.Sku
-				: _silverItem?.Sku;
-
-			await LoadBarcodeImage(barcodeSku);
-
 			_itemLoaded = true;
-
-
 		}
 		catch (HttpRequestException) {
 			_error = "Unable to connect to the server.";
@@ -694,52 +673,6 @@
 
 		CreateEditContext();
 	}
-
-	private async Task LoadBarcodeImage(string? sku)
-	{
-		BarcodeImageDataUrl = null;
-
-		if (string.IsNullOrWhiteSpace(sku))
-			return;
-
-		try
-		{
-			var response = await Http.GetAsync(
-				$"jewelry/{Uri.EscapeDataString(sku)}/barcode");
-
-			if (!response.IsSuccessStatusCode)
-			{
-				Console.WriteLine($"Barcode API failed: {response.StatusCode}");
-				return;
-			}
-
-			var imageBytes = await response.Content.ReadAsByteArrayAsync();
-
-			if (imageBytes.Length == 0)
-				return;
-
-			BarcodeImageDataUrl =
-				$"data:image/png;base64,{Convert.ToBase64String(imageBytes)}";
-		}
-		catch (Exception ex)
-		{
-			Console.WriteLine($"Barcode loading failed: {ex.Message}");
-			BarcodeImageDataUrl = null;
-		}
-	}
-
-	private string? BarcodeImageDataUrl;
-
-	private string? CurrentBarcodeImageUrl =>
-		_metal switch {
-			"Gold" when _goldItem != null =>
-				_goldItem.BarcodeImageUrl,
-
-			"Silver" when _silverItem != null =>
-				_silverItem.BarcodeImageUrl,
-
-			_ => null
-		};
 
 	private async Task UpdateGold() {
 		if (_goldItem == null)
@@ -1306,8 +1239,8 @@
 			HallMarkCharge =
 				item.HallMarkCharge,
 
-			BarcodeImageUrl =
-				item.BarcodeImageUrl
+			BarcodeFilePath =
+				item.BarcodeFilePath
 		};
 	}
 
@@ -1341,8 +1274,8 @@
 				item.Purity,
 
 
-			BarcodeImageUrl =
-				item.BarcodeImageUrl
+			BarcodeFilePath =
+				item.BarcodeFilePath
 		};
 	}
 
@@ -1351,7 +1284,6 @@
 
 		_goldItem = null;
 		_silverItem = null;
-		BarcodeImageDataUrl = null;
 		_originalGoldItem = null;
 		_originalSilverItem = null;
 

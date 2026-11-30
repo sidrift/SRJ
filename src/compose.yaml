@@ -1,50 +1,78 @@
 ﻿services:
-
   postgres:
-    image: postgres:17
+    image: postgres:16
     container_name: srj-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: srjdb
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: srj
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - srj_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres -d srjdb" ]
+      test: ["CMD-SHELL", "pg_isready -U srj -d srjdb"]
       interval: 5s
       timeout: 5s
       retries: 10
 
-  srj.api:
-    image: srj.api
-    container_name: srj-api
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: srj-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: srj
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "127.0.0.1:5673:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - srj_rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
     build:
       context: .
       dockerfile: srj.Api/Dockerfile
-    ports:
-      - "8080:8080"
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=srjdb;Username=postgres;Password=postgres"
+    container_name: srj-api
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=srjdb;Username=srj;Password=${POSTGRES_PASSWORD}"
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: srj
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      BarcodeStorage__BasePath: /app/barcodes/images
+    volumes:
+      - ./barcodes:/app/barcodes
+    ports:
+      - "8080:8080"
 
-  srj.blazor:
-    image: srj.blazor
-    container_name: srj-blazor
+  blazor:
     build:
       context: .
       dockerfile: srj.Blazor/Dockerfile
-    ports:
-      - "8082:8080"
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ApiSettings__BaseUrl: "http://srj.api:8080/api/"
+    container_name: srj-blazor
+    restart: unless-stopped
     depends_on:
-      - srj.api
+      - api
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ApiSettings__BaseUrl: "http://api:8080/api/"
+    ports:
+      - "8081:8080"
 
 volumes:
-  postgres_data:
+  srj_postgres_data:
+  srj_rabbitmq_data:

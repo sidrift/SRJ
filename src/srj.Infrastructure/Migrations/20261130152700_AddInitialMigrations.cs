@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace srj.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialMigration : Migration
+    public partial class AddInitialMigrations : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -85,6 +85,24 @@ namespace srj.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ItemCategories", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "OutboxMessages",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Type = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Payload = table.Column<string>(type: "text", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ProcessedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    ErrorMessage = table.Column<string>(type: "text", nullable: true),
+                    RetryCount = table.Column<int>(type: "integer", nullable: false),
+                    NextAttemptAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OutboxMessages", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -218,9 +236,10 @@ namespace srj.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Sku = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     CategoryId = table.Column<long>(type: "bigint", nullable: false),
+                    IsSold = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     WeightInGrams = table.Column<decimal>(type: "numeric(10,3)", nullable: false),
                     PurityInPercentage = table.Column<decimal>(type: "numeric(5,2)", nullable: false),
-                    BarcodeImageUrl = table.Column<string>(type: "text", nullable: false),
+                    BarcodeFilePath = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     HasStones = table.Column<bool>(type: "boolean", nullable: false),
                     StoneWeight = table.Column<decimal>(type: "numeric(10,3)", nullable: true),
@@ -239,6 +258,32 @@ namespace srj.Infrastructure.Migrations
                         name: "FK_JewelryItems_ItemCategories_CategoryId",
                         column: x => x.CategoryId,
                         principalTable: "ItemCategories",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PrintJobs",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    JewelryItemId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Sku = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Status = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    RetryCount = table.Column<int>(type: "integer", nullable: false),
+                    ErrorMessage = table.Column<string>(type: "text", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    StartedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CompletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    PrintedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PrintJobs", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PrintJobs_JewelryItems_JewelryItemId",
+                        column: x => x.JewelryItemId,
+                        principalTable: "JewelryItems",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -304,6 +349,36 @@ namespace srj.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_OutboxMessages_CreatedAt",
+                table: "OutboxMessages",
+                column: "CreatedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OutboxMessages_NextAttemptAt",
+                table: "OutboxMessages",
+                column: "NextAttemptAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OutboxMessages_ProcessedAt",
+                table: "OutboxMessages",
+                column: "ProcessedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PrintJobs_CreatedAt",
+                table: "PrintJobs",
+                column: "CreatedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PrintJobs_JewelryItemId",
+                table: "PrintJobs",
+                column: "JewelryItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PrintJobs_Status",
+                table: "PrintJobs",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_SilverPrices_PriceDate",
                 table: "SilverPrices",
                 column: "PriceDate",
@@ -332,7 +407,10 @@ namespace srj.Infrastructure.Migrations
                 name: "GoldPrices");
 
             migrationBuilder.DropTable(
-                name: "JewelryItems");
+                name: "OutboxMessages");
+
+            migrationBuilder.DropTable(
+                name: "PrintJobs");
 
             migrationBuilder.DropTable(
                 name: "SilverPrices");
@@ -342,6 +420,9 @@ namespace srj.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
+
+            migrationBuilder.DropTable(
+                name: "JewelryItems");
 
             migrationBuilder.DropTable(
                 name: "ItemCategories");

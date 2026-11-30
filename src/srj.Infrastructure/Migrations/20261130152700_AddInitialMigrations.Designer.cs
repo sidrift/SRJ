@@ -12,8 +12,8 @@ using srj.Infrastructure.DbContext;
 namespace srj.Infrastructure.Migrations
 {
     [DbContext(typeof(JewelryDbContext))]
-    [Migration("20260725160848_InitialMigration")]
-    partial class InitialMigration
+    [Migration("20261130152700_AddInitialMigrations")]
+    partial class AddInitialMigrations
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -239,9 +239,9 @@ namespace srj.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("BarcodeImageUrl")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<string>("BarcodeFilePath")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<long>("CategoryId")
                         .HasColumnType("bigint");
@@ -254,6 +254,11 @@ namespace srj.Infrastructure.Migrations
 
                     b.Property<bool>("HasStones")
                         .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSold")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<decimal?>("MakingChargePercentage")
                         .HasColumnType("decimal(10,2)");
@@ -295,6 +300,95 @@ namespace srj.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("JewelryItems");
+                });
+
+            modelBuilder.Entity("srj.Domain.Models.OutboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("NextAttemptAt");
+
+                    b.HasIndex("ProcessedAt");
+
+                    b.ToTable("OutboxMessages");
+                });
+
+            modelBuilder.Entity("srj.Domain.Models.PrintJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("JewelryItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("PrintedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Sku")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("JewelryItemId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("PrintJobs");
                 });
 
             modelBuilder.Entity("srj.Domain.Models.SilverPrice", b =>
@@ -463,6 +557,15 @@ namespace srj.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("srj.Domain.Models.PrintJob", b =>
+                {
+                    b.HasOne("srj.Domain.Models.JewelryItem", null)
+                        .WithMany()
+                        .HasForeignKey("JewelryItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

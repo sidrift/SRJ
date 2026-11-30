@@ -1,0 +1,47 @@
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
+using srj.Application.Interface.Services;
+
+public class AzureBlobStorageService : IFileStorageService
+{
+    private readonly BlobContainerClient _container;
+
+    public AzureBlobStorageService(
+        BlobServiceClient blobServiceClient,
+        IConfiguration configuration
+    )
+    {
+        var containerName = configuration["AzureStorage:ContainerName"];
+
+        _container = blobServiceClient.GetBlobContainerClient(containerName);
+    }
+
+    public async Task UploadAsync(byte[] file, string blobPath, string contentType)
+    {
+        await _container.CreateIfNotExistsAsync();
+
+        var blob = _container.GetBlobClient(blobPath);
+
+        using var stream = new MemoryStream(file);
+
+        await blob.UploadAsync(
+            stream,
+            new BlobUploadOptions
+            {
+                HttpHeaders = new BlobHttpHeaders { ContentType = contentType },
+            }
+        );
+    }
+
+    public async Task<byte[]?> DownloadAsync(string blobPath)
+    {
+        var blob = _container.GetBlobClient(blobPath);
+
+        if (!await blob.ExistsAsync())
+            return null;
+
+        var response = await blob.DownloadContentAsync();
+
+        return response.Value.Content.ToArray();
+    }
+}

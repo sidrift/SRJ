@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "YGOn2wGzJJA=",
+  "dgSpecHash": "pYATTV2VgxU=",
   "success": true,
   "projectFilePath": "/Users/sid/RiderProjects/TheSRJProject/src/srj.Api/srj.Api.csproj",
   "expectedPackageFiles": [
@@ -64,6 +64,7 @@
     "/Users/sid/.nuget/packages/mono.texttemplating/3.0.0/mono.texttemplating.3.0.0.nupkg.sha512",
     "/Users/sid/.nuget/packages/npgsql/9.0.3/npgsql.9.0.3.nupkg.sha512",
     "/Users/sid/.nuget/packages/npgsql.entityframeworkcore.postgresql/9.0.4/npgsql.entityframeworkcore.postgresql.9.0.4.nupkg.sha512",
+    "/Users/sid/.nuget/packages/rabbitmq.client/6.8.1/rabbitmq.client.6.8.1.nupkg.sha512",
     "/Users/sid/.nuget/packages/skiasharp/4.150.1/skiasharp.4.150.1.nupkg.sha512",
     "/Users/sid/.nuget/packages/skiasharp.nativeassets.linux.nodependencies/2.88.8/skiasharp.nativeassets.linux.nodependencies.2.88.8.nupkg.sha512",
     "/Users/sid/.nuget/packages/skiasharp.nativeassets.macos/4.150.1/skiasharp.nativeassets.macos.4.150.1.nupkg.sha512",
@@ -86,6 +87,7 @@
     "/Users/sid/.nuget/packages/system.identitymodel.tokens.jwt/8.19.2/system.identitymodel.tokens.jwt.8.19.2.nupkg.sha512",
     "/Users/sid/.nuget/packages/system.io.hashing/10.0.9/system.io.hashing.10.0.9.nupkg.sha512",
     "/Users/sid/.nuget/packages/system.io.pipelines/10.0.9/system.io.pipelines.10.0.9.nupkg.sha512",
+    "/Users/sid/.nuget/packages/system.memory/4.5.5/system.memory.4.5.5.nupkg.sha512",
     "/Users/sid/.nuget/packages/system.memory.data/10.0.9/system.memory.data.10.0.9.nupkg.sha512",
     "/Users/sid/.nuget/packages/system.reflection.metadata/7.0.0/system.reflection.metadata.7.0.0.nupkg.sha512",
     "/Users/sid/.nuget/packages/system.resources.extensions/8.0.0/system.resources.extensions.8.0.0.nupkg.sha512",

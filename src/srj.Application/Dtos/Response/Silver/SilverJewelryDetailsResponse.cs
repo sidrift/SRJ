@@ -14,5 +14,5 @@ public class SilverJewelryDetailsResponse
 
     public decimal Purity { get; set; }
 
-    public string? BarcodeImageUrl { get; set; }
+    public string? BarcodeFilePath { get; set; }
 }

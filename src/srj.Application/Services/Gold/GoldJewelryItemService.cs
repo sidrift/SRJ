@@ -9,17 +9,26 @@ namespace srj.Application.Services.Gold;
 
 public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemService
 {
+    private readonly IOutboxNotifier _outboxNotifier;
+
     public GoldJewelryItemService(
         IJewelryItemRepository repository,
         IItemCategoryRepository categoryRepository,
         ISkuGenerator skuGenerator,
-        IBarcodeService barcodeService,
-        IFileStorageService fileStorage
+        IOutboxNotifier outboxNotifier
     )
-        : base(repository, categoryRepository, skuGenerator, barcodeService, fileStorage) { }
+        : base(repository, categoryRepository, skuGenerator)
+    {
+        _outboxNotifier = outboxNotifier;
+    }
 
     public async Task<JewelryItem> CreateAsync(CreateGoldJewelryRequest request)
     {
+        ValidatePurity(request.Purity);
+
+        if (request.WeightInGrams <= 0)
+            throw new ArgumentException("Weight must be greater than zero.");
+
         if (!request.HasStones)
         {
             request.StoneWeight = null;
@@ -27,15 +36,7 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
             request.StonePrice = null;
         }
 
-        if (request.Purity > 100m)
-            throw new InvalidOperationException(
-                "Invalid purity value. Purity must be less than 100."
-            );
-
-        var (category, sku, barcodeUrl) = await PrepareNewItemAsync(
-            request.CategoryId,
-            request.WeightInGrams
-        );
+        var (category, sku) = await PrepareNewItemAsync(request.CategoryId);
 
         if (category.Metal != Metal.Gold)
             throw new InvalidOperationException("Selected category is not a Gold category.");
@@ -49,10 +50,9 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
         var item = new JewelryItem
         {
+            Id = Guid.NewGuid(),
             CategoryId = category.Id,
-
             Sku = sku,
-
             WeightInGrams = request.WeightInGrams,
 
             HasStones = request.HasStones,
@@ -61,7 +61,6 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
             StonePrice = request.StonePrice,
 
             PurityInPercentage = request.Purity,
-
             MakingChargeType = request.MakingChargeType,
 
             MakingChargePercentage =
@@ -70,21 +69,28 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
                     : null,
 
             MakingChargeWeight = makingChargeWeight,
-
             HallMarkCharge = request.HallMarkCharge,
 
-            BarcodeImageUrl = barcodeUrl,
-
+            BarcodeFilePath = null,
             CreatedAt = DateTime.UtcNow,
         };
 
-        return await Repository.CreateAsync(item);
+        await Repository.CreateWithPrintJobAsync(item);
+
+        // Notify after the transaction commits.
+        _outboxNotifier.Notify();
+
+        return item;
     }
 
     public async Task<JewelryItem> UpdateAsync(UpdateGoldJewelryRequest request)
     {
-        var item = await GetBySkuAsync(request.Sku);
+        ValidatePurity(request.Purity);
 
+        if (request.WeightInGrams <= 0)
+            throw new ArgumentException("Weight must be greater than zero.");
+
+        var item = await GetBySkuAsync(request.Sku);
         var category = await GetCategoryAsync(request.CategoryId);
 
         if (category.Metal != Metal.Gold)
@@ -107,7 +113,6 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
         );
 
         item.CategoryId = category.Id;
-
         item.WeightInGrams = request.WeightInGrams;
 
         item.HasStones = request.HasStones;
@@ -116,7 +121,6 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
         item.StonePrice = request.StonePrice;
 
         item.PurityInPercentage = request.Purity;
-
         item.MakingChargeType = request.MakingChargeType;
 
         item.MakingChargePercentage =
@@ -125,15 +129,31 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
                 : null;
 
         item.MakingChargeWeight = makingChargeWeight;
-
         item.HallMarkCharge = request.HallMarkCharge;
 
         if (weightChanged)
-            await RegenerateBarcodeAsync(item);
+        {
+            // The PrintAgent will generate a replacement barcode.
+            item.BarcodeFilePath = null;
 
-        await Repository.UpdateAsync(item);
+            await Repository.UpdateWithPrintJobAsync(item);
+            _outboxNotifier.Notify();
+        }
+        else
+        {
+            await Repository.UpdateAsync(item);
+        }
 
         return item;
+    }
+
+    private static void ValidatePurity(decimal purity)
+    {
+        if (purity <= 0 || purity > 100)
+            throw new ArgumentOutOfRangeException(
+                nameof(purity),
+                "Purity must be greater than 0 and cannot exceed 100."
+            );
     }
 
     private static decimal CalculateMakingChargeWeight(

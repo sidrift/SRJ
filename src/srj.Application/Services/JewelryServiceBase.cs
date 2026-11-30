@@ -6,24 +6,19 @@ namespace srj.Application.Services;
 
 public abstract class JewelryServiceBase
 {
-    protected readonly IBarcodeService BarcodeService;
-    protected readonly IItemCategoryRepository CategoryRepository;
-    protected readonly IFileStorageService FileStorage;
     protected readonly IJewelryItemRepository Repository;
+    protected readonly IItemCategoryRepository CategoryRepository;
     protected readonly ISkuGenerator SkuGenerator;
 
     protected JewelryServiceBase(
         IJewelryItemRepository repository,
         IItemCategoryRepository categoryRepository,
-        ISkuGenerator skuGenerator,
-        IBarcodeService barcodeService,
-        IFileStorageService fileStorage)
+        ISkuGenerator skuGenerator
+    )
     {
         Repository = repository;
         CategoryRepository = categoryRepository;
         SkuGenerator = skuGenerator;
-        BarcodeService = barcodeService;
-        FileStorage = fileStorage;
     }
 
     protected async Task<ItemCategory> GetCategoryAsync(long categoryId)
@@ -36,26 +31,13 @@ public abstract class JewelryServiceBase
         return category;
     }
 
-    protected async Task<(ItemCategory Category, string Sku, string BarcodeUrl)>
-        PrepareNewItemAsync(long categoryId, decimal weight)
+    protected async Task<(ItemCategory Category, string Sku)> PrepareNewItemAsync(long categoryId)
     {
         var category = await GetCategoryAsync(categoryId);
 
         var sku = await SkuGenerator.GenerateAsync(category.Metal, category);
 
-        var barcode = await BarcodeService.GenerateBarcodeAsync(sku, weight);
-
-        return (category, sku, barcode);
-    }
-
-    protected async Task RegenerateBarcodeAsync(JewelryItem item)
-    {
-        if (!string.IsNullOrWhiteSpace(item.BarcodeImageUrl)) await FileStorage.DeleteFileAsync(item.BarcodeImageUrl);
-
-        item.BarcodeImageUrl =
-            await BarcodeService.GenerateBarcodeAsync(
-                item.Sku,
-                item.WeightInGrams);
+        return (category, sku);
     }
 
     public virtual async Task<JewelryItem> GetBySkuAsync(string sku)
@@ -63,18 +45,15 @@ public abstract class JewelryServiceBase
         var item = await Repository.GetBySkuAsync(sku);
 
         if (item == null)
-            throw new KeyNotFoundException(
-                $"Jewelry item '{sku}' was not found.");
+            throw new KeyNotFoundException($"Jewelry item '{sku}' was not found.");
 
         return item;
     }
 
     public virtual async Task DeleteBySkuAsync(string sku)
     {
-        var item = await GetBySkuAsync(sku);
-
-        if (!string.IsNullOrWhiteSpace(item.BarcodeImageUrl)) await FileStorage.DeleteFileAsync(item.BarcodeImageUrl);
-
+        // Keep deletion of the database item in the repository.
+        // Barcode file cleanup can be handled separately.
         await Repository.DeleteBySkuAsync(sku);
     }
 }

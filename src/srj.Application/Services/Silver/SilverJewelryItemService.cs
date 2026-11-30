@@ -9,89 +9,104 @@ namespace srj.Application.Services.Silver;
 
 public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemService
 {
+    private readonly IOutboxNotifier _outboxNotifier;
+
     public SilverJewelryItemService(
         IJewelryItemRepository repository,
         IItemCategoryRepository categoryRepository,
         ISkuGenerator skuGenerator,
-        IBarcodeService barcodeService,
-        IFileStorageService fileStorage)
-        : base(
-            repository,
-            categoryRepository,
-            skuGenerator,
-            barcodeService,
-            fileStorage)
+        IOutboxNotifier outboxNotifier
+    )
+        : base(repository, categoryRepository, skuGenerator)
     {
+        _outboxNotifier = outboxNotifier;
     }
 
-    public async Task<JewelryItem> CreateAsync(
-        CreateSilverJewelryRequest request)
+    public async Task<JewelryItem> CreateAsync(CreateSilverJewelryRequest request)
     {
-        var (category, sku, barcodeUrl) =
-            await PrepareNewItemAsync(
-                request.CategoryId,
-                request.WeightInGrams);
+        ValidatePurity(request.Purity);
+
+        if (request.WeightInGrams <= 0)
+            throw new ArgumentException("Weight must be greater than zero.");
+
+        var (category, sku) = await PrepareNewItemAsync(request.CategoryId);
 
         if (category.Metal != Metal.Silver)
-            throw new InvalidOperationException(
-                "Selected category is not a Silver category.");
+            throw new InvalidOperationException("Selected category is not a Silver category.");
 
         var item = new JewelryItem
         {
+            Id = Guid.NewGuid(),
             CategoryId = category.Id,
-
             Sku = sku,
-
             WeightInGrams = request.WeightInGrams,
 
             PurityInPercentage = request.Purity,
-
-            SilverMakingChargePerGram =
-                request.SilverMakingChargePerGram,
+            SilverMakingChargePerGram = request.SilverMakingChargePerGram,
 
             HasStones = false,
             StoneWeight = null,
             StoneType = null,
             StonePrice = null,
 
-            BarcodeImageUrl = barcodeUrl,
-
-            CreatedAt = DateTime.UtcNow
+            BarcodeFilePath = null,
+            CreatedAt = DateTime.UtcNow,
         };
 
-        return await Repository.CreateAsync(item);
+        await Repository.CreateWithPrintJobAsync(item);
+
+        _outboxNotifier.Notify();
+
+        return item;
     }
 
     public async Task<JewelryItem> UpdateAsync(UpdateSilverJewelryRequest request)
     {
-        var item = await GetBySkuAsync(request.Sku);
+        ValidatePurity(request.Purity);
 
+        if (request.WeightInGrams <= 0)
+            throw new ArgumentException("Weight must be greater than zero.");
+
+        var item = await GetBySkuAsync(request.Sku);
         var category = await GetCategoryAsync(request.CategoryId);
 
         if (category.Metal != Metal.Silver)
-            throw new InvalidOperationException(
-                "The selected category does not belong to Silver.");
+            throw new InvalidOperationException("The selected category does not belong to Silver.");
 
         var weightChanged = item.WeightInGrams != request.WeightInGrams;
 
         item.CategoryId = category.Id;
-
         item.WeightInGrams = request.WeightInGrams;
-
         item.PurityInPercentage = request.Purity;
-
-        item.SilverMakingChargePerGram =
-            request.SilverMakingChargePerGram;
+        item.SilverMakingChargePerGram = request.SilverMakingChargePerGram;
 
         item.HasStones = false;
         item.StoneWeight = null;
         item.StoneType = null;
         item.StonePrice = null;
 
-        if (weightChanged) await RegenerateBarcodeAsync(item);
+        if (weightChanged)
+        {
+            // The PrintAgent will generate a replacement barcode.
+            item.BarcodeFilePath = null;
 
-        await Repository.UpdateAsync(item);
+            await Repository.UpdateWithPrintJobAsync(item);
+            _outboxNotifier.Notify();
+        }
+        else
+        {
+            await Repository.UpdateAsync(item);
+        }
 
         return item;
+    }
+
+    private static void ValidatePurity(decimal purity)
+    {
+        if (purity <= 0 || purity > 100)
+            throw new ArgumentOutOfRangeException(
+                nameof(purity),
+                "Purity must be greater than 0 and cannot exceed 100."
+            );
     }
 }

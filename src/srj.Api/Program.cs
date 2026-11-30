@@ -24,6 +24,8 @@ using srj.Application.Services.Silver;
 using srj.Infrastructure.DbContext;
 using srj.Infrastructure.Identity;
 using srj.Infrastructure.Repositories;
+using TheSRJProject.BackgroundServices;
+using TheSRJProject.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -131,15 +133,9 @@ builder.Services.AddAuthorization(options =>
 
 #endregion
 
-var storageAccountName = builder.Configuration["AzureStorage:AccountName"];
-
-var accountUri = new Uri($"https://{storageAccountName}.blob.core.windows.net");
-
-builder.Services.AddSingleton(new BlobServiceClient(accountUri, new AzureCliCredential()));
-
-builder.Services.AddScoped<IFileStorageService, AzureBlobStorageService>();
-
 #region Dependency Injection
+
+builder.Services.AddSignalR();
 
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 
@@ -163,13 +159,23 @@ builder.Services.AddScoped<IGoldJewelryCalculationService, GoldJewelryCalculatio
 builder.Services.AddScoped<ISilverJewelryCalculationService, SilverJewelryCalculationService>();
 
 builder.Services.AddScoped<ISkuGenerator, SkuGenerator>();
-builder.Services.AddScoped<IBarcodeService, BarcodeService>();
 
 builder.Services.AddScoped<IIndiaDateTimeService, IndiaDateTimeService>();
 
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 
+builder.Services.AddSignalR();
+
+builder.Services.AddSingleton<OutboxNotifier>();
+
+builder.Services.AddSingleton<IOutboxNotifier>(sp => sp.GetRequiredService<OutboxNotifier>());
+
+builder.Services.AddHostedService<OutboxPublisherService>();
+
+builder.Services.AddHostedService<OutboxPublisherService>();
+
 #endregion
+
 
 var app = builder.Build();
 
@@ -185,6 +191,8 @@ using (var scope = app.Services.CreateScope())
 #endregion
 
 #region Middleware
+
+app.MapHub<PrintJobHub>("/hubs/printjobs");
 
 if (app.Environment.IsDevelopment())
 {

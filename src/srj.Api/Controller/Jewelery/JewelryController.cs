@@ -21,22 +21,16 @@ public class JewelryController : ControllerBase
     private readonly IJewelryQueryService _service;
     private readonly IGoldJewelryItemService _goldJeweleryService;
     private readonly ISilverJewelryItemService _silverJeweleryService;
-    private readonly IFileStorageService _fileStorage;
-    private readonly IConfiguration _configuration;
 
     public JewelryController(
         IJewelryQueryService service,
         IGoldJewelryItemService goldJeweleryService,
-        ISilverJewelryItemService silverJeweleryService,
-        IFileStorageService fileStorage,
-        IConfiguration configuration
+        ISilverJewelryItemService silverJeweleryService
     )
     {
         _service = service;
         _goldJeweleryService = goldJeweleryService;
         _silverJeweleryService = silverJeweleryService;
-        _fileStorage = fileStorage;
-        _configuration = configuration;
     }
 
     [HttpGet]

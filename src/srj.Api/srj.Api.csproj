@@ -46,10 +46,4 @@
   <ItemGroup>
     <EditorConfigFiles Remove="Controller\Gold\.editorconfig" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="..\.dockerignore">
-      <Link>.dockerignore</Link>
-    </Content>
-  </ItemGroup>
 </Project>

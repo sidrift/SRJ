@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
 namespace TheSRJProject.Hubs;
 
+[AllowAnonymous]
 public class PrintJobHub : Hub
 {
     public const string AgentGroup = "PrintAgents";

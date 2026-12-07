@@ -139,9 +139,6 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
         if (weightChanged)
         {
-            // The PrintAgent will generate a replacement barcode.
-            item.BarcodeFilePath = null;
-
             await Repository.UpdateWithPrintJobAsync(item);
             _outboxNotifier.Notify();
         }

@@ -20,10 +20,4 @@
   <ItemGroup>
     <ProjectReference Include="..\srj.Infrastructure\srj.Infrastructure.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="..\.dockerignore">
-      <Link>.dockerignore</Link>
-    </Content>
-  </ItemGroup>
 </Project>

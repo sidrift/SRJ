@@ -68,26 +68,29 @@
 			</button>
 			<button type = "button"
 			        class = "scan-btn"
-			        @onclick = "StartScanner">
-				<i class = "bi bi-camera-fill me-2">
-				</i>
+			        @ref = "_scanButton">
+				<i class = "bi bi-camera-fill me-2"></i>
 				Scan
 			</button>
 		</div>
 	</div>
-	@if (_showScanner) {
-		<div class = "scanner-container">
-			<video id = "barcode-video"
-			       autoplay
-			       playsinline
-			       muted>
-			</video>
-			<button class = "cancel-btn"
-			        @onclick = "StopScanner">
-				Close Camera
-			</button>
-		</div>
-	}
+
+	<div class = "scanner-container"
+	     id = "scanner-container"
+	     style = "display:none;">
+
+		<video id = "barcode-video"
+		       autoplay
+		       playsinline
+		       muted>
+		</video>
+
+		<button type = "button"
+		        class = "cancel-btn"
+		        @onclick = "StopScanner">
+			Close Camera
+		</button>
+	</div>
 
 	@if (!string.IsNullOrWhiteSpace(_error)) {
 		<div class = "alert alert-danger mt-3">
@@ -580,6 +583,9 @@
 
 @code
 {
+
+	private ElementReference _scanButton;
+
 	private string _sku = string.Empty;
 
 	private string _metal = string.Empty;
@@ -1113,6 +1119,21 @@
 		_objRef = DotNetObjectReference.Create(this);
 	}
 
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			_objRef ??= DotNetObjectReference.Create(this);
+
+			await JS.InvokeVoidAsync(
+				"attachBarcodeScannerButton",
+				_scanButton,
+				_objRef);
+		}
+	}
+
+
 	private async Task StartScanner() {
 		_showScanner = true;
 		_error = null;
@@ -1139,8 +1160,16 @@
 		await InvokeAsync(StateHasChanged);
 	}
 
-	public async ValueTask DisposeAsync() {
-		await JS.InvokeVoidAsync("stopBarcodeScanner");
+	public async ValueTask DisposeAsync()
+	{
+		try
+		{
+			await JS.InvokeVoidAsync("stopBarcodeScanner");
+		}
+		catch (JSDisconnectedException)
+		{
+			// Blazor circuit has already disconnected.
+		}
 
 		_objRef?.Dispose();
 	}
@@ -1157,11 +1186,17 @@
 		await InvokeAsync(StateHasChanged);
 	}
 
-	private async Task StopScanner() {
+
+
+	private async Task StopScanner()
+	{
 		await JS.InvokeVoidAsync("stopBarcodeScanner");
+
 		_showScanner = false;
-		StateHasChanged();
+
+		await InvokeAsync(StateHasChanged);
 	}
+
 
 	private bool HasSilverChanges() {
 		if (_silverItem == null ||

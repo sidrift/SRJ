@@ -234,7 +234,6 @@
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/ycp5sefnb0-fiqhfbd5hx.gz
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/rakla69dhs-z99ooncoc6.gz
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/w01lw8ornb-favgt00zsh.gz
-/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/byun5p42tw-91c37h9vxz.gz
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/aoo2zirh9g-cvawbrwc40.gz
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/bin/Debug/net9.0/Apache.Arrow.dll
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/bin/Debug/net9.0/Azure.Core.dll
@@ -268,5 +267,6 @@
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/7lgke4854i-o6f6bri7ag.gz
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/wcmkusy3yu-bcxng3oah2.gz
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/l652umneq6-bcxng3oah2.gz
-/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/0e3vo7wyn3-1w3vtzv4om.gz
-/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/jx0oayjrbq-sqwmb8lufr.gz
+/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/jx0oayjrbq-tzy6u9jb7i.gz
+/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/byun5p42tw-ds48h0x76o.gz
+/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/0e3vo7wyn3-p069967l1o.gz

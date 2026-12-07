@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("srj.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+857a524a6824f0b8ed118b1fdb03e2e7d56080f9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fd1f8a6ac4e132edd72fde9fad2ee5ba673f51b4")]
 [assembly: System.Reflection.AssemblyProductAttribute("srj.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("srj.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

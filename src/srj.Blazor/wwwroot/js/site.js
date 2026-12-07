@@ -24,15 +24,34 @@ window.registerOutsideClick = (profileMenu) => {
     });
 };
 
-window.registerSidebarOutsideClick = (sidebar, menuToggle) => {
-
+window.registerSidebarOutsideClick = function (dotnetRef) {
     document.addEventListener("click", function (event) {
-        const clickedInsideSidebar = sidebar.contains(event.target);
-        const clickedToggle = menuToggle.contains(event.target);
-        if (!clickedInsideSidebar && !clickedToggle) {
-            if (menuToggle.checked) {
-                menuToggle.checked = false;
-            }
+        const sidebar = document.querySelector(".sidebar");
+        const hamburger = event.target.closest(".navbar-toggler");
+        const menuToggle = document.getElementById("menu-toggle");
+
+        // Do not close the menu when clicking the hamburger.
+        if (hamburger) {
+            return;
+        }
+
+        // Close only when clicking outside the sidebar.
+        if (sidebar &&
+            !sidebar.contains(event.target) &&
+            menuToggle &&
+            menuToggle.checked) {
+
+            menuToggle.checked = false;
+            dotnetRef.invokeMethodAsync("CloseMenu");
         }
     });
+};
+
+
+window.toggleNavMenu = function () {
+    const menuToggle = document.getElementById("menu-toggle");
+
+    if (menuToggle) {
+        menuToggle.checked = !menuToggle.checked;
+    }
 };

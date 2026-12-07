@@ -332,3 +332,21 @@ main[b-15f9okxxbp] {
 		padding-right: 1.5rem !important;
 	}
 }
+
+.profile-menu[b-15f9okxxbp] {
+	position: relative;
+}
+
+.profile-summary[b-15f9okxxbp] {
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+}
+
+.profile-menu:not([open]) .profile-dropdown[b-15f9okxxbp] {
+	display: none;
+}
+
+.profile-menu[open] .profile-dropdown[b-15f9okxxbp] {
+	display: block;
+}

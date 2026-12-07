@@ -1,110 +1,123 @@
 ﻿@using srj.Blazor.Services
 @inherits LayoutComponentBase
+
 @inject NavigationManager NavigationManager
 @inject TokenService TokenService
 @inject IJSRuntime Js
 
-<div class = "page">
+<div class="page">
 
-	<div class = "sidebar">
-		<NavMenu />
-	</div>
+    <div class="sidebar">
+        <NavMenu />
+    </div>
 
-	<main>
+    <main>
 
-		<div class = "top-row">
+        <div class="top-row">
 
-			<button type = "button"
-			        class = "navbar-toggler"
-			        @onclick = "ToggleNavMenu">
-				<i class = "bi bi-list"></i>
-			</button>
+            <button type="button"
+                    class="navbar-toggler"
+                    @onclick="ToggleNavMenu">
 
-			<div class = "profile-container">
+                <i class="bi bi-list"></i>
 
-				<details class = "profile-menu"
-				         @ref = "_profileMenu">
-					<summary class = "profile-summary">
-						<div class = "profile-avatar">
-							@(_userName?.Substring(0, 1).ToUpper())
-						</div>
+            </button>
 
-						<div class = "profile-info">
-							<span class = "profile-name">@_userName</span>
-						</div>
+            <div class="profile-container">
 
-						<i class = "bi bi-chevron-down profile-arrow"></i>
-					</summary>
+                <details class="profile-menu"
+                         @ref="_profileMenu">
 
-					<div class = "profile-dropdown">
-						
-						<button type = "button"
-						        class = "dropdown-item logout-button"
-						        @onclick = "Logout">
-							<i class = "bi bi-box-arrow-right dropdown-icon"></i>
-							Logout
-						</button>
+                    <summary class="profile-summary">
 
-					</div>
-				</details>
+                        <div class="profile-avatar">
+                            @(_userName?.Substring(0, 1).ToUpper())
+                        </div>
 
-			</div>
+                        <div class="profile-info">
+                            <span class="profile-name">
+                                @_userName
+                            </span>
+                        </div>
 
-		</div>
+                        <i class="bi bi-chevron-down profile-arrow"></i>
 
-		<article class = "content px-4">
-			@Body
-		</article>
+                    </summary>
 
-	</main>
+                    <div class="profile-dropdown">
+
+                        <button type="button"
+                                class="dropdown-item logout-button"
+                                @onclick="Logout">
+
+                            <i class="bi bi-box-arrow-right dropdown-icon"></i>
+
+                            Logout
+
+                        </button>
+
+                    </div>
+
+                </details>
+
+            </div>
+
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+
+    </main>
 
 </div>
 
-<div id = "blazor-error-ui"
+<div id="blazor-error-ui"
      data-nosnippet>
 
-	An unhandled error has occurred.
+    An unhandled error has occurred.
 
-	<a href = "."
-	   class = "reload">
-		Reload
-	</a>
+    <a href="."
+       class="reload">
+        Reload
+    </a>
 
-	<span class = "dismiss">
+    <span class="dismiss">
         🗙
     </span>
 
 </div>
 
-@code
-{
-	private string _userName = "";
+@code {
 
-	private ElementReference _profileMenu;
+    private string _userName = "";
 
-	protected override void OnInitialized() {
-		_userName = TokenService.GetUserName() ?? "User";
-	}
+    private ElementReference _profileMenu;
 
-	private async Task ToggleNavMenu() {
-		await Js.InvokeVoidAsync("toggleNavMenu");
-	}
+    protected override void OnInitialized()
+    {
+        _userName = TokenService.GetUserName() ?? "User";
+    }
 
-	protected override async Task OnAfterRenderAsync(bool firstRender) {
-		if (firstRender) {
-			await Js.InvokeVoidAsync(
-				"registerOutsideClick",
-				_profileMenu);
-		}
-	}
+    private async Task ToggleNavMenu()
+    {
+        await Js.InvokeVoidAsync("toggleNavMenu");
+    }
 
-	private void GoToProfile() {
-		NavigationManager.NavigateTo("/profile");
-	}
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Js.InvokeVoidAsync(
+                "registerOutsideClick",
+                _profileMenu);
+        }
+    }
 
-	private void Logout() {
-		TokenService.Clear();
+    private void Logout()
+    {
+        TokenService.Clear();
 
-		NavigationManager.NavigateTo("/login", true);
-	}
+        NavigationManager.NavigateTo("/login", true);
+    }
 }

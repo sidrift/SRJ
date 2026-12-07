@@ -332,3 +332,21 @@ main {
 		padding-right: 1.5rem !important;
 	}
 }
+
+.profile-menu {
+	position: relative;
+}
+
+.profile-summary {
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+}
+
+.profile-menu:not([open]) .profile-dropdown {
+	display: none;
+}
+
+.profile-menu[open] .profile-dropdown {
+	display: block;
+}

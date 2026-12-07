@@ -6,22 +6,34 @@ window.closeNavMenu = function () {
     }
 };
 
-window.registerOutsideClick = function (profileMenu) {
-    if (!profileMenu || profileMenu.dataset.outsideClickRegistered === "true") {
-        return;
+window.registerOutsideClick = (profileMenu) => {
+
+    if (!profileMenu) return;
+
+    // Remove previous listener if already registered.
+    if (profileMenu._outsideClickHandler) {
+        document.removeEventListener(
+            "pointerdown",
+            profileMenu._outsideClickHandler,
+            true
+        );
     }
 
-    profileMenu.dataset.outsideClickRegistered = "true";
+    profileMenu._outsideClickHandler = (event) => {
 
-    document.addEventListener("click", function (event) {
-        // Keep dropdown open when clicking inside it.
-        if (profileMenu.contains(event.target)) {
-            return;
+        // Close dropdown when tapping anywhere outside it.
+        if (!profileMenu.contains(event.target)) {
+            profileMenu.removeAttribute("open");
         }
 
-        // Close dropdown when clicking anywhere outside.
-        profileMenu.removeAttribute("open");
-    });
+    };
+
+    // Works with mouse, touchscreen and mobile Safari.
+    document.addEventListener(
+        "pointerdown",
+        profileMenu._outsideClickHandler,
+        true
+    );
 };
 
 window.registerSidebarOutsideClick = function (dotnetRef) {

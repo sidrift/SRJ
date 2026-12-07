@@ -280,3 +280,72 @@
 		width: 100%;
 	}
 }
+
+.sku-container {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.sku-copy-wrapper {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+}
+
+.sku-copy-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: transparent;
+	border: none;
+	color: #a58a45;
+	padding: 4px;
+	cursor: pointer;
+	font-size: 14px;
+	border-radius: 4px;
+	transition: all 0.2s ease;
+}
+
+.sku-copy-btn:hover {
+	background: rgba(212, 175, 55, 0.15);
+	color: #d4af37;
+}
+
+.sku-copied-tooltip {
+	position: absolute;
+	left: 50%;
+	bottom: calc(100% + 8px);
+	transform: translateX(-50%);
+	background: #198754;
+	color: white;
+	padding: 5px 10px;
+	border-radius: 5px;
+	font-size: 11px;
+	font-weight: 600;
+	white-space: nowrap;
+	z-index: 100;
+	animation: copiedFadeIn 0.2s ease;
+	pointer-events: none;
+}
+
+.sku-copied-tooltip::after {
+	content: "";
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	transform: translateX(-50%);
+	border: 5px solid transparent;
+	border-top-color: #198754;
+}
+
+@keyframes copiedFadeIn {
+	from {
+		opacity: 0;
+		transform: translate(-50%, 4px);
+	}
+	to {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+}

@@ -2,10 +2,12 @@
 
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
 @using srj.Domain.Enums
 
 @inherits srj.Blazor.Services.AuthorizedPageBase
 @inject HttpClient Http
+@inject IJSRuntime Js
 
 <PageTitle>
 	Jewellery Inventory
@@ -263,9 +265,25 @@
 							@(rowNumber++)
 						</td>
 						<td>
-							<strong>
-								@item.Sku
-							</strong>
+							<div class = "sku-container">
+								<strong>@item.Sku</strong>
+
+								<span class = "sku-copy-wrapper">
+									<button type = "button"
+									        class = "sku-copy-btn"
+									        title = "Copy SKU"
+									        @onclick = "() => CopySku(item.Sku)">
+										<i class = "bi bi-copy"></i>
+									</button>
+
+									@if (_copiedSku == item.Sku) {
+										<span class = "sku-copied-tooltip">
+											<i class = "bi bi-check2"></i>
+											Copied!
+										</span>
+									}
+								</span>
+							</div>
 						</td>
 						<td>
 							<span class = "metal-badge @(item.Metal == Metal.Gold ? "gold" : "silver")">
@@ -443,6 +461,36 @@
 		return parameters.Any()
 			? "?" + string.Join("&", parameters)
 			: string.Empty;
+	}
+
+	private string? _copiedSku;
+	private CancellationTokenSource? _copyCancellationToken;
+
+	private async Task CopySku(string sku) {
+		try {
+			await Js.InvokeVoidAsync("navigator.clipboard.writeText", sku);
+
+			_copyCancellationToken?.Cancel();
+			_copyCancellationToken?.Dispose();
+
+			_copyCancellationToken = new CancellationTokenSource();
+
+			_copiedSku = sku;
+
+			await InvokeAsync(StateHasChanged);
+
+			await Task.Delay(1500, _copyCancellationToken.Token);
+
+			_copiedSku = null;
+
+			await InvokeAsync(StateHasChanged);
+		}
+		catch (OperationCanceledException) {
+			// A newer copy action replaced this one.
+		}
+		catch {
+			_copiedSku = null;
+		}
 	}
 
 	private async Task ResetFilters() {

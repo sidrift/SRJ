@@ -2,26 +2,10 @@ let codeReader = null;
 let scriptLoadingPromise = null;
 let cameraStream = null;
 let scannerControls = null;
-let isBarcodeDetected = false;
 let drawHandle = null;
 
-function startCanvasPreview(video) {
-    const canvas = document.getElementById("barcode-canvas");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-
-    const draw = () => {
-        if (video.videoWidth > 0) {
-            if (canvas.width !== video.videoWidth) {
-                canvas.width = video.videoWidth;
-                canvas.height = video.videoHeight;
-            }
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        }
-        drawHandle = requestAnimationFrame(draw);
-    };
-    draw();
-}
+let scanActive = false;   // true only while a scan session is live
+let scanSession = 0;      // increments on every start, invalidates stale callbacks
 
 function loadZXing() {
     if (window.ZXing) {
@@ -42,6 +26,31 @@ function loadZXing() {
     }
 
     return scriptLoadingPromise;
+}
+
+function startCanvasPreview(video) {
+    const canvas = document.getElementById("barcode-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    const draw = () => {
+        if (!scanActive) {
+            drawHandle = null;
+            return;
+        }
+
+        if (video.videoWidth > 0) {
+            if (canvas.width !== video.videoWidth) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+            }
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        }
+
+        drawHandle = requestAnimationFrame(draw);
+    };
+
+    draw();
 }
 
 // Attach directly to the browser's click event (keeps the user gesture for iOS).
@@ -70,14 +79,14 @@ window.startBarcodeScanner = async function (dotnetRef) {
             throw new Error("Camera API unavailable. Check HTTPS and browser permissions.");
         }
 
-        // Stop any previous session.
+        // Stop any previous session, then start a new one.
         window.stopBarcodeScanner();
+        const session = ++scanSession;
+        scanActive = true;
 
-        // Show overlay, then let the browser lay it out before attaching the stream.
         container.classList.add("active");
         await new Promise(requestAnimationFrame);
 
-        // iOS Safari needs these set before the stream is attached.
         video.muted = true;
         video.autoplay = true;
         video.playsInline = true;
@@ -86,20 +95,27 @@ window.startBarcodeScanner = async function (dotnetRef) {
         video.setAttribute("playsinline", "true");
         video.setAttribute("webkit-playsinline", "true");
 
-        isBarcodeDetected = false;
-
-        cameraStream = await navigator.mediaDevices.getUserMedia({
+        const stream = await navigator.mediaDevices.getUserMedia({
             audio: false,
-            video: {
-                facingMode: {ideal: "environment"}
-            }
+            video: {facingMode: {ideal: "environment"}}
         });
+
+        // User closed the scanner while permission/stream was pending.
+        if (!scanActive || session !== scanSession) {
+            stream.getTracks().forEach(t => t.stop());
+            return;
+        }
+
+        cameraStream = stream;
 
         await loadZXing();
 
+        if (!scanActive || session !== scanSession) {
+            return;
+        }
+
         if (!codeReader) {
             const hints = new Map();
-
             hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
                 ZXing.BarcodeFormat.DATA_MATRIX
             ]);
@@ -108,11 +124,27 @@ window.startBarcodeScanner = async function (dotnetRef) {
             codeReader = new ZXing.BrowserMultiFormatReader(hints);
         }
 
-        const onResult = (result, err) => {
-            if (result && !isBarcodeDetected) {
-                isBarcodeDetected = true;
+        const onResult = (result, err, controls) => {
+            // Ignore anything from a stopped or older session.
+            if (!scanActive || session !== scanSession) {
+                try {
+                    controls?.stop();
+                } catch { /* already stopped */
+                }
+                return;
+            }
+
+            if (result) {
+                // Close the gate first so no further callback can get through.
+                scanActive = false;
 
                 console.log("Barcode detected:", result.text, result.format);
+
+                // Stop the decode loop using the controls ZXing gives us.
+                try {
+                    controls?.stop();
+                } catch { /* already stopped */
+                }
 
                 window.stopBarcodeScanner();
 
@@ -120,7 +152,6 @@ window.startBarcodeScanner = async function (dotnetRef) {
                 return;
             }
 
-            // Normal per-frame "nothing found" errors are ignored.
             if (
                 err &&
                 !/not.*able to detect|no multiformat|notfoundexception/i.test(
@@ -131,45 +162,22 @@ window.startBarcodeScanner = async function (dotnetRef) {
             }
         };
 
-        // ZXing attaches the stream to the <video>, plays it and decodes frames.
-        if (typeof codeReader.decodeFromStream === "function") {
-            scannerControls = await codeReader.decodeFromStream(
-                cameraStream,
-                video,
-                onResult
-            );
-        } else if (typeof codeReader.decodeFromVideoElement === "function") {
-            video.srcObject = cameraStream;
-            await video.play();
-            scannerControls = await codeReader.decodeFromVideoElement(video, onResult);
-        } else {
-            throw new Error("ZXing decode methods are unavailable in this library version.");
+        const controls = await codeReader.decodeFromStream(cameraStream, video, onResult);
+
+        // A barcode was found (or the scanner closed) before this await returned.
+        if (!scanActive || session !== scanSession) {
+            try {
+                controls?.stop();
+            } catch { /* already stopped */
+            }
+            return;
         }
 
-        // Diagnostics (check in Safari Web Inspector if still blank).
-        console.log(
-            "Video size:",
-            video.videoWidth,
-            video.videoHeight,
-            video.getBoundingClientRect()
-        );
-
-        if (video.srcObject !== cameraStream) {
-            video.srcObject = cameraStream;
-        }
+        scannerControls = controls;
 
         await video.play().catch(e => console.warn("play() failed:", e));
 
         startCanvasPreview(video);
-
-        setTimeout(() => {
-            console.log("paused:", video.paused,
-                "readyState:", video.readyState,
-                "currentTime:", video.currentTime,
-                "hasStream:", !!video.srcObject,
-                "tracks:", video.srcObject?.getVideoTracks().map(t => t.readyState + "/" + t.muted));
-        }, 1000);
-
     } catch (error) {
         console.error("Barcode scanner error:", error);
 
@@ -183,6 +191,14 @@ window.startBarcodeScanner = async function (dotnetRef) {
 };
 
 window.stopBarcodeScanner = function () {
+    // Close the gate. Deliberately NOT re-opened here, only start does that.
+    scanActive = false;
+
+    if (drawHandle) {
+        cancelAnimationFrame(drawHandle);
+        drawHandle = null;
+    }
+
     if (scannerControls) {
         try {
             scannerControls.stop();
@@ -206,10 +222,4 @@ window.stopBarcodeScanner = function () {
     if (container) {
         container.classList.remove("active");
     }
-
-    if (drawHandle) {
-        cancelAnimationFrame(drawHandle);
-        drawHandle = null;
-    }
-    isBarcodeDetected = false;
 };

@@ -1164,13 +1164,14 @@
 
 	[JSInvokable]
 	public async Task BarcodeDetected(string barcode) {
-		_sku = barcode;
+		if (_loading)
+			return;
 
+		_sku = barcode;
+		_showScanner = false;
 		await InvokeAsync(StateHasChanged);
 
 		await LoadItem();
-
-		await StopScanner();
 		await InvokeAsync(StateHasChanged);
 	}
 

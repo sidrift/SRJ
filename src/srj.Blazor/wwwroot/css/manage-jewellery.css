@@ -968,6 +968,7 @@
 	min-height: 280px;
 	object-fit: cover;
 }
+
 .scanner-container {
 	position: fixed;
 	inset: 0;
@@ -988,18 +989,17 @@
 .scanner-container.active {
 	display: flex;
 }
+
 #barcode-video {
 	display: block;
 	width: 100%;
 	max-width: 480px;
 	height: 60vh;
 	height: 60dvh;
-
 	background: #000;
-	object-fit: cover;
-
-	border-radius: 16px;
-	border: 3px solid var(--primary, #d4af37);
+	object-fit: contain;
+	-webkit-transform: translateZ(0);
+	transform: translateZ(0);
 }
 
 .scanner-container .cancel-btn {

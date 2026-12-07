@@ -20,6 +20,10 @@ public class JewelrySearchRequest
 
     public bool? HasStones { get; set; }
 
+    public bool? IsSold { get; set; }
+
+    public string? WorkerName { get; set; }
+
     public int PageNumber { get; set; } = 1;
 
     public int PageSize { get; set; } = 20;

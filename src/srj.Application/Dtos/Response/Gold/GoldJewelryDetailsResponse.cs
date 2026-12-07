@@ -31,4 +31,8 @@ public class GoldJewelryDetailsResponse
     public decimal HallMarkCharge { get; set; }
 
     public string? BarcodeFilePath { get; set; }
+
+    public string? WorkerName { get; set; } = string.Empty;
+
+    public bool IsSold { get; set; }
 }

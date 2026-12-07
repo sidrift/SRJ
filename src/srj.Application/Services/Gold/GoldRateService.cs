@@ -27,9 +27,6 @@ public class GoldRateService : IGoldRateService
             SellPrice24KImp = request.SellPrice24KImp,
             BuyPrice24KImp = request.BuyPrice24KImp,
 
-            SellPrice24KFt = request.SellPrice24KFt,
-            BuyPrice24KFt = request.BuyPrice24KFt,
-
             // Auto-calculated
             SellPrice22K = Math.Round(request.SellPrice24KImp * 0.92m, 2),
             SellPrice20K = Math.Round(request.SellPrice24KImp * 0.833m, 2),

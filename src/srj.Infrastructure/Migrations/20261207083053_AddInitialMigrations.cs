@@ -61,8 +61,6 @@ namespace srj.Infrastructure.Migrations
                     PriceDate = table.Column<DateOnly>(type: "date", nullable: false),
                     SellPrice24KImp = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                     BuyPrice24KImp = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
-                    SellPrice24KFt = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
-                    BuyPrice24KFt = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                     SellPrice22K = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                     SellPrice20K = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                     SellPrice18K = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
@@ -114,8 +112,6 @@ namespace srj.Infrastructure.Migrations
                     PriceDate = table.Column<DateOnly>(type: "date", nullable: false),
                     SellPriceSilly = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                     BuyPriceSilly = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
-                    SellPrice99 = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
-                    BuyPrice99 = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
@@ -241,6 +237,7 @@ namespace srj.Infrastructure.Migrations
                     PurityInPercentage = table.Column<decimal>(type: "numeric(5,2)", nullable: false),
                     BarcodeFilePath = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    WorkerName = table.Column<string>(type: "text", nullable: true),
                     HasStones = table.Column<bool>(type: "boolean", nullable: false),
                     StoneWeight = table.Column<decimal>(type: "numeric(10,3)", nullable: true),
                     StoneType = table.Column<string>(type: "text", nullable: true),

@@ -35,4 +35,8 @@ public class JewelryListResponse
     public decimal? HallMarkCharge { get; set; }
 
     public DateTime CreatedAt { get; set; }
+
+    public bool IsSold { get; set; }
+
+    public string? WorkerName { get; set; }
 }

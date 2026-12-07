@@ -15,4 +15,7 @@ public class SilverJewelryDetailsResponse
     public decimal Purity { get; set; }
 
     public string? BarcodeFilePath { get; set; }
+    public string? WorkerName { get; set; } = string.Empty;
+
+    public bool IsSold { get; set; }
 }

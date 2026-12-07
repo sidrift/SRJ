@@ -122,6 +122,8 @@ public class SilverJewelryItemController : ControllerBase
             SilverMakingChargePerGram = item.SilverMakingChargePerGram ?? 0,
 
             BarcodeFilePath = item.BarcodeFilePath,
+            IsSold = item.IsSold,
+            WorkerName = item.WorkerName,
         };
     }
 }

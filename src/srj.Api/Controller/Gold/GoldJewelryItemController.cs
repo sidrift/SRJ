@@ -131,6 +131,8 @@ public class GoldJewelryItemController : ControllerBase
             HallMarkCharge = item.HallMarkCharge!.Value,
 
             BarcodeFilePath = item.BarcodeFilePath,
+            IsSold = item.IsSold,
+            WorkerName = item.WorkerName,
         };
     }
 }

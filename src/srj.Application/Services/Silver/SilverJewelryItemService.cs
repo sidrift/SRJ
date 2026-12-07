@@ -51,6 +51,8 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
 
             BarcodeFilePath = null,
             CreatedAt = DateTime.UtcNow,
+            IsSold = request.IsSold,
+            WorkerName = request.WorkerName,
         };
 
         await Repository.CreateWithPrintJobAsync(item);
@@ -80,6 +82,8 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
         item.PurityInPercentage = request.Purity;
         item.SilverMakingChargePerGram = request.SilverMakingChargePerGram;
 
+        item.IsSold = request.IsSold;
+        item.WorkerName = request.WorkerName;
         item.HasStones = false;
         item.StoneWeight = null;
         item.StoneType = null;

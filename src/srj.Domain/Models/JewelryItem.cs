@@ -24,6 +24,8 @@ public class JewelryItem
 
     public DateTime CreatedAt { get; set; }
 
+    public string? WorkerName { get; set; } = string.Empty;
+
     #region Stone Details
 
     public bool HasStones { get; set; }

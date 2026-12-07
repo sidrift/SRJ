@@ -10,9 +10,5 @@ public class SilverPrice
 
     public decimal BuyPriceSilly { get; set; }
 
-    public decimal SellPrice99 { get; set; }
-
-    public decimal BuyPrice99 { get; set; }
-
     public DateTime UpdatedAt { get; set; }
 }

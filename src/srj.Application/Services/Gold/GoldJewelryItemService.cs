@@ -73,6 +73,8 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
             BarcodeFilePath = null,
             CreatedAt = DateTime.UtcNow,
+            IsSold = request.IsSold,
+            WorkerName = request.WorkerName,
         };
 
         await Repository.CreateWithPrintJobAsync(item);
@@ -130,6 +132,10 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
         item.MakingChargeWeight = makingChargeWeight;
         item.HallMarkCharge = request.HallMarkCharge;
+
+        item.IsSold = request.IsSold;
+
+        item.WorkerName = request.WorkerName;
 
         if (weightChanged)
         {

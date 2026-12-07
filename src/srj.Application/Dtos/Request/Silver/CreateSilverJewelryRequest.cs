@@ -5,10 +5,16 @@ namespace srj.Application.Dtos.Request.Silver;
 
 public class CreateSilverJewelryRequest
 {
-    [Required] public long CategoryId { get; set; }
+    [Required]
+    public long CategoryId { get; set; }
 
     [Required]
-    [Range(typeof(decimal), "0.001", "10000", ErrorMessage = "Weight must be between 0.001g and 10,000g.")]
+    [Range(
+        typeof(decimal),
+        "0.001",
+        "10000",
+        ErrorMessage = "Weight must be between 0.001g and 10,000g."
+    )]
     public decimal WeightInGrams { get; set; }
 
     /// <summary>
@@ -22,5 +28,12 @@ public class CreateSilverJewelryRequest
     [Range(0, double.MaxValue)]
     public decimal SilverMakingChargePerGram { get; set; } = 10m;
 
-    [DefaultValue(92)] public decimal Purity { get; set; } = 92m;
+    [DefaultValue(92)]
+    public decimal Purity { get; set; } = 92m;
+
+    [DefaultValue(false)]
+    public bool IsSold { get; set; } = false;
+
+    [DefaultValue(null)]
+    public string? WorkerName { get; set; } = string.Empty;
 }

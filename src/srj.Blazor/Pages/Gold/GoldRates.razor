@@ -59,7 +59,7 @@
 						<h5>
 							<i class = "bi bi-box-seam">
 							</i>
-							Gold Imported (24K)
+							Pure Gold (24K)
 						</h5>
 						<div class = "rate-grid">
 							<div class = "rate-field">
@@ -88,39 +88,7 @@
 							</div>
 						</div>
 					</div>
-					<div class = "rate-section">
-						<h5>
-							<i class = "bi bi-gem">
-							</i>
-							Gold FT (24K)
-						</h5>
-						<div class = "rate-grid">
-							<div class = "rate-field">
-								<label>
-									Sell Price
-								</label>
-								<div class = "input-group">
-									<span>
-										₹
-									</span>
-									<InputNumber class = "form-control"
-									             @bind-Value = "_goldRate.SellPrice24KFt" />
-								</div>
-							</div>
-							<div class = "rate-field">
-								<label>
-									Buy Price
-								</label>
-								<div class = "input-group">
-									<span>
-										₹
-									</span>
-									<InputNumber class = "form-control"
-									             @bind-Value = "_goldRate.BuyPrice24KFt" />
-								</div>
-							</div>
-						</div>
-					</div>
+
 					<div class = "text-end mt-4">
 						<button class = "save-btn"
 						        type = "submit"
@@ -160,9 +128,7 @@
 			if (rate != null) {
 				_goldRate = new GoldRateRequest {
 					SellPrice24KImp = rate.SellPrice24KImp,
-					BuyPrice24KImp = rate.BuyPrice24KImp,
-					SellPrice24KFt = rate.SellPrice24KFt,
-					BuyPrice24KFt = rate.BuyPrice24KFt
+					BuyPrice24KImp = rate.BuyPrice24KImp
 				};
 
 				_originalRate = Clone(_goldRate);
@@ -213,33 +179,25 @@
 	private bool HasChanges() {
 		return
 			_goldRate.SellPrice24KImp != _originalRate.SellPrice24KImp ||
-			_goldRate.BuyPrice24KImp != _originalRate.BuyPrice24KImp ||
-			_goldRate.SellPrice24KFt != _originalRate.SellPrice24KFt ||
-			_goldRate.BuyPrice24KFt != _originalRate.BuyPrice24KFt;
+			_goldRate.BuyPrice24KImp != _originalRate.BuyPrice24KImp;
 	}
 
 	private bool IsValidRate() {
 		return
 			_goldRate.SellPrice24KImp > 0 &&
-			_goldRate.BuyPrice24KImp > 0 &&
-			_goldRate.SellPrice24KFt > 0 &&
-			_goldRate.BuyPrice24KFt > 0;
+			_goldRate.BuyPrice24KImp > 0;
 	}
 
 	private GoldRateRequest Clone(GoldRateRequest x) {
 		return new GoldRateRequest {
 			SellPrice24KImp = x.SellPrice24KImp,
-			BuyPrice24KImp = x.BuyPrice24KImp,
-			SellPrice24KFt = x.SellPrice24KFt,
-			BuyPrice24KFt = x.BuyPrice24KFt
+			BuyPrice24KImp = x.BuyPrice24KImp
 		};
 	}
 
 	public class GoldRateRequest {
 		public decimal? SellPrice24KImp { get; set; }
 		public decimal? BuyPrice24KImp { get; set; }
-		public decimal? SellPrice24KFt { get; set; }
-		public decimal? BuyPrice24KFt { get; set; }
 	}
 
 	public class GoldRateResponse {

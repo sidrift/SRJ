@@ -87,39 +87,7 @@
 							</div>
 						</div>
 					</div>
-					<div class = "rate-section">
-						<h5>
-							<i class = "bi bi-box">
-							</i>
-							Silver - 99
-						</h5>
-						<div class = "rate-grid">
-							<div class = "rate-field">
-								<label>
-									Sell Price
-								</label>
-								<div class = "input-group">
-									<span>
-										₹
-									</span>
-									<InputNumber class = "form-control"
-									             @bind-Value = "_silverRate.SellPrice99" />
-								</div>
-							</div>
-							<div class = "rate-field">
-								<label>
-									Buy Price
-								</label>
-								<div class = "input-group">
-									<span>
-										₹
-									</span>
-									<InputNumber class = "form-control"
-									             @bind-Value = "_silverRate.BuyPrice99" />
-								</div>
-							</div>
-						</div>
-					</div>
+
 					<div class = "text-end mt-4">
 						<button class = "save-btn"
 						        type = "submit"
@@ -162,9 +130,7 @@
 			if (rate != null) {
 				_silverRate = new SilverRateRequest {
 					SellPriceSilly = rate.SellPriceSilly,
-					BuyPriceSilly = rate.BuyPriceSilly,
-					SellPrice99 = rate.SellPrice99,
-					BuyPrice99 = rate.BuyPrice99
+					BuyPriceSilly = rate.BuyPriceSilly
 				};
 
 				_originalRate = Clone(_silverRate);
@@ -221,33 +187,25 @@
 	private bool HasChanges() {
 		return
 			_silverRate.SellPriceSilly != _originalRate.SellPriceSilly ||
-			_silverRate.BuyPriceSilly != _originalRate.BuyPriceSilly ||
-			_silverRate.SellPrice99 != _originalRate.SellPrice99 ||
-			_silverRate.BuyPrice99 != _originalRate.BuyPrice99;
+			_silverRate.BuyPriceSilly != _originalRate.BuyPriceSilly;
 	}
 
 	private bool IsValidRate() {
 		return
 			_silverRate.SellPriceSilly > 0 &&
-			_silverRate.BuyPriceSilly > 0 &&
-			_silverRate.SellPrice99 > 0 &&
-			_silverRate.BuyPrice99 > 0;
+			_silverRate.BuyPriceSilly > 0;
 	}
 
 	private SilverRateRequest Clone(SilverRateRequest x) {
 		return new SilverRateRequest {
 			SellPriceSilly = x.SellPriceSilly,
-			BuyPriceSilly = x.BuyPriceSilly,
-			SellPrice99 = x.SellPrice99,
-			BuyPrice99 = x.BuyPrice99
+			BuyPriceSilly = x.BuyPriceSilly
 		};
 	}
 
 	public class SilverRateRequest {
 		public decimal? SellPriceSilly { get; set; }
 		public decimal? BuyPriceSilly { get; set; }
-		public decimal? SellPrice99 { get; set; }
-		public decimal? BuyPrice99 { get; set; }
 	}
 
 	public class SilverRateResponse {
@@ -255,8 +213,6 @@
 
 		public decimal? SellPriceSilly { get; set; }
 		public decimal? BuyPriceSilly { get; set; }
-		public decimal? SellPrice99 { get; set; }
-		public decimal? BuyPrice99 { get; set; }
 
 		public DateTime UpdatedAt { get; set; }
 	}

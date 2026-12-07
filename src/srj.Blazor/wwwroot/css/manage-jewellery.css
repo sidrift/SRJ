@@ -969,23 +969,6 @@
 	object-fit: cover;
 }
 
-.scanner-container {
-	position: fixed;
-	inset: 0;
-	z-index: 9999;
-
-	display: none;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 20px;
-
-	padding: 24px;
-
-	/* Solid background. NO backdrop-filter: it makes iOS Safari render <video> blank. */
-	background: rgba(0, 0, 0, 0.92);
-}
-
 .scanner-container.active {
 	display: flex;
 }
@@ -1001,14 +984,29 @@
 #barcode-canvas {
 	display: block;
 	width: 100%;
-	max-width: 480px;
-	height: 60dvh;
+	max-width: 340px;
+	height: 220px;            /* landscape rectangle */
 	background: #000;
-	object-fit: cover;
-	border-radius: 16px;
+	object-fit: cover;        /* crops the portrait frame to fit */
+	border-radius: 12px;
+	border: 2px solid #d4af37;
+}
+
+.scanner-container {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	display: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;   /* sits near the top instead of centred */
+	gap: 12px;
+	padding: 16px;
+	padding-top: 80px;
+	background: rgba(0, 0, 0, 0.85);
 }
 
 .scanner-container .cancel-btn {
 	width: 100%;
-	max-width: 220px;
+	max-width: 200px;
 }

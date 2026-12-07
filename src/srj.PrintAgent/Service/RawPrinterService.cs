@@ -6,11 +6,11 @@ using srj.PrintAgent.Interface;
 
 namespace srj.PrintAgent.Service;
 
-public class RawPrinterServiceService : IRawPrinterService
+public class RawPrinterService : IRawPrinterService
 {
     private readonly IConfiguration _configuration;
 
-    public RawPrinterServiceService(IConfiguration configuration)
+    public RawPrinterService(IConfiguration configuration)
     {
         _configuration = configuration;
     }

@@ -26,7 +26,7 @@ builder.Services.AddDbContext<JewelryDbContext>(options => options.UseNpgsql(con
 builder.Services.AddScoped<IBarcodeService, BarcodeService>();
 
 // Register exactly one printer implementation.
-builder.Services.AddSingleton<IRawPrinterService, RawPrinterServiceService>();
+builder.Services.AddSingleton<IRawPrinterService, RawPrinterService>();
 
 // Print job processing.
 builder.Services.AddScoped<PrintJobProcessor>();

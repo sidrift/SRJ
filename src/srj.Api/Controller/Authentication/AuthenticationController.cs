@@ -12,16 +12,14 @@ public class AuthenticationController : ControllerBase
 {
     private readonly IAuthenticationService _service;
 
-    public AuthenticationController(
-        IAuthenticationService service)
+    public AuthenticationController(IAuthenticationService service)
     {
         _service = service;
     }
 
     [AllowAnonymous]
     [HttpPost("register")]
-    public async Task<IActionResult> Register(
-        RegisterRequest request)
+    public async Task<IActionResult> Register(RegisterRequest request)
     {
         try
         {
@@ -31,24 +29,17 @@ public class AuthenticationController : ControllerBase
         }
         catch (InvalidOperationException ex)
         {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
+            return BadRequest(new { message = ex.Message });
         }
         catch (Exception ex)
         {
-            return StatusCode(500, new
-            {
-                message = "Something went wrong. Please try again."
-            });
+            return StatusCode(500, new { message = "Something went wrong. Please try again." });
         }
     }
 
     [AllowAnonymous]
     [HttpPost("login")]
-    public async Task<ActionResult<LoginResponse>> Login(
-        LoginRequest request)
+    public async Task<ActionResult<LoginResponse>> Login(LoginRequest request)
     {
         try
         {
@@ -58,24 +49,18 @@ public class AuthenticationController : ControllerBase
         }
         catch (UnauthorizedAccessException ex)
         {
-            return Unauthorized(new
-            {
-                message = ex.Message
-            });
+            if (ex.Message.Contains("awaiting administrator approval"))
+                return StatusCode(403, new { message = ex.Message });
+
+            return Unauthorized(new { message = ex.Message });
         }
         catch (InvalidOperationException ex)
         {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
+            return BadRequest(new { message = ex.Message });
         }
         catch (Exception)
         {
-            return StatusCode(500, new
-            {
-                message = "Something went wrong. Please try again."
-            });
+            return StatusCode(500, new { message = "Something went wrong. Please try again." });
         }
     }
 }

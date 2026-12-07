@@ -1,0 +1,87 @@
+@page "/pending-approval"
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@using srj.Blazor.Components.Layout
+
+@layout EmptyLayout
+@attribute [AllowAnonymous]
+
+<PageTitle>SRJ Jewellers | Pending Approval</PageTitle>
+
+<HeadContent>
+	<link href = "css/approval.css"
+	      rel = "stylesheet" />
+</HeadContent>
+
+<div class = "auth-container">
+
+	<div class = "auth-card pending-approval-card">
+
+		<div class = "auth-brand">
+
+			<div class = "auth-brand-title">
+				S R J
+			</div>
+
+			<div class = "auth-brand-subtitle">
+				SHREE RAMA JEWELS
+			</div>
+
+			<div class = "auth-brand-divider"></div>
+
+		</div>
+
+		<div class = "pending-icon">
+			<i class = "bi bi-shield-lock"></i>
+		</div>
+
+		<div class = "auth-heading">
+
+			<h2>Account Awaiting Approval</h2>
+
+			<p>
+				Your registration was successful!
+			</p>
+
+		</div>
+
+		<div class = "pending-message">
+
+			<p>
+				Thank you for registering with
+				<strong>SRJ Jewellers</strong>.
+			</p>
+
+			<p>
+				Your account is currently awaiting approval.
+				Access to the jewellery management system
+				will be enabled once your account has been verified.
+			</p>
+
+			<p>
+				Please contact the administrator if you
+				require further assistance.
+			</p>
+
+		</div>
+
+		<div class = "pending-status">
+
+			<span class = "pending-status-dot"></span>
+
+			Awaiting Verification
+
+		</div>
+
+		<div class = "auth-footer">
+
+			<a href = "/login">
+				Back to Login
+			</a>
+
+		</div>
+
+	</div>
+
+</div>

@@ -19,7 +19,8 @@ public class AuthenticationService : IAuthenticationService
     public AuthenticationService(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
-        IConfiguration configuration)
+        IConfiguration configuration
+    )
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -31,25 +32,22 @@ public class AuthenticationService : IAuthenticationService
         var existingUser = await _userManager.FindByEmailAsync(request.Email);
 
         if (existingUser != null)
-            throw new InvalidOperationException(
-                "A user with this email already exists.");
+            throw new InvalidOperationException("A user with this email already exists.");
 
         var user = new ApplicationUser
         {
             UserName = request.Email,
             Email = request.Email,
             FullName = request.FullName,
+            IsVerifiedAccess = false,
         };
 
-        var result = await _userManager.CreateAsync(
-            user,
-            request.Password);
+        var result = await _userManager.CreateAsync(user, request.Password);
 
         if (!result.Succeeded)
             throw new InvalidOperationException(
-                string.Join(
-                    Environment.NewLine,
-                    result.Errors.Select(x => x.Description)));
+                string.Join(Environment.NewLine, result.Errors.Select(x => x.Description))
+            );
     }
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request)
@@ -59,15 +57,15 @@ public class AuthenticationService : IAuthenticationService
         if (user == null)
             throw new UnauthorizedAccessException("Invalid email or password.");
 
-        var result =
-            await _signInManager.CheckPasswordSignInAsync(
-                user,
-                request.Password,
-                false);
+        var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
 
         if (!result.Succeeded)
+            throw new UnauthorizedAccessException("Invalid email or password.");
+
+        if (!user.IsVerifiedAccess)
             throw new UnauthorizedAccessException(
-                "Invalid email or password.");
+                "Your account is awaiting administrator approval."
+            );
 
         return GenerateJwt(user);
     }
@@ -79,16 +77,12 @@ public class AuthenticationService : IAuthenticationService
             new(JwtRegisteredClaimNames.Sub, user.Id),
             new(JwtRegisteredClaimNames.Email, user.Email!),
             new(ClaimTypes.Name, user.FullName),
-            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
         };
 
-        var key = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(
-                _configuration["Jwt:Key"]!));
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
 
-        var credentials = new SigningCredentials(
-            key,
-            SecurityAlgorithms.HmacSha256);
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         var expiry = DateTime.UtcNow.AddDays(30);
 
@@ -97,13 +91,14 @@ public class AuthenticationService : IAuthenticationService
             _configuration["Jwt:Audience"],
             claims,
             expires: expiry,
-            signingCredentials: credentials);
+            signingCredentials: credentials
+        );
 
         return new LoginResponse
         {
             Token = new JwtSecurityTokenHandler().WriteToken(token),
             Expiry = expiry,
-            UserName = user.FullName
+            UserName = user.FullName,
         };
     }
 }

@@ -23,6 +23,11 @@ public class JewelryDbContext : IdentityDbContext<ApplicationUser>
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder
+            .Entity<ApplicationUser>()
+            .Property(x => x.IsVerifiedAccess)
+            .HasDefaultValue(false);
+
         // --------------------------
         // Item Category
         // --------------------------

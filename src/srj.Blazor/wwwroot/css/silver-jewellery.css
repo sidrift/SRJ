@@ -252,3 +252,11 @@
 		min-width: auto;
 	}
 }
+
+.sold-label {
+	font-weight: 700 !important;
+	color: #343a40;
+	cursor: pointer;
+	padding-left: 8px;
+	margin: 0;
+}

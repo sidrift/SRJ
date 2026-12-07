@@ -50,6 +50,7 @@ public class JewelryDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.MakingChargeWeight).HasColumnType("decimal(10,2)");
             entity.Property(e => e.HallMarkCharge).HasColumnType("decimal(10,2)");
             entity.Property(e => e.IsSold).HasColumnType("boolean").HasDefaultValue(false);
+            entity.Property(e => e.WorkerName).HasColumnType("text").IsRequired(false);
 
             entity
                 .HasOne(e => e.Category)
@@ -72,9 +73,6 @@ public class JewelryDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(x => x.SellPrice24KImp).HasPrecision(18, 2);
             entity.Property(x => x.BuyPrice24KImp).HasPrecision(18, 2);
 
-            entity.Property(x => x.SellPrice24KFt).HasPrecision(18, 2);
-            entity.Property(x => x.BuyPrice24KFt).HasPrecision(18, 2);
-
             entity.Property(x => x.SellPrice22K).HasPrecision(18, 2);
             entity.Property(x => x.SellPrice20K).HasPrecision(18, 2);
             entity.Property(x => x.SellPrice18K).HasPrecision(18, 2);
@@ -91,9 +89,6 @@ public class JewelryDbContext : IdentityDbContext<ApplicationUser>
 
             entity.Property(x => x.SellPriceSilly).HasPrecision(18, 2);
             entity.Property(x => x.BuyPriceSilly).HasPrecision(18, 2);
-
-            entity.Property(x => x.SellPrice99).HasPrecision(18, 2);
-            entity.Property(x => x.BuyPrice99).HasPrecision(18, 2);
         });
 
         // --------------------------

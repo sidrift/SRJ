@@ -14,9 +14,7 @@ public class SilverRateController : ControllerBase
     private readonly IIndiaDateTimeService _dateTime;
     private readonly ISilverRateService _service;
 
-    public SilverRateController(
-        ISilverRateService service,
-        IIndiaDateTimeService dateTime)
+    public SilverRateController(ISilverRateService service, IIndiaDateTimeService dateTime)
     {
         _service = service;
         _dateTime = dateTime;
@@ -67,9 +65,7 @@ public class SilverRateController : ControllerBase
             PriceDate = price.PriceDate,
             SellPriceSilly = price.SellPriceSilly,
             BuyPriceSilly = price.BuyPriceSilly,
-            SellPrice99 = price.SellPrice99,
-            BuyPrice99 = price.BuyPrice99,
-            UpdatedAt = _dateTime.ConvertFromUtc(price.UpdatedAt)
+            UpdatedAt = _dateTime.ConvertFromUtc(price.UpdatedAt),
         };
     }
 }

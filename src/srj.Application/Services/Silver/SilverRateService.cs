@@ -27,9 +27,6 @@ public class SilverRateService : ISilverRateService
             SellPriceSilly = request.SellPriceSilly,
             BuyPriceSilly = request.BuyPriceSilly,
 
-            SellPrice99 = request.SellPrice99,
-            BuyPrice99 = request.BuyPrice99,
-
             UpdatedAt = DateTime.UtcNow
         };
 

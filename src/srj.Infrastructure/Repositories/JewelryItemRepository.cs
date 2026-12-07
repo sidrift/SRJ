@@ -144,7 +144,20 @@ public class JewelryItemRepository : IJewelryItemRepository
                     break;
             }
 
+        if (request.IsSold.HasValue)
+            query = query.Where(x => x.IsSold == request.IsSold.Value);
+
+        if (!string.IsNullOrWhiteSpace(request.WorkerName))
+            query = query.Where(x =>
+                x.WorkerName != null
+                && x.WorkerName.ToLower().Contains(request.WorkerName.ToLower())
+            );
+
         var totalRecords = await query.CountAsync();
+
+        var totalWeightInGrams = await query.SumAsync(x => x.WeightInGrams);
+
+        Console.WriteLine($"Total weight: {totalWeightInGrams}");
 
         var items = await query
             .OrderByDescending(x => x.CreatedAt)
@@ -167,6 +180,8 @@ public class JewelryItemRepository : IJewelryItemRepository
                 MakingChargePercentage = x.MakingChargePercentage,
                 MakingChargeWeight = x.MakingChargeWeight,
                 CreatedAt = x.CreatedAt,
+                IsSold = x.IsSold,
+                WorkerName = x.WorkerName,
             })
             .ToListAsync();
 
@@ -176,6 +191,7 @@ public class JewelryItemRepository : IJewelryItemRepository
             PageNumber = request.PageNumber,
             PageSize = request.PageSize,
             TotalCount = totalRecords,
+            TotalWeightInGrams = totalWeightInGrams,
         };
     }
 

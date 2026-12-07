@@ -268,6 +268,47 @@
 								</div>
 							}
 						</div>
+
+						<!-- Item Details -->
+						<div class = "rate-section">
+							<h5>
+								<i class = "bi bi-person-badge-fill"></i>
+								Item Details
+							</h5>
+
+							<div class = "rate-grid">
+								<!-- Worker Name -->
+								<div class = "rate-field">
+									<label>Worker Name</label>
+
+									@if (_isEditing) {
+										<InputText class = "form-control"
+										           @bind-Value = "_goldItem!.WorkerName" />
+									} else {
+										<input class = "form-control"
+										       value = "@(_goldItem!.WorkerName ?? "Not assigned")"
+										       disabled />
+									}
+								</div>
+
+								<!-- Sold Status -->
+								<div class = "rate-field">
+									<label>Item Status</label>
+
+									<div class = "stone-toggle">
+										<label class = "switch">
+											<InputCheckbox @bind-Value = "_goldItem!.IsSold"
+											               disabled = "@(!_isEditing)" />
+											<span class = "slider"></span>
+										</label>
+
+										<span class = "stone-label">
+											@(_goldItem.IsSold ? "SOLD" : "NOT SOLD")
+										</span>
+									</div>
+								</div>
+							</div>
+						</div>
 					</div>
 				} else if (IsSilver) {
 					<!-- SILVER DETAILS -->
@@ -341,9 +382,48 @@
 									             disabled = "@(!_isEditing)" />
 								</div>
 							</div>
+
+							<div class = "rate-section">
+								<h5>
+									<i class = "bi bi-person-badge-fill"></i>
+									Item Details
+								</h5>
+
+								<div class = "rate-grid">
+									<!-- Worker Name -->
+									<div class = "rate-field">
+										<label>Worker Name</label>
+
+										@if (_isEditing) {
+											<InputText class = "form-control"
+											           @bind-Value = "_silverItem!.WorkerName" />
+										} else {
+											<input class = "form-control"
+											       value = "@(_silverItem!.WorkerName ?? "Not assigned")"
+											       disabled />
+										}
+									</div>
+
+									<!-- Sold Status -->
+									<div class = "rate-field">
+										<label>Item Status</label>
+
+										<div class = "stone-toggle">
+											<label class = "switch">
+												<InputCheckbox @bind-Value = "_silverItem!.IsSold"
+												               disabled = "@(!_isEditing)" />
+												<span class = "slider"></span>
+											</label>
+
+											<span class = "stone-label">
+												@(_silverItem.IsSold ? "SOLD" : "NOT SOLD")
+											</span>
+										</div>
+									</div>
+								</div>
+							</div>
 						</div>
 				}
-					<!-- Common Actions -->
 					<!-- Common Actions -->
 				<div class = "action-buttons mt-4">
 					<div class = "left-actions">
@@ -706,7 +786,8 @@
 
 				StonePrice = _goldItem.StonePrice,
 
-
+				IsSold = _goldItem.IsSold,
+				WorkerName = _goldItem.WorkerName,
 				Purity = _goldItem.PurityInPercentage,
 
 
@@ -810,6 +891,8 @@
 				Purity =
 					_silverItem.Purity,
 
+				IsSold = _silverItem.IsSold,
+				WorkerName = _silverItem.WorkerName,
 
 				SilverMakingChargePerGram =
 					_silverItem.SilverMakingChargePerGram
@@ -997,8 +1080,7 @@
 
 		return
 			_selectedCategoryId != _originalCategoryId ||
-			_goldItem.WeightInGrams !=
-			_originalGoldItem.WeightInGrams ||
+			_goldItem.WeightInGrams != _originalGoldItem.WeightInGrams ||
 			_goldItem.PurityInPercentage !=
 			_originalGoldItem.PurityInPercentage ||
 			_goldItem.HasStones !=
@@ -1015,8 +1097,14 @@
 			_originalGoldItem.MakingChargePercentage ||
 			_goldItem.MakingChargeWeight !=
 			_originalGoldItem.MakingChargeWeight ||
-			_goldItem.HallMarkCharge !=
-			_originalGoldItem.HallMarkCharge;
+			_goldItem.HallMarkCharge != _originalGoldItem.HallMarkCharge ||
+
+			// New fields
+			_goldItem.IsSold != _originalGoldItem.IsSold ||
+			!string.Equals(
+				_goldItem.WorkerName,
+				_originalGoldItem.WorkerName,
+				StringComparison.Ordinal);
 	}
 
 	private DotNetObjectReference<ManageJewellery>? _objRef;
@@ -1087,7 +1175,14 @@
 			_silverItem.Purity !=
 			_originalSilverItem.Purity ||
 			_silverItem.SilverMakingChargePerGram !=
-			_originalSilverItem.SilverMakingChargePerGram;
+			_originalSilverItem.SilverMakingChargePerGram ||
+
+			// New fields
+			_silverItem.IsSold != _originalSilverItem.IsSold ||
+			!string.Equals(
+				_silverItem.WorkerName,
+				_originalSilverItem.WorkerName,
+				StringComparison.Ordinal);
 	}
 
 	private bool ValidateGold() {
@@ -1240,7 +1335,9 @@
 				item.HallMarkCharge,
 
 			BarcodeFilePath =
-				item.BarcodeFilePath
+				item.BarcodeFilePath,
+			IsSold = item.IsSold,
+			WorkerName = item.WorkerName
 		};
 	}
 
@@ -1273,7 +1370,8 @@
 			Purity =
 				item.Purity,
 
-
+			IsSold = item.IsSold,
+			WorkerName = item.WorkerName,
 			BarcodeFilePath =
 				item.BarcodeFilePath
 		};

@@ -1,6 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
 using srj.Application.Interface.Services;
 using srj.Infrastructure.DbContext;
 
@@ -11,25 +9,22 @@ public sealed class PrintJobProcessor
     private readonly JewelryDbContext _db;
     private readonly ILabelPrinter _printer;
     private readonly IBarcodeService _barcodeService;
+    private readonly IFileStorageService _fileStorage;
     private readonly ILogger<PrintJobProcessor> _logger;
-    private readonly IHostEnvironment _environment;
-    private readonly IConfiguration _configuration;
 
     public PrintJobProcessor(
         JewelryDbContext db,
         ILabelPrinter printer,
         IBarcodeService barcodeService,
-        ILogger<PrintJobProcessor> logger,
-        IHostEnvironment environment,
-        IConfiguration configuration
+        IFileStorageService fileStorage,
+        ILogger<PrintJobProcessor> logger
     )
     {
         _db = db;
         _printer = printer;
         _barcodeService = barcodeService;
+        _fileStorage = fileStorage;
         _logger = logger;
-        _environment = environment;
-        _configuration = configuration;
     }
 
     public async Task ProcessAsync(Guid printJobId, CancellationToken cancellationToken)
@@ -72,7 +67,7 @@ public sealed class PrintJobProcessor
 
             await _db.SaveChangesAsync(cancellationToken);
 
-            // Generate barcode if it does not exist.
+            // Generate and upload barcode if it does not exist.
             if (string.IsNullOrWhiteSpace(item.BarcodeFilePath))
             {
                 _logger.LogInformation("Generating barcode for SKU {Sku}.", item.Sku);
@@ -82,51 +77,40 @@ public sealed class PrintJobProcessor
                     item.WeightInGrams
                 );
 
-                // Persist barcode path before printing.
                 await _db.SaveChangesAsync(cancellationToken);
 
                 _logger.LogInformation(
-                    "Barcode generated for SKU {Sku}: {BarcodePath}",
+                    "Barcode generated and uploaded for SKU {Sku}: {BarcodePath}",
                     item.Sku,
                     item.BarcodeFilePath
                 );
             }
 
-            // Resolve the shared barcode directory.
-            var barcodeDirectory =
-                _configuration["BarcodeStorage:BasePath"] ?? "../barcodes/images";
+            // Download barcode image from Azure Blob Storage.
+            var imageBytes = await _fileStorage.DownloadAsync(item.BarcodeFilePath);
 
-            // Extract filename from the stored relative path.
-            var barcodeFileName = Path.GetFileName(
-                item.BarcodeFilePath.Replace('/', Path.DirectorySeparatorChar)
-            );
-
-            if (string.IsNullOrWhiteSpace(barcodeFileName))
-                throw new InvalidOperationException(
-                    $"Invalid barcode filename for SKU {item.Sku}."
+            // If the stored blob does not exist, regenerate and upload it.
+            if (imageBytes is null || imageBytes.Length == 0)
+            {
+                _logger.LogWarning(
+                    "Barcode not found in Azure for SKU {Sku}. Regenerating.",
+                    item.Sku
                 );
 
-            var barcodePath = Path.GetFullPath(
-                Path.Combine(_environment.ContentRootPath, barcodeDirectory, barcodeFileName)
-            );
-
-            _logger.LogInformation(
-                "Looking for barcode for SKU {Sku} at {BarcodePath}",
-                item.Sku,
-                barcodePath
-            );
-
-            if (!File.Exists(barcodePath))
-                throw new FileNotFoundException(
-                    $"Barcode image not found for SKU {item.Sku}.",
-                    barcodePath
+                item.BarcodeFilePath = await _barcodeService.GenerateBarcodeAsync(
+                    item.Sku,
+                    item.WeightInGrams
                 );
 
-            // Read the generated PNG.
-            var imageBytes = await File.ReadAllBytesAsync(barcodePath, cancellationToken);
+                await _db.SaveChangesAsync(cancellationToken);
 
-            if (imageBytes.Length == 0)
-                throw new InvalidOperationException($"Barcode image is empty for SKU {item.Sku}.");
+                imageBytes = await _fileStorage.DownloadAsync(item.BarcodeFilePath);
+
+                if (imageBytes is null || imageBytes.Length == 0)
+                    throw new InvalidOperationException(
+                        $"Unable to retrieve barcode image from Azure for SKU {item.Sku}."
+                    );
+            }
 
             // Send barcode to the configured printer.
             await _printer.PrintAsync(imageBytes, cancellationToken);
@@ -141,7 +125,7 @@ public sealed class PrintJobProcessor
             _logger.LogInformation(
                 "Successfully printed SKU {Sku}. Barcode: {BarcodePath}",
                 item.Sku,
-                barcodePath
+                item.BarcodeFilePath
             );
         }
         catch (Exception ex)

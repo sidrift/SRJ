@@ -10,10 +10,6 @@ public class GoldPrice
 
     public decimal BuyPrice24KImp { get; set; }
 
-    public decimal SellPrice24KFt { get; set; }
-
-    public decimal BuyPrice24KFt { get; set; }
-
     // Calculated automatically
     public decimal SellPrice22K { get; set; }
 

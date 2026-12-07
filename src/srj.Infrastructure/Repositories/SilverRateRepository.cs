@@ -67,9 +67,6 @@ public class SilverRateRepository : ISilverRateRepository
         existing.SellPriceSilly = price.SellPriceSilly;
         existing.BuyPriceSilly = price.BuyPriceSilly;
 
-        existing.SellPrice99 = price.SellPrice99;
-        existing.BuyPrice99 = price.BuyPrice99;
-
         existing.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();

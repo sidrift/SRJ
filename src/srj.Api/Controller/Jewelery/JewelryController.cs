@@ -75,6 +75,8 @@ public class JewelryController : ControllerBase
                             MakingChargeWeight = gold.MakingChargeWeight!.Value,
                             HallMarkCharge = gold.HallMarkCharge!.Value,
                             BarcodeFilePath = gold.BarcodeFilePath,
+                            IsSold = gold.IsSold,
+                            WorkerName = gold.WorkerName,
                         },
                     }
                 );
@@ -98,6 +100,8 @@ public class JewelryController : ControllerBase
                             Purity = silver.PurityInPercentage,
                             SilverMakingChargePerGram = silver.SilverMakingChargePerGram ?? 0,
                             BarcodeFilePath = silver.BarcodeFilePath,
+                            IsSold = silver.IsSold,
+                            WorkerName = silver.WorkerName,
                         },
                     }
                 );

@@ -67,9 +67,6 @@ public class GoldRateRepository : IGoldRateRepository
         existing.SellPrice24KImp = price.SellPrice24KImp;
         existing.BuyPrice24KImp = price.BuyPrice24KImp;
 
-        existing.SellPrice24KFt = price.SellPrice24KFt;
-        existing.BuyPrice24KFt = price.BuyPrice24KFt;
-
         existing.SellPrice22K = price.SellPrice22K;
         existing.SellPrice20K = price.SellPrice20K;
         existing.SellPrice18K = price.SellPrice18K;

@@ -191,6 +191,34 @@
 					</div>
 				}
 			</div>
+
+			<!-- Item Status & Worker -->
+			<div class = "rate-section">
+				<h5>
+					<i class = "bi bi-person-badge-fill"></i>
+					Item Details
+				</h5>
+
+				<div class = "rate-grid">
+					<div class = "rate-field">
+						<label>Worker Name</label>
+						<InputText class = "form-control"
+						           @bind-Value = "_model.WorkerName" />
+					</div>
+				</div>
+
+				<div class = "form-check form-switch mt-3">
+					<InputCheckbox id = "isSold"
+					               class = "form-check-input"
+					               @bind-Value = "_model.isSold" />
+
+					<label class = "form-check-label"
+					       for = "isSold">
+						SOLD
+					</label>
+				</div>
+			</div>
+
 			<div class = "text-end mt-4">
 				<button class = "save-btn"
 				        type = "submit"
@@ -408,6 +436,10 @@
 		public decimal? MakingChargeWeight { get; set; }
 
 		public decimal? HallMarkCharge { get; set; }
+
+		public bool isSold { get; set; }
+
+		public string? WorkerName { get; set; }
 	}
 
 	public class CategoryDto {

@@ -164,13 +164,9 @@ builder.Services.AddScoped<IIndiaDateTimeService, IndiaDateTimeService>();
 
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 
-builder.Services.AddSignalR();
-
 builder.Services.AddSingleton<OutboxNotifier>();
 
 builder.Services.AddSingleton<IOutboxNotifier>(sp => sp.GetRequiredService<OutboxNotifier>());
-
-builder.Services.AddHostedService<OutboxPublisherService>();
 
 builder.Services.AddHostedService<OutboxPublisherService>();
 

@@ -162,10 +162,6 @@ namespace srj.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<decimal>("BuyPrice24KFt")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
                     b.Property<decimal>("BuyPrice24KImp")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
@@ -182,10 +178,6 @@ namespace srj.Infrastructure.Migrations
                         .HasColumnType("numeric(18,2)");
 
                     b.Property<decimal>("SellPrice22K")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<decimal>("SellPrice24KFt")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
@@ -288,6 +280,9 @@ namespace srj.Infrastructure.Migrations
 
                     b.Property<decimal>("WeightInGrams")
                         .HasColumnType("decimal(10,3)");
+
+                    b.Property<string>("WorkerName")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -396,20 +391,12 @@ namespace srj.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<decimal>("BuyPrice99")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
                     b.Property<decimal>("BuyPriceSilly")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
                     b.Property<DateOnly>("PriceDate")
                         .HasColumnType("date");
-
-                    b.Property<decimal>("SellPrice99")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
 
                     b.Property<decimal>("SellPriceSilly")
                         .HasPrecision(18, 2)

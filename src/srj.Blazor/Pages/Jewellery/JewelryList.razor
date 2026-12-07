@@ -143,6 +143,25 @@
 					</option>
 				</InputSelect>
 			</div>
+
+			<!-- Sold Status -->
+			<div class = "filter-field">
+				<label>Sold Status</label>
+				<InputSelect class = "form-select"
+				             @bind-Value = "_search.IsSold">
+					<option value = "">All</option>
+					<option value = "true">Sold</option>
+					<option value = "false">Not Sold</option>
+				</InputSelect>
+			</div>
+
+			<!-- Worker Name -->
+			<div class = "filter-field">
+				<label>Worker Name</label>
+				<InputText class = "form-control"
+				           @bind-Value = "_search.WorkerName"
+				           placeholder = "Search by worker name..." />
+			</div>
 		</div>
 		<div class = "filter-actions">
 			<button class = "search-btn"
@@ -169,6 +188,9 @@
 				</h5>
 				<small class = "text-muted">
 					@_result.TotalCount item(s) found
+					<span class = "ms-2">
+						| Total Weight: <strong>@_result.TotalWeightInGrams.ToString("N2") g</strong>
+					</span>
 				</small>
 			</div>
 			<div>
@@ -224,6 +246,8 @@
 					<th>
 						Stone
 					</th>
+					<th>Sold Status</th>
+					<th>Worker Name</th>
 					<th>
 						Created
 					</th>
@@ -271,6 +295,22 @@
 									No
 								</span>
 							}
+						</td>
+						<td>
+							@if (item.IsSold) {
+								<span class = "stone no">
+									<i class = "bi bi-check-circle-fill"></i>
+									Sold
+								</span>
+							} else {
+								<span class = "stone yes">
+									<i class = "bi bi-x-circle-fill"></i>
+									Not Sold
+								</span>
+							}
+						</td>
+						<td>
+							@(string.IsNullOrWhiteSpace(item.WorkerName) ? "-" : item.WorkerName)
 						</td>
 						<td>
 							@item.CreatedAt.ToString("dd MMM yyyy")
@@ -391,6 +431,12 @@
 			parameters.Add(
 				$"HasStones={_search.HasStones.Value.ToString().ToLower()}");
 
+		if (_search.IsSold.HasValue)
+			parameters.Add($"IsSold={_search.IsSold.Value.ToString().ToLower()}");
+
+		if (!string.IsNullOrWhiteSpace(_search.WorkerName))
+			parameters.Add($"WorkerName={Uri.EscapeDataString(_search.WorkerName)}");
+
 		parameters.Add($"PageNumber={_search.PageNumber}");
 		parameters.Add($"PageSize={_search.PageSize}");
 
@@ -444,6 +490,10 @@
 		public int PageNumber { get; set; } = 1;
 
 		public int PageSize { get; set; } = 20;
+
+		public bool? IsSold { get; set; }
+
+		public string? WorkerName { get; set; }
 	}
 
 	public enum ComparisonType {
@@ -484,6 +534,10 @@
 		public decimal? HallMarkCharge { get; set; }
 
 		public DateTime CreatedAt { get; set; }
+
+		public bool IsSold { get; set; }
+
+		public string? WorkerName { get; set; }
 	}
 
 	public class CategoryDto {
@@ -502,6 +556,8 @@
 		public int TotalCount { get; set; }
 
 		public int TotalPages { get; set; }
+
+		public decimal TotalWeightInGrams { get; set; }
 
 		public bool HasPreviousPage => PageNumber > 1;
 

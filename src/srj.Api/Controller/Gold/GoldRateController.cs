@@ -16,9 +16,7 @@ public class GoldRateController : ControllerBase
     private readonly IIndiaDateTimeService _dateTime;
     private readonly IGoldRateService _service;
 
-    public GoldRateController(
-        IGoldRateService service,
-        IIndiaDateTimeService dateTime)
+    public GoldRateController(IGoldRateService service, IIndiaDateTimeService dateTime)
     {
         _service = service;
         _dateTime = dateTime;
@@ -35,31 +33,22 @@ public class GoldRateController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
+            return BadRequest(new { message = ex.Message });
         }
         catch (InvalidOperationException ex)
         {
-            return BadRequest(new
-            {
-                message = ex.Message
-            });
+            return BadRequest(new { message = ex.Message });
         }
         catch (KeyNotFoundException ex)
         {
-            return NotFound(new
-            {
-                message = ex.Message
-            });
+            return NotFound(new { message = ex.Message });
         }
         catch (Exception)
         {
-            return StatusCode(StatusCodes.Status500InternalServerError, new
-            {
-                message = "An unexpected error occurred while processing the gold price."
-            });
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An unexpected error occurred while processing the gold price." }
+            );
         }
     }
 
@@ -102,14 +91,11 @@ public class GoldRateController : ControllerBase
             SellPrice24KImp = price.SellPrice24KImp,
             BuyPrice24KImp = price.BuyPrice24KImp,
 
-            SellPrice24KFt = price.SellPrice24KFt,
-            BuyPrice24KFt = price.BuyPrice24KFt,
-
             SellPrice22K = price.SellPrice22K,
             SellPrice20K = price.SellPrice20K,
             SellPrice18K = price.SellPrice18K,
 
-            UpdatedAt = _dateTime.ConvertFromUtc(price.UpdatedAt)
+            UpdatedAt = _dateTime.ConvertFromUtc(price.UpdatedAt),
         };
     }
 }

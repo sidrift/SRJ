@@ -8,14 +8,11 @@ namespace srj.PrintAgent;
 
 public class BarcodeService : IBarcodeService
 {
-    private readonly string _basePath;
-    private readonly string _contentRootPath;
+    private readonly IFileStorageService _fileStorage;
 
-    public BarcodeService(IConfiguration configuration, IHostEnvironment environment)
+    public BarcodeService(IFileStorageService fileStorage)
     {
-        _basePath = configuration["BarcodeStorage:BasePath"] ?? "barcodes/images";
-
-        _contentRootPath = environment.ContentRootPath;
+        _fileStorage = fileStorage;
     }
 
     public async Task<string> GenerateBarcodeAsync(string sku, decimal weightInGrams)
@@ -88,19 +85,14 @@ public class BarcodeService : IBarcodeService
         using var image = surface.Snapshot();
         using var data = image.Encode(SKEncodedImageFormat.Png, 100);
 
-        // Physical storage location.
-        var barcodeDirectory = Path.IsPathRooted(_basePath)
-            ? _basePath
-            : Path.Combine(_contentRootPath, _basePath);
+        var imageBytes = data.ToArray();
 
-        Directory.CreateDirectory(barcodeDirectory);
+        // Azure Blob Storage location
+        var blobPath = $"barcodes/images/{sku}.png";
 
-        var fileName = $"{sku}.png";
-        var filePath = Path.Combine(barcodeDirectory, fileName);
+        // Upload generated PNG to Azure
+        await _fileStorage.UploadAsync(imageBytes, blobPath, "image/png");
 
-        await File.WriteAllBytesAsync(filePath, data.ToArray());
-
-        // Store a platform-independent relative path in PostgreSQL.
-        return $"barcodes/images/{fileName}";
+        return blobPath;
     }
 }

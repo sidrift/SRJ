@@ -2,10 +2,11 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 using SkiaSharp;
+using srj.PrintAgent.Interface;
 
-namespace srj.PrintAgent;
+namespace srj.PrintAgent.Service;
 
-public class RawPrinterService : ILabelPrinter
+public class RawPrinterService : IRawPrinterService
 {
     private readonly IConfiguration _configuration;
 

@@ -1,6 +1,6 @@
-namespace srj.PrintAgent;
+namespace srj.PrintAgent.Interface;
 
-public interface ILabelPrinter
+public interface IRawPrinterService
 {
     Task PrintAsync(byte[] imageBytes, CancellationToken cancellationToken);
 }

@@ -1,27 +1,28 @@
 using Microsoft.EntityFrameworkCore;
 using srj.Application.Interface.Services;
 using srj.Infrastructure.DbContext;
+using srj.PrintAgent.Interface;
 
-namespace srj.PrintAgent;
+namespace srj.PrintAgent.Service;
 
 public sealed class PrintJobProcessor
 {
     private readonly JewelryDbContext _db;
-    private readonly ILabelPrinter _printer;
+    private readonly IRawPrinterService _printerService;
     private readonly IBarcodeService _barcodeService;
     private readonly IFileStorageService _fileStorage;
     private readonly ILogger<PrintJobProcessor> _logger;
 
     public PrintJobProcessor(
         JewelryDbContext db,
-        ILabelPrinter printer,
+        IRawPrinterService printerService,
         IBarcodeService barcodeService,
         IFileStorageService fileStorage,
         ILogger<PrintJobProcessor> logger
     )
     {
         _db = db;
-        _printer = printer;
+        _printerService = printerService;
         _barcodeService = barcodeService;
         _fileStorage = fileStorage;
         _logger = logger;
@@ -113,7 +114,7 @@ public sealed class PrintJobProcessor
             }
 
             // Send barcode to the configured printer.
-            await _printer.PrintAsync(imageBytes, cancellationToken);
+            await _printerService.PrintAsync(imageBytes, cancellationToken);
 
             job.Status = "Completed";
             job.CompletedAt = DateTime.UtcNow;

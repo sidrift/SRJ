@@ -2,6 +2,8 @@ using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using srj.Application.Interface.Services;
 
+namespace srj.PrintAgent.Service;
+
 public class AzureBlobStorageService : IFileStorageService
 {
     private readonly BlobContainerClient _container;

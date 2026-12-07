@@ -4,7 +4,7 @@ using srj.Application.Interface.Services;
 using ZXing;
 using ZXing.Common;
 
-namespace srj.PrintAgent;
+namespace srj.PrintAgent.Service;
 
 public class BarcodeService : IBarcodeService
 {

@@ -196,3 +196,21 @@
 		height: calc(100vh - 4.5rem);
 	}
 }
+
+.logout-item {
+	margin-top: 1rem;
+	padding-bottom: 1rem;
+}
+
+.logout-button {
+	width: 100%;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+	font: inherit;
+}
+
+.logout-button:hover {
+	background: rgba(220, 53, 69, .15) !important;
+	color: #ff9999 !important;
+}

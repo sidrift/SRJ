@@ -1,27 +1,48 @@
+/* SRJ Brand Header */
+
 .top-row[b-3rven9bqw5] {
 	min-height: 4.5rem;
-	background: linear-gradient(90deg, #1a1200, #3b2700);
+
+	background: linear-gradient(
+			90deg,
+			#1a1200,
+			#3b2700
+	);
+
 	border-bottom: 1px solid rgba(212, 175, 55, .5);
+
 	position: relative;
 	z-index: 1100;
+
 	display: flex;
+	align-items: center;
+}
+
+.top-row .container-fluid[b-3rven9bqw5] {
+	display: flex;
+	justify-content: center;
 	align-items: center;
 }
 
 .navbar-brand.srj-brand[b-3rven9bqw5] {
 	display: inline-flex;
 	flex-direction: column;
+
 	align-items: center;
 	justify-content: center;
+
 	margin: 0;
 	padding: 5px 0;
-	font-family: "Cinzel", serif;
+
+	text-align: center;
 	text-decoration: none;
+
 	line-height: 1.2;
-	transition: color 0.2s ease;
+	transition: color .2s ease;
 }
 
 .srj-title[b-3rven9bqw5] {
+	font-family: "Cinzel", serif;
 	font-size: 1.8rem;
 	font-weight: 700;
 	letter-spacing: 5px;
@@ -29,11 +50,14 @@
 }
 
 .srj-subtitle[b-3rven9bqw5] {
+	font-family: "Cinzel", serif;
 	font-size: .58rem;
 	font-weight: 600;
 	letter-spacing: 3px;
+
 	color: #e8d9a0;
 	margin-top: 3px;
+
 	white-space: nowrap;
 }
 
@@ -42,40 +66,28 @@
 	color: #f7e27d;
 }
 
+/* Menu Toggle */
+
 .menu-toggle[b-3rven9bqw5] {
 	display: none;
 }
 
-.navbar-toggler[b-3rven9bqw5] {
-	display: none;
-	position: absolute;
-	width: 42px;
-	height: 42px;
-	align-items: center;
-	justify-content: center;
-	border-radius: 8px;
-	margin-top: 8px;
-	border: 1px solid rgba(212, 175, 55, .5);
-	background: rgba(212, 175, 55, .15);
-	color: #d4af37;
-	cursor: pointer;
-	z-index: 1200;
-}
-
-.navbar-toggler i[b-3rven9bqw5] {
-	font-size: 1.5rem;
-}
+/* Navigation Container */
 
 .nav-scrollable[b-3rven9bqw5] {
 	display: block;
+
 	height: calc(100vh - 4.5rem);
 	overflow-y: auto;
+
 	background: linear-gradient(
 			180deg,
 			#1a1200,
 			#3b2700
 	);
 }
+
+/* Navigation Items */
 
 .nav-item[b-3rven9bqw5] {
 	padding: 0 .75rem .5rem;
@@ -87,21 +99,32 @@
 
 .nav-item[b-3rven9bqw5]  .nav-link {
 	height: 3rem;
+
 	display: flex;
 	align-items: center;
+
 	gap: 14px;
 	padding: 0 1rem;
+
 	color: #e8d9a0;
+
 	border-radius: 8px;
 	text-decoration: none;
+
 	border-left: 4px solid transparent;
+
+	transition: background .2s ease;
 }
+
+/* Navigation Icons */
 
 .nav-icon[b-3rven9bqw5] {
 	width: 24px;
+
 	display: flex;
 	justify-content: center;
 	align-items: center;
+
 	flex-shrink: 0;
 }
 
@@ -114,33 +137,47 @@
 	align-items: center;
 }
 
+/* Active Navigation */
+
 .nav-item[b-3rven9bqw5]  a.active {
 	background: rgba(212, 175, 55, .25);
+
 	color: #fff3b0;
+
 	border-left: 4px solid #d4af37;
 }
+
+/* Hover */
 
 .nav-item[b-3rven9bqw5]  .nav-link:hover {
 	background: rgba(212, 175, 55, .15);
 	color: #f7e27d;
 }
 
-@media (max-width: 640px) {
+/* Mobile Navigation */
 
-	.navbar-toggler[b-3rven9bqw5] {
-		display: flex;
-		top: 4.8rem;
-		left: 1rem;
-	}
+@media (max-width: 640.98px) {
 
 	.nav-scrollable[b-3rven9bqw5] {
 		display: none;
+
 		position: absolute;
-		top: 7.5rem;
+
+		/*
+		 * Brand header: 4.5rem
+		 * Profile header: 4.5rem
+		 *
+		 * Menu opens underneath both headers.
+		 */
+
+		top: 9rem;
 		left: 0;
+
 		width: 260px;
-		height: calc(100vh - 7.5rem);
+		height: calc(100vh - 9rem);
+
 		box-shadow: 5px 0 20px rgba(0, 0, 0, .4);
+
 		z-index: 1000;
 	}
 
@@ -149,39 +186,13 @@
 	}
 }
 
-@media (min-width: 641px) {
+/* Desktop Navigation */
 
-	.navbar-toggler[b-3rven9bqw5] {
-		display: none;
-	}
+@media (min-width: 641px) {
 
 	.nav-scrollable[b-3rven9bqw5] {
 		display: block;
+
+		height: calc(100vh - 4.5rem);
 	}
-}
-
-.top-row[b-3rven9bqw5] {
-	min-height: 4.5rem;
-	background: linear-gradient(90deg, #1a1200, #3b2700);
-	border-bottom: 1px solid rgba(212, 175, 55, .5);
-	position: relative;
-	z-index: 1100;
-}
-
-.top-row .container-fluid[b-3rven9bqw5] {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-}
-
-.navbar-brand.srj-brand[b-3rven9bqw5] {
-	display: inline-flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	margin: 0;
-	padding: 5px 0;
-	text-align: center;
-	text-decoration: none;
-	line-height: 1.2;
 }

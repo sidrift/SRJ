@@ -1,132 +1,183 @@
 ﻿@inject IJSRuntime Js
+
 <div class = "top-row navbar navbar-dark">
+
 	<div class = "container-fluid">
+
 		<a class = "navbar-brand srj-brand"
 		   href = "/">
-			<span class = "srj-title">S R J</span>
-			<span class = "srj-subtitle">SHREE RAMA JEWELS</span>
+
+            <span class = "srj-title">
+                S R J
+            </span>
+
+			<span class = "srj-subtitle">
+                SHREE RAMA JEWELS
+            </span>
+
 		</a>
+
 	</div>
+
 </div>
+
 <input id = "menu-toggle"
        type = "checkbox"
        class = "menu-toggle"
        @ref = "_menuToggle" />
-<label for = "menu-toggle"
-       class = "navbar-toggler"
-       @onclick:stopPropagation>
-	<i class = "bi bi-list">
-	</i>
-</label>
+
 <div class = "nav-scrollable"
      @ref = "_sidebar">
+
 	<nav class = "nav flex-column">
+
 		<div class = "nav-item">
+
 			<NavLink class = "nav-link"
 			         href = "/"
 			         Match = "NavLinkMatch.All"
 			         @onclick = "CloseMenu">
-				<span class = "nav-icon">
-					<i class = "bi bi-house-door-fill">
-					</i>
-				</span>
+
+                <span class = "nav-icon">
+                    <i class = "bi bi-house-door-fill"></i>
+                </span>
+
 				<span class = "nav-text">
-					Home
-				</span>
+                    Home
+                </span>
+
 			</NavLink>
+
 		</div>
+
 		<div class = "nav-item">
+
 			<NavLink class = "nav-link"
 			         href = "/gold-rates"
 			         @onclick = "CloseMenu">
-				<span class = "nav-icon">
-					<i class = "bi bi-coin">
-					</i>
-				</span>
+
+                <span class = "nav-icon">
+                    <i class = "bi bi-coin"></i>
+                </span>
+
 				<span class = "nav-text">
-					Set Gold Rates
-				</span>
+                    Set Gold Rates
+                </span>
+
 			</NavLink>
+
 		</div>
+
 		<div class = "nav-item">
+
 			<NavLink class = "nav-link"
 			         href = "/silver-rates"
 			         @onclick = "CloseMenu">
-				<span class = "nav-icon">
-					<i class = "bi bi-circle-half">
-					</i>
-				</span>
+
+                <span class = "nav-icon">
+                    <i class = "bi bi-circle-half"></i>
+                </span>
+
 				<span class = "nav-text">
-					Set Silver Rates
-				</span>
+                    Set Silver Rates
+                </span>
+
 			</NavLink>
+
 		</div>
+
 		<div class = "nav-item">
+
 			<NavLink class = "nav-link"
 			         href = "/item-categories"
 			         @onclick = "CloseMenu">
-				<span class = "nav-icon">
-					<i class = "bi bi-tags-fill">
-					</i>
-				</span>
+
+                <span class = "nav-icon">
+                    <i class = "bi bi-tags-fill"></i>
+                </span>
+
 				<span class = "nav-text">
-					Add Item Categories
-				</span>
+                    Add Item Categories
+                </span>
+
 			</NavLink>
+
 		</div>
+
 		<div class = "nav-item">
+
 			<NavLink class = "nav-link"
 			         href = "/gold-jewellery"
 			         @onclick = "CloseMenu">
-				<span class = "nav-icon">
-					<i class = "bi bi-gem">
-					</i>
-				</span>
+
+                <span class = "nav-icon">
+                    <i class = "bi bi-gem"></i>
+                </span>
+
 				<span class = "nav-text">
-					Add Gold Jewellery
-				</span>
+                    Add Gold Jewellery
+                </span>
+
 			</NavLink>
+
 		</div>
+
 		<div class = "nav-item">
+
 			<NavLink class = "nav-link"
 			         href = "/silver-jewellery"
 			         @onclick = "CloseMenu">
-				<span class = "nav-icon">
-					<i class = "bi bi-gem">
-					</i>
-				</span>
+
+                <span class = "nav-icon">
+                    <i class = "bi bi-gem"></i>
+                </span>
+
 				<span class = "nav-text">
-					Add Silver Jewellery
-				</span>
+                    Add Silver Jewellery
+                </span>
+
 			</NavLink>
+
 		</div>
+
 		<div class = "nav-item">
+
 			<NavLink class = "nav-link"
 			         href = "/jewellery"
 			         @onclick = "CloseMenu">
-				<span class = "nav-icon">
-					<i class = "bi bi-box-seam">
-					</i>
-				</span>
+
+                <span class = "nav-icon">
+                    <i class = "bi bi-box-seam"></i>
+                </span>
+
 				<span class = "nav-text">
-					Jewellery Inventory
-				</span>
+                    Jewellery Inventory
+                </span>
+
 			</NavLink>
+
 		</div>
+
 		<div class = "nav-item">
+
 			<NavLink class = "nav-link"
 			         href = "/manage-jewellery"
 			         @onclick = "CloseMenu">
-				<span class = "nav-icon">
-					<i class = "bi bi-upc-scan">
-					</i>
-				</span>
+
+                <span class = "nav-icon">
+                    <i class = "bi bi-upc-scan"></i>
+                </span>
+
 				<span class = "nav-text">
-					Scan
-				</span>
+                    Scan
+                </span>
+
 			</NavLink>
+
 		</div>
+
 	</nav>
+
 </div>
 
 @code {

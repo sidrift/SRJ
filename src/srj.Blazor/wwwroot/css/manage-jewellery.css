@@ -994,12 +994,9 @@
 	display: block;
 	width: 100%;
 	max-width: 480px;
-	height: 60vh;
 	height: 60dvh;
-	background: #000;
-	object-fit: contain;
-	-webkit-transform: translateZ(0);
-	transform: translateZ(0);
+	background: red; /* temporary */
+	/* no object-fit, no transform, no border, no border-radius */
 }
 
 .scanner-container .cancel-btn {

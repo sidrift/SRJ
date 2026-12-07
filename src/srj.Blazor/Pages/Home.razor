@@ -1,6 +1,7 @@
 @page "/"
 @using Microsoft.AspNetCore.Components.Web
 @using srj.Blazor.Shared
+@using System.Globalization
 
 @inject HttpClient Http
 @inherits srj.Blazor.Services.AuthorizedPageBase
@@ -145,13 +146,33 @@
 		if (e.Value is null)
 			return;
 
-		if (!DateOnly.TryParse(e.Value.ToString(), out var date))
+		if (!DateOnly.TryParseExact(
+			    e.Value.ToString(),
+			    "yyyy-MM-dd",
+			    CultureInfo.InvariantCulture,
+			    DateTimeStyles.None,
+			    out var date))
 			return;
+
+		if (date > _today) {
+			_warning = "Future dates cannot be selected.";
+			return;
+		}
+
+		if (date < _minDate) {
+			_warning = "You can only view rates from the last 30 days.";
+			return;
+		}
 
 		await LoadRates(date);
 	}
 
 	private async Task LoadRates(DateOnly date) {
+		if (date > _today || date < _minDate) {
+			_warning = "Please select a date within the available date range.";
+			return;
+		}
+
 		_loading = true;
 		_warning = null;
 

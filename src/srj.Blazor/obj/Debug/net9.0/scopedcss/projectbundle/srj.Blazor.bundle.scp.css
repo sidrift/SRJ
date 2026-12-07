@@ -243,18 +243,47 @@ main[b-15f9okxxbp] {
 }
 /* _content/srj.Blazor/Components/Layout/NavMenu.razor.rz.scp.css */
 .top-row[b-3rven9bqw5] {
-	min-height: 3.5rem;
+	min-height: 4.5rem;
 	background: linear-gradient(90deg, #1a1200, #3b2700);
 	border-bottom: 1px solid rgba(212, 175, 55, .5);
 	position: relative;
 	z-index: 1100;
+	display: flex;
+	align-items: center;
 }
 
-.navbar-brand[b-3rven9bqw5] {
-	font-size: 1.4rem;
+.navbar-brand.srj-brand[b-3rven9bqw5] {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 5px 0;
+	font-family: "Cinzel", serif;
+	text-decoration: none;
+	line-height: 1.2;
+	transition: color 0.2s ease;
+}
+
+.srj-title[b-3rven9bqw5] {
+	font-size: 1.8rem;
 	font-weight: 700;
-	letter-spacing: 2px;
-	color: #d4af37 !important;
+	letter-spacing: 5px;
+	color: #d4af37;
+}
+
+.srj-subtitle[b-3rven9bqw5] {
+	font-size: .58rem;
+	font-weight: 600;
+	letter-spacing: 3px;
+	color: #e8d9a0;
+	margin-top: 3px;
+	white-space: nowrap;
+}
+
+.srj-brand:hover .srj-title[b-3rven9bqw5],
+.srj-brand:hover .srj-subtitle[b-3rven9bqw5] {
+	color: #f7e27d;
 }
 
 .menu-toggle[b-3rven9bqw5] {
@@ -269,6 +298,7 @@ main[b-15f9okxxbp] {
 	align-items: center;
 	justify-content: center;
 	border-radius: 8px;
+	margin-top: 8px;
 	border: 1px solid rgba(212, 175, 55, .5);
 	background: rgba(212, 175, 55, .15);
 	color: #d4af37;
@@ -282,7 +312,7 @@ main[b-15f9okxxbp] {
 
 .nav-scrollable[b-3rven9bqw5] {
 	display: block;
-	height: calc(100vh - 3.5rem);
+	height: calc(100vh - 4.5rem);
 	overflow-y: auto;
 	background: linear-gradient(
 			180deg,
@@ -343,17 +373,17 @@ main[b-15f9okxxbp] {
 
 	.navbar-toggler[b-3rven9bqw5] {
 		display: flex;
-		top: 4.2rem;
+		top: 4.8rem;
 		left: 1rem;
 	}
 
 	.nav-scrollable[b-3rven9bqw5] {
 		display: none;
 		position: absolute;
-		top: 7rem;
+		top: 7.5rem;
 		left: 0;
 		width: 260px;
-		height: calc(100vh - 7rem);
+		height: calc(100vh - 7.5rem);
 		box-shadow: 5px 0 20px rgba(0, 0, 0, .4);
 		z-index: 1000;
 	}
@@ -372,4 +402,30 @@ main[b-15f9okxxbp] {
 	.nav-scrollable[b-3rven9bqw5] {
 		display: block;
 	}
+}
+
+.top-row[b-3rven9bqw5] {
+	min-height: 4.5rem;
+	background: linear-gradient(90deg, #1a1200, #3b2700);
+	border-bottom: 1px solid rgba(212, 175, 55, .5);
+	position: relative;
+	z-index: 1100;
+}
+
+.top-row .container-fluid[b-3rven9bqw5] {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.navbar-brand.srj-brand[b-3rven9bqw5] {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 5px 0;
+	text-align: center;
+	text-decoration: none;
+	line-height: 1.2;
 }

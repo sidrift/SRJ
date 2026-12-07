@@ -21,19 +21,20 @@ function loadZXing() {
 }
 
 
+let testCameraStream = null;
 
 window.testCamera = async function () {
     try {
         const video = document.getElementById("barcode-video");
 
-        const stream = await navigator.mediaDevices.getUserMedia({
+        testCameraStream = await navigator.mediaDevices.getUserMedia({
             audio: false,
             video: {
-                facingMode: { ideal: "environment" }
+                facingMode: {ideal: "environment"}
             }
         });
 
-        video.srcObject = stream;
+        video.srcObject = testCameraStream;
         video.muted = true;
         video.playsInline = true;
         video.autoplay = true;
@@ -42,14 +43,11 @@ window.testCamera = async function () {
 
         console.log("Camera test successful");
         console.log("Dimensions:", video.videoWidth, video.videoHeight);
-        console.log("Stream:", stream);
 
     } catch (error) {
-        console.error("Camera test failed:", error.name, error.message);
+        console.error("Camera test failed:", error);
     }
 };
-
-
 
 window.startBarcodeScanner = async function (dotnetRef) {
     try {
@@ -141,5 +139,29 @@ window.startBarcodeScanner = async function (dotnetRef) {
 };
 
 window.stopBarcodeScanner = function () {
+
+    // Stop ZXing if active
     codeReader?.reset();
+
+    // Stop direct camera test stream
+    if (testCameraStream) {
+        testCameraStream.getTracks().forEach(track => {
+            track.stop();
+        });
+
+        testCameraStream = null;
+    }
+
+    // Stop any stream attached to the video
+    const video = document.getElementById("barcode-video");
+
+    if (video?.srcObject) {
+        video.srcObject.getTracks().forEach(track => {
+            track.stop();
+        });
+
+        video.srcObject = null;
+    }
+
+    console.log("Camera stopped");
 };

@@ -1160,6 +1160,7 @@
 	private async Task StopScanner() {
 		await JS.InvokeVoidAsync("stopBarcodeScanner");
 		_showScanner = false;
+		StateHasChanged();
 	}
 
 	private bool HasSilverChanges() {

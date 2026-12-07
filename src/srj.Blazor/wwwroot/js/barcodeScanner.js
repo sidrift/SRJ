@@ -7,14 +7,50 @@ function loadZXing() {
     if (!scriptLoadingPromise) {
         scriptLoadingPromise = new Promise((resolve, reject) => {
             const script = document.createElement("script");
-            script.src = "lib/zxing/umd/index.min.js"; // from libman above
+
+            script.src = "lib/zxing/umd/index.min.js";
             script.onload = () => resolve();
-            script.onerror = () => reject(new Error("Failed to load barcode scanner library."));
+            script.onerror = () =>
+                reject(new Error("Failed to load barcode scanner library."));
+
             document.head.appendChild(script);
         });
     }
+
     return scriptLoadingPromise;
 }
+
+
+
+window.testCamera = async function () {
+    try {
+        const video = document.getElementById("barcode-video");
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+                facingMode: { ideal: "environment" }
+            }
+        });
+
+        video.srcObject = stream;
+        video.muted = true;
+        video.playsInline = true;
+        video.autoplay = true;
+
+        await video.play();
+
+        console.log("Camera test successful");
+        console.log("Dimensions:", video.videoWidth, video.videoHeight);
+        console.log("Stream:", stream);
+
+    } catch (error) {
+        console.error("Camera test failed:", error.name, error.message);
+    }
+};
+
+
+
 window.startBarcodeScanner = async function (dotnetRef) {
     try {
         await loadZXing();
@@ -22,42 +58,85 @@ window.startBarcodeScanner = async function (dotnetRef) {
         if (!codeReader) {
             const hints = new Map();
 
-            // Restrict to Code128 only — stops ZXing from
-            // occasionally misreading it as another symbology
             hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
                 ZXing.BarcodeFormat.DATA_MATRIX
             ]);
 
-            // Try harder = slower per-frame but more accurate,
-            // worth it since you're scanning a screen/small label
             hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
 
             codeReader = new ZXing.BrowserMultiFormatReader(hints);
         }
 
         const video = document.getElementById("barcode-video");
-        if (!video) throw new Error("Video element not ready.");
+
+        if (!video) {
+            throw new Error("Video element not ready.");
+        }
+
+        // iPhone Safari video settings
+        video.setAttribute("autoplay", "");
+        video.setAttribute("playsinline", "");
+        video.setAttribute("muted", "");
+
+        video.autoplay = true;
+        video.playsInline = true;
+        video.muted = true;
+
+        video.onloadedmetadata = () => {
+            console.log(
+                "Video metadata loaded:",
+                video.videoWidth,
+                video.videoHeight
+            );
+
+            video.play().catch(error => {
+                console.error("Video playback error:", error);
+            });
+        };
 
         const devices = await codeReader.listVideoInputDevices();
-        if (devices.length === 0) throw new Error("No camera found.");
 
-        const camera = devices.find(x => x.label.toLowerCase().includes("back")) ?? devices[0];
+        if (devices.length === 0) {
+            throw new Error("No camera found.");
+        }
 
-        await codeReader.decodeFromVideoDevice(camera.deviceId, video, (result, err) => {
-            if (result) {
-                console.log("DECODED:", result.text, result.format);
-                codeReader.reset();
-                dotnetRef.invokeMethodAsync("BarcodeDetected", result.text);
+        const camera =
+            devices.find(x => x.label.toLowerCase().includes("back"))
+            ?? devices[0];
+
+        console.log("Selected camera:", camera.label);
+
+        await codeReader.decodeFromVideoDevice(
+            camera.deviceId,
+            video,
+            (result, err) => {
+                if (result) {
+                    console.log("DECODED:", result.text, result.format);
+
+                    codeReader.reset();
+
+                    dotnetRef.invokeMethodAsync(
+                        "BarcodeDetected",
+                        result.text
+                    );
+                }
+
+                // Suppress expected per-frame detection errors
+                if (err && !/not.*able to detect|no multiformat/i.test(err.message ?? "")) {
+                    console.error("Scan error:", err);
+                }
             }
+        );
 
-            // Suppress the expected "nothing found this frame" noise
-            if (err && !/not.*able to detect|no multiformat/i.test(err.message ?? "")) {
-                console.error("Scan error:", err);
-            }
-        });
+        console.log("Video stream:", video.srcObject);
+
     } catch (e) {
         console.error("Barcode scanner error:", e);
-        await dotnetRef.invokeMethodAsync("OnScannerError", e.message ?? String(e));
+
+        await dotnetRef.invokeMethodAsync(
+            "OnScannerError",
+            e.message ?? String(e)
+        );
     }
 };
 

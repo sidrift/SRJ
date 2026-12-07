@@ -563,22 +563,19 @@
 	}
 </div>
 
+
 <div class = "scanner-container"
      id = "scanner-container">
-
+	<canvas id = "barcode-canvas"></canvas>
 	<video id = "barcode-video"
 	       autoplay
 	       playsinline
-	       muted>
-	</video>
-
+	       muted></video>
 	<button type = "button"
 	        class = "cancel-btn"
-	        @onclick = "StopScanner">
-		Close Camera
+	        @onclick = "StopScanner">Close Camera
 	</button>
 </div>
-
 
 @code
 {

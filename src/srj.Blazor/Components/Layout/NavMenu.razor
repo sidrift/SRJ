@@ -176,18 +176,6 @@
 
 		</div>
 
-		<div class="nav-item logout-item">
-			<button class="nav-link logout-button"
-			        @onclick="Logout">
-				<span class="nav-icon">
-					<i class="bi bi-box-arrow-right"></i>
-				</span>
-				<span class="nav-text">
-					Logout
-				</span>
-			</button>
-		</div>
-
 	</nav>
 
 </div>
@@ -209,12 +197,5 @@
 	private async Task CloseMenu() {
 		await Js.InvokeVoidAsync(
 			"closeNavMenu");
-	}
-
-	private async Task Logout()
-	{
-		await Js.InvokeVoidAsync("closeNavMenu");
-
-		// Keep your existing logout implementation here.
 	}
 }

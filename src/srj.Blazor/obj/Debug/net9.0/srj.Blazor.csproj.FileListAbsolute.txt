@@ -269,4 +269,4 @@
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/wcmkusy3yu-bcxng3oah2.gz
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/l652umneq6-bcxng3oah2.gz
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/0e3vo7wyn3-1w3vtzv4om.gz
-/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/jx0oayjrbq-sqwmb8lufr.gz
+/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/Debug/net9.0/compressed/jx0oayjrbq-tzy6u9jb7i.gz

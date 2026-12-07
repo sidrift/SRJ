@@ -24,42 +24,28 @@
 
 				<details class = "profile-menu"
 				         @ref = "_profileMenu">
-
 					<summary class = "profile-summary">
-
 						<div class = "profile-avatar">
-							@(_userName[..1].ToUpper())
+							@(_userName?.Substring(0, 1).ToUpper())
 						</div>
 
 						<div class = "profile-info">
-
-                            <span class = "profile-name">
-                                @_userName
-                            </span>
-
+							<span class = "profile-name">@_userName</span>
 						</div>
 
 						<i class = "bi bi-chevron-down profile-arrow"></i>
-
 					</summary>
 
 					<div class = "profile-dropdown">
-
-						<button class = "dropdown-item logout-button"
+						
+						<button type = "button"
+						        class = "dropdown-item logout-button"
 						        @onclick = "Logout">
-
-                            <span class = "dropdown-icon">
-                                <i class = "bi bi-box-arrow-right"></i>
-                            </span>
-
-							<span>
-                                Logout
-                            </span>
-
+							<i class = "bi bi-box-arrow-right dropdown-icon"></i>
+							Logout
 						</button>
 
 					</div>
-
 				</details>
 
 			</div>

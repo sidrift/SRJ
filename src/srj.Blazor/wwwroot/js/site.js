@@ -6,21 +6,21 @@ window.closeNavMenu = function () {
     }
 };
 
-window.registerOutsideClick = (profileMenu) => {
-
-    if (!profileMenu) {
+window.registerOutsideClick = function (profileMenu) {
+    if (!profileMenu || profileMenu.dataset.outsideClickRegistered === "true") {
         return;
     }
 
+    profileMenu.dataset.outsideClickRegistered = "true";
+
     document.addEventListener("click", function (event) {
-        if (!profileMenu) {
+        // Keep dropdown open when clicking inside it.
+        if (profileMenu.contains(event.target)) {
             return;
         }
-        const clickedInside =
-            profileMenu.contains(event.target);
-        if (!clickedInside && profileMenu.open) {
-            profileMenu.removeAttribute("open");
-        }
+
+        // Close dropdown when clicking anywhere outside.
+        profileMenu.removeAttribute("open");
     });
 };
 

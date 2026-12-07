@@ -196,3 +196,21 @@
 		height: calc(100vh - 4.5rem);
 	}
 }
+
+.logout-item[b-3rven9bqw5] {
+	margin-top: 1rem;
+	padding-bottom: 1rem;
+}
+
+.logout-button[b-3rven9bqw5] {
+	width: 100%;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+	font: inherit;
+}
+
+.logout-button:hover[b-3rven9bqw5] {
+	background: rgba(220, 53, 69, .15) !important;
+	color: #ff9999 !important;
+}

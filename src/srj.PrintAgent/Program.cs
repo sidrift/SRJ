@@ -4,6 +4,9 @@ using srj.Application.Interface.Services;
 using srj.Application.Services;
 using srj.Infrastructure.DbContext;
 using srj.PrintAgent;
+using srj.PrintAgent.Interface;
+using srj.PrintAgent.Service;
+using srj.PrintAgent.Worker;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -23,12 +26,12 @@ builder.Services.AddDbContext<JewelryDbContext>(options => options.UseNpgsql(con
 builder.Services.AddScoped<IBarcodeService, BarcodeService>();
 
 // Register exactly one printer implementation.
-builder.Services.AddSingleton<ILabelPrinter, RawPrinterService>();
+builder.Services.AddSingleton<IRawPrinterService, RawPrinterServiceService>();
 
 // Print job processing.
 builder.Services.AddScoped<PrintJobProcessor>();
 
 // RabbitMQ background worker.
-builder.Services.AddHostedService<Worker>();
+builder.Services.AddHostedService<BackgroundWorker>();
 
 await builder.Build().RunAsync();

@@ -1,3 +1,4 @@
+
 @page "/login"
 
 @using Microsoft.AspNetCore.Authorization
@@ -8,87 +9,101 @@
 @using srj.Blazor.Components.Layout
 @using srj.Blazor.Services
 @using srj.Blazor.Services.Interfaces
+
 @layout EmptyLayout
-
-@inject IAuthenticationService AuthenticationService
-
-@inject NavigationManager NavigationManager
-@inject TokenService TokenService
 @attribute [AllowAnonymous]
 
-<PageTitle>Login</PageTitle>
+@inject IAuthenticationService AuthenticationService
+@inject NavigationManager NavigationManager
+@inject TokenService TokenService
+
+<PageTitle>SRJ Jewellers | Login</PageTitle>
 
 <HeadContent>
-
-	<link href = "css/auth.css"
-		rel = "stylesheet" />
-
+	<link href = "css/login.css"
+	      rel = "stylesheet" />
 </HeadContent>
 
 <div class = "auth-container">
 
 	<div class = "auth-card">
 
-		<h2>
+		<div class = "auth-brand">
 
-			SRJ Jewellers
-
-		</h2>
-		@if (!string.IsNullOrWhiteSpace(_error)) {
-			<div class = "alert alert-danger">
-
-				@_error
-
+			<div class = "auth-brand-title">
+				S R J
 			</div>
 
+			<div class = "auth-brand-subtitle">
+				SHREE RAMA JEWELS
+			</div>
+
+			<div class = "auth-brand-divider"></div>
+
+		</div>
+
+
+		@if (!string.IsNullOrWhiteSpace(_error)) {
+			<div class = "alert alert-danger">
+				@_error
+			</div>
 		}
+
 		<EditForm Model = "_model"
-			FormName = "LoginForm"
-			OnValidSubmit = "LoginAsync">
+		          FormName = "LoginForm"
+		          OnValidSubmit = "LoginAsync">
+
 			<DataAnnotationsValidator />
+
 			<ValidationSummary />
+
 			<div class = "mb-3">
 
 				<label class = "form-label">
-
-					Email
-
+					Email Address
 				</label>
+
 				<InputText class = "form-control"
-					@bind-Value = "_model.Email" />
+				           placeholder = "Enter your email"
+				           @bind-Value = "_model.Email" />
+
 				<ValidationMessage For = "@(() => _model.Email)"
-					class = "validation-message" />
+				                   class = "validation-message" />
 
 			</div>
+
 			<div class = "mb-4">
 
 				<label class = "form-label">
-
 					Password
-
 				</label>
+
 				<InputText class = "form-control"
-					type = "password"
-					@bind-Value = "_model.Password" />
+				           type = "password"
+				           placeholder = "Enter your password"
+				           @bind-Value = "_model.Password" />
+
 				<ValidationMessage For = "@(() => _model.Password)"
-					class = "validation-message" />
+				                   class = "validation-message" />
 
 			</div>
-			<button class = "btn btn-primary w-100"
-				type = "submit"
-				disabled = "@_loading">
-				@(_loading ? "Signing In..." : "Login")
+
+			<button class = "btn btn-primary auth-login-button w-100"
+			        type = "submit"
+			        disabled = "@_loading">
+
+				@(_loading ? "Signing In..." : "SIGN IN")
 
 			</button>
 
 		</EditForm>
+
 		<div class = "auth-footer">
 
 			Don't have an account?
+
 			<NavLink href = "/register">
-
 				Register
-
 			</NavLink>
 
 		</div>
@@ -99,7 +114,6 @@
 
 @code
 {
-
 	private readonly LoginRequest _model = new() {
 		Email = "user@gmail.com",
 		Password = "String123"
@@ -117,22 +131,27 @@
 			var response = await AuthenticationService.LoginAsync(_model);
 
 			TokenService.SetToken(
-			response.Token,
-			response.UserName,
-			response.Expiry);
+				response.Token,
+				response.UserName,
+				response.Expiry
+			);
 
 			NavigationManager.NavigateTo("/", true);
+		}
+		catch (HttpRequestException ex) {
+			if (ex.StatusCode == System.Net.HttpStatusCode.Forbidden) {
+				NavigationManager.NavigateTo("/pending-approval", true);
+				return;
+			}
 
+			_error = ex.Message;
 		}
 		catch (Exception ex) {
-		_error = ex.Message;
-
+			Console.WriteLine(ex);
+			_error = ex.Message;
+		}
+		finally {
+			_loading = false;
+		}
 	}
-	finally {
-	_loading = false;
-
-}
-
-}
-
 }

@@ -1,6 +1,4 @@
 using System.Text;
-using Azure.Identity;
-using Azure.Storage.Blobs;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -128,8 +126,17 @@ builder
 
 builder.Services.AddAuthorization(options =>
 {
-    options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+    var verifiedAccessPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .AddRequirements(new VerifiedAccessRequirement())
+        .Build();
+
+    options.DefaultPolicy = verifiedAccessPolicy;
+
+    options.FallbackPolicy = verifiedAccessPolicy;
 });
+
+builder.Services.AddScoped<IAuthorizationHandler, VerifiedAccessHandler>();
 
 #endregion
 

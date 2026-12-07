@@ -134,6 +134,21 @@ window.startBarcodeScanner = async function (dotnetRef) {
             video.videoHeight,
             video.getBoundingClientRect()
         );
+
+        if (video.srcObject !== cameraStream) {
+            video.srcObject = cameraStream;
+        }
+        
+        await video.play().catch(e => console.warn("play() failed:", e));
+
+        setTimeout(() => {
+            console.log("paused:", video.paused,
+                "readyState:", video.readyState,
+                "currentTime:", video.currentTime,
+                "hasStream:", !!video.srcObject,
+                "tracks:", video.srcObject?.getVideoTracks().map(t => t.readyState + "/" + t.muted));
+        }, 1000);
+
     } catch (error) {
         console.error("Barcode scanner error:", error);
 

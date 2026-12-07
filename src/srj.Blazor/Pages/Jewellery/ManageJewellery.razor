@@ -75,22 +75,6 @@
 		</div>
 	</div>
 
-	<div class = "scanner-container"
-	     id = "scanner-container">
-
-		<video id = "barcode-video"
-		       autoplay
-		       playsinline
-		       muted>
-		</video>
-
-		<button type = "button"
-		        class = "cancel-btn"
-		        @onclick = "StopScanner">
-			Close Camera
-		</button>
-	</div>
-
 	@if (!string.IsNullOrWhiteSpace(_error)) {
 		<div class = "alert alert-danger mt-3">
 			@_error
@@ -577,6 +561,22 @@
 			</div>
 		</div>
 	}
+</div>
+
+<div class = "scanner-container"
+     id = "scanner-container">
+
+	<video id = "barcode-video"
+	       autoplay
+	       playsinline
+	       muted>
+	</video>
+
+	<button type = "button"
+	        class = "cancel-btn"
+	        @onclick = "StopScanner">
+		Close Camera
+	</button>
 </div>
 
 

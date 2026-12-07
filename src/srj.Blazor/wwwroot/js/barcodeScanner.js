@@ -3,6 +3,25 @@ let scriptLoadingPromise = null;
 let cameraStream = null;
 let scannerControls = null;
 let isBarcodeDetected = false;
+let drawHandle = null;
+
+function startCanvasPreview(video) {
+    const canvas = document.getElementById("barcode-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    const draw = () => {
+        if (video.videoWidth > 0) {
+            if (canvas.width !== video.videoWidth) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+            }
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        }
+        drawHandle = requestAnimationFrame(draw);
+    };
+    draw();
+}
 
 function loadZXing() {
     if (window.ZXing) {
@@ -138,8 +157,10 @@ window.startBarcodeScanner = async function (dotnetRef) {
         if (video.srcObject !== cameraStream) {
             video.srcObject = cameraStream;
         }
-        
+
         await video.play().catch(e => console.warn("play() failed:", e));
+
+        startCanvasPreview(video);
 
         setTimeout(() => {
             console.log("paused:", video.paused,
@@ -186,5 +207,9 @@ window.stopBarcodeScanner = function () {
         container.classList.remove("active");
     }
 
+    if (drawHandle) {
+        cancelAnimationFrame(drawHandle);
+        drawHandle = null;
+    }
     isBarcodeDetected = false;
 };

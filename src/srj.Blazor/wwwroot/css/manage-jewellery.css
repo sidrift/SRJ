@@ -991,12 +991,21 @@
 }
 
 #barcode-video {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0.01;
+	pointer-events: none;
+}
+
+#barcode-canvas {
 	display: block;
 	width: 100%;
 	max-width: 480px;
 	height: 60dvh;
-	background: red; /* temporary */
-	/* no object-fit, no transform, no border, no border-radius */
+	background: #000;
+	object-fit: cover;
+	border-radius: 16px;
 }
 
 .scanner-container .cancel-btn {

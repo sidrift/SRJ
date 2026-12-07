@@ -968,32 +968,38 @@
 	min-height: 280px;
 	object-fit: cover;
 }
-
 .scanner-container {
 	position: fixed;
 	inset: 0;
 	z-index: 9999;
 
-	display: flex;
+	display: none;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
 	gap: 20px;
 
 	padding: 24px;
-	background: rgba(0, 0, 0, 0.75);
-	backdrop-filter: blur(4px);
+
+	/* Solid background. NO backdrop-filter: it makes iOS Safari render <video> blank. */
+	background: rgba(0, 0, 0, 0.92);
 }
 
+.scanner-container.active {
+	display: flex;
+}
 #barcode-video {
+	display: block;
 	width: 100%;
 	max-width: 480px;
-	aspect-ratio: 4 / 3;
-	border-radius: 16px;
-	border: 3px solid var(--primary);
+	height: 60vh;
+	height: 60dvh;
+
 	background: #000;
 	object-fit: cover;
-	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+
+	border-radius: 16px;
+	border: 3px solid var(--primary, #d4af37);
 }
 
 .scanner-container .cancel-btn {

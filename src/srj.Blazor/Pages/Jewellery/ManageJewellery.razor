@@ -76,8 +76,7 @@
 	</div>
 
 	<div class = "scanner-container"
-	     id = "scanner-container"
-	     style = "display:none;">
+	     id = "scanner-container">
 
 		<video id = "barcode-video"
 		       autoplay
@@ -583,7 +582,6 @@
 
 @code
 {
-
 	private ElementReference _scanButton;
 
 	private string _sku = string.Empty;
@@ -1119,11 +1117,8 @@
 		_objRef = DotNetObjectReference.Create(this);
 	}
 
-
-	protected override async Task OnAfterRenderAsync(bool firstRender)
-	{
-		if (firstRender)
-		{
+	protected override async Task OnAfterRenderAsync(bool firstRender) {
+		if (firstRender) {
 			_objRef ??= DotNetObjectReference.Create(this);
 
 			await JS.InvokeVoidAsync(
@@ -1132,7 +1127,6 @@
 				_objRef);
 		}
 	}
-
 
 	private async Task StartScanner() {
 		_showScanner = true;
@@ -1160,14 +1154,11 @@
 		await InvokeAsync(StateHasChanged);
 	}
 
-	public async ValueTask DisposeAsync()
-	{
-		try
-		{
+	public async ValueTask DisposeAsync() {
+		try {
 			await JS.InvokeVoidAsync("stopBarcodeScanner");
 		}
-		catch (JSDisconnectedException)
-		{
+		catch (JSDisconnectedException) {
 			// Blazor circuit has already disconnected.
 		}
 
@@ -1186,17 +1177,13 @@
 		await InvokeAsync(StateHasChanged);
 	}
 
-
-
-	private async Task StopScanner()
-	{
+	private async Task StopScanner() {
 		await JS.InvokeVoidAsync("stopBarcodeScanner");
 
 		_showScanner = false;
 
 		await InvokeAsync(StateHasChanged);
 	}
-
 
 	private bool HasSilverChanges() {
 		if (_silverItem == null ||

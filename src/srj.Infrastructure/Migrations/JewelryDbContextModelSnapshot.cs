@@ -353,6 +353,9 @@ namespace srj.Infrastructure.Migrations
                     b.Property<Guid>("JewelryItemId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("PrintedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -377,6 +380,8 @@ namespace srj.Infrastructure.Migrations
                     b.HasIndex("CreatedAt");
 
                     b.HasIndex("JewelryItemId");
+
+                    b.HasIndex("NextAttemptAt");
 
                     b.HasIndex("Status");
 

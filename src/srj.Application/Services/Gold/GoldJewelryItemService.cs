@@ -11,19 +11,27 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 {
     private readonly IOutboxNotifier _outboxNotifier;
 
+    private readonly IPrinterAvailabilityService _printerAvailabilityService;
+
     public GoldJewelryItemService(
         IJewelryItemRepository repository,
         IItemCategoryRepository categoryRepository,
         ISkuGenerator skuGenerator,
         IOutboxNotifier outboxNotifier
+        ,
+        IPrinterAvailabilityService printerAvailabilityService
+
     )
         : base(repository, categoryRepository, skuGenerator)
     {
         _outboxNotifier = outboxNotifier;
+        _printerAvailabilityService = printerAvailabilityService;
     }
 
     public async Task<JewelryItem> CreateAsync(CreateGoldJewelryRequest request)
     {
+        EnsurePrinterIsReady();
+
         ValidatePurity(request.Purity);
 
         if (request.WeightInGrams <= 0)
@@ -139,6 +147,8 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
         if (weightChanged)
         {
+            EnsurePrinterIsReady();
+
             item.BarcodeFilePath = null;
             await Repository.UpdateWithPrintJobAsync(item);
             _outboxNotifier.Notify();
@@ -202,5 +212,17 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
         _outboxNotifier.Notify();
 
         return printJobId;
+    }
+
+    private void EnsurePrinterIsReady()
+    {
+        var reason = _printerAvailabilityService.GetUnavailableReason();
+
+        if (reason is not null)
+        {
+            throw new InvalidOperationException(
+                $"Cannot add or edit jewellery while the printer is unavailable. {reason}"
+            );
+        }
     }
 }

@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace srj.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class AddInitialMigrations : Migration
+    public partial class AddPrintJobNextAttemptAt : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -273,7 +273,8 @@ namespace srj.Infrastructure.Migrations
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     StartedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     CompletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    PrintedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                    PrintedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    NextAttemptAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -370,6 +371,11 @@ namespace srj.Infrastructure.Migrations
                 name: "IX_PrintJobs_JewelryItemId",
                 table: "PrintJobs",
                 column: "JewelryItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PrintJobs_NextAttemptAt",
+                table: "PrintJobs",
+                column: "NextAttemptAt");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PrintJobs_Status",

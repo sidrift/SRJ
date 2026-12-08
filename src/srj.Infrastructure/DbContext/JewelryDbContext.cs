@@ -111,6 +111,7 @@ public class JewelryDbContext : IdentityDbContext<ApplicationUser>
 
             entity.HasIndex(x => x.Status);
             entity.HasIndex(x => x.CreatedAt);
+            entity.HasIndex(x => x.NextAttemptAt);
 
             entity
                 .HasOne<JewelryItem>()

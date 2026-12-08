@@ -1,9 +1,7 @@
 using Azure.Storage.Blobs;
 using Microsoft.EntityFrameworkCore;
 using srj.Application.Interface.Services;
-using srj.Application.Services;
 using srj.Infrastructure.DbContext;
-using srj.PrintAgent;
 using srj.PrintAgent.Interface;
 using srj.PrintAgent.Service;
 using srj.PrintAgent.Worker;
@@ -31,7 +29,10 @@ builder.Services.AddSingleton<IRawPrinterService, RawPrinterService>();
 // Print job processing.
 builder.Services.AddScoped<PrintJobProcessor>();
 
-// RabbitMQ background worker.
+// SignalR background worker.
 builder.Services.AddHostedService<BackgroundWorker>();
+
+// Printer availability monitoring.
+builder.Services.AddSingleton<IPrinterStatusService, PrinterStatusService>();
 
 await builder.Build().RunAsync();

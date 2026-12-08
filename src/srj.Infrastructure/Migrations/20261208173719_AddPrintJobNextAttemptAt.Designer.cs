@@ -12,8 +12,8 @@ using srj.Infrastructure.DbContext;
 namespace srj.Infrastructure.Migrations
 {
     [DbContext(typeof(JewelryDbContext))]
-    [Migration("20261207131024_AddInitialMigrations")]
-    partial class AddInitialMigrations
+    [Migration("20261208173719_AddPrintJobNextAttemptAt")]
+    partial class AddPrintJobNextAttemptAt
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -356,6 +356,9 @@ namespace srj.Infrastructure.Migrations
                     b.Property<Guid>("JewelryItemId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("PrintedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -380,6 +383,8 @@ namespace srj.Infrastructure.Migrations
                     b.HasIndex("CreatedAt");
 
                     b.HasIndex("JewelryItemId");
+
+                    b.HasIndex("NextAttemptAt");
 
                     b.HasIndex("Status");
 

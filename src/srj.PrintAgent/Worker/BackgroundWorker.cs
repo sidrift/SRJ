@@ -1,9 +1,11 @@
-
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.EntityFrameworkCore;
+using srj.Application.Interface.Services;
+using srj.Application.Messaging;
 using srj.Infrastructure.DbContext;
 using srj.PrintAgent.Interface;
 using srj.PrintAgent.Service;
+using System.Text.Json;
 
 namespace srj.PrintAgent.Worker;
 
@@ -22,6 +24,9 @@ public sealed class BackgroundWorker : BackgroundService
 
     private static readonly TimeSpan StatusInterval =
         TimeSpan.FromSeconds(15);
+
+    private static readonly TimeSpan DeletionLease =
+        TimeSpan.FromMinutes(5);
 
     private readonly SemaphoreSlim _scanLock = new(1, 1);
 
@@ -99,6 +104,20 @@ public sealed class BackgroundWorker : BackgroundService
         {
             try
             {
+                var now = DateTimeOffset.UtcNow;
+
+                // Run recovery scans every 30 seconds.
+                // Barcode deletion scanning does not depend on SignalR.
+                if (now - lastRecoveryScan >= RecoveryScanInterval)
+                {
+                    await ScanPendingJobsAsync(stoppingToken);
+
+                    await ScanPendingBarcodeDeletionsAsync(
+                        stoppingToken);
+
+                    lastRecoveryScan = DateTimeOffset.UtcNow;
+                }
+
                 // Establish SignalR connection.
                 if (_connection.State == HubConnectionState.Disconnected)
                 {
@@ -111,15 +130,13 @@ public sealed class BackgroundWorker : BackgroundService
 
                     lastStatusReport = DateTimeOffset.UtcNow;
 
-                    // Recover jobs immediately after connecting.
+                    // Recover print jobs immediately after connecting.
                     await ScanPendingJobsAsync(stoppingToken);
-
-                    lastRecoveryScan = DateTimeOffset.UtcNow;
                 }
 
                 if (_connection.State == HubConnectionState.Connected)
                 {
-                    var now = DateTimeOffset.UtcNow;
+                    now = DateTimeOffset.UtcNow;
 
                     // Report printer status every 15 seconds.
                     if (now - lastStatusReport >= StatusInterval)
@@ -127,14 +144,6 @@ public sealed class BackgroundWorker : BackgroundService
                         await ReportPrinterStatusAsync(stoppingToken);
 
                         lastStatusReport = DateTimeOffset.UtcNow;
-                    }
-
-                    // Recover pending jobs every 30 seconds.
-                    if (DateTimeOffset.UtcNow - lastRecoveryScan >= RecoveryScanInterval)
-                    {
-                        await ScanPendingJobsAsync(stoppingToken);
-
-                        lastRecoveryScan = DateTimeOffset.UtcNow;
                     }
                 }
 
@@ -199,6 +208,11 @@ public sealed class BackgroundWorker : BackgroundService
                 printJobId,
                 cancellationToken);
         }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            // Normal shutdown.
+        }
         catch (Exception ex)
         {
             _logger.LogError(
@@ -231,16 +245,13 @@ public sealed class BackgroundWorker : BackgroundService
             var pendingJobIds = await db.PrintJobs
                 .AsNoTracking()
                 .Where(x =>
-                    // New jobs.
                     x.Status == "Pending" ||
 
-                    // Failed jobs whose retry time has arrived.
                     (x.Status == "Failed" &&
                      x.RetryCount < 3 &&
                      (x.NextAttemptAt == null ||
                       x.NextAttemptAt <= now)) ||
 
-                    // Jobs abandoned by a disconnected/crashed agent.
                     (x.Status == "Processing" &&
                      x.RetryCount < 3 &&
                      x.StartedAt != null &&
@@ -276,6 +287,124 @@ public sealed class BackgroundWorker : BackgroundService
             _logger.LogError(
                 ex,
                 "Failed to scan pending print jobs.");
+        }
+        finally
+        {
+            _scanLock.Release();
+        }
+    }
+
+    private async Task ScanPendingBarcodeDeletionsAsync(
+        CancellationToken cancellationToken)
+    {
+        // Use the same lock as the print-job recovery scan.
+        if (!await _scanLock.WaitAsync(0, cancellationToken))
+            return;
+
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+
+            var db = scope.ServiceProvider
+                .GetRequiredService<JewelryDbContext>();
+
+            var fileStorage = scope.ServiceProvider
+                .GetRequiredService<IFileStorageService>();
+
+            var now = DateTime.UtcNow;
+
+            var messages = await db.OutboxMessages
+                .Where(x =>
+                    x.Type == nameof(BarcodeDeleteRequested) &&
+                    x.ProcessedAt == null &&
+                    (x.NextAttemptAt == null ||
+                     x.NextAttemptAt <= now))
+                .OrderBy(x => x.CreatedAt)
+                .Take(20)
+                .ToListAsync(cancellationToken);
+
+            if (messages.Count == 0)
+                return;
+
+            _logger.LogInformation(
+                "Found {Count} pending barcode deletion requests.",
+                messages.Count);
+
+            foreach (var message in messages)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                try
+                {
+                    var request =
+                        JsonSerializer.Deserialize<BarcodeDeleteRequested>(
+                            message.Payload);
+
+                    if (request == null ||
+                        string.IsNullOrWhiteSpace(request.BlobPath))
+                    {
+                        throw new InvalidOperationException(
+                            "Invalid BarcodeDeleteRequested payload.");
+                    }
+
+                    // Lease the message before attempting deletion.
+                    message.NextAttemptAt =
+                        DateTime.UtcNow.Add(DeletionLease);
+
+                    await db.SaveChangesAsync(cancellationToken);
+
+                    // Delete the Azure Blob.
+                    await fileStorage.DeleteAsync(request.BlobPath);
+
+                    // Mark as processed only after successful deletion.
+                    message.ProcessedAt = DateTime.UtcNow;
+                    message.ErrorMessage = null;
+                    message.NextAttemptAt = null;
+
+                    await db.SaveChangesAsync(cancellationToken);
+
+                    _logger.LogInformation(
+                        "Successfully deleted barcode blob {BlobPath}. Message: {MessageId}",
+                        request.BlobPath,
+                        message.Id);
+                }
+                catch (OperationCanceledException)
+                    when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    message.RetryCount++;
+                    message.ErrorMessage = ex.Message;
+
+                    var retrySeconds = Math.Min(
+                        300,
+                        Math.Pow(2, Math.Min(message.RetryCount, 8)));
+
+                    message.NextAttemptAt =
+                        DateTime.UtcNow.AddSeconds(retrySeconds);
+
+                    await db.SaveChangesAsync(cancellationToken);
+
+                    _logger.LogError(
+                        ex,
+                        "Failed to delete barcode for message {MessageId}. Retry count: {RetryCount}",
+                        message.Id,
+                        message.RetryCount);
+                }
+            }
+        }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            // Normal shutdown.
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Failed to scan pending barcode deletion requests.");
         }
         finally
         {

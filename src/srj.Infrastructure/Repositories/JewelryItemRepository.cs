@@ -3,6 +3,7 @@ using srj.Application.Dtos.Commons;
 using srj.Application.Dtos.Request.Jewelery;
 using srj.Application.Dtos.Response.Silver;
 using srj.Application.Interface.Repository;
+using srj.Application.Messaging;
 using srj.Domain.Enums;
 using srj.Domain.Models;
 using srj.Infrastructure.DbContext;
@@ -69,17 +70,60 @@ public class JewelryItemRepository : IJewelryItemRepository
         await _context.SaveChangesAsync();
     }
 
+
     public async Task DeleteBySkuAsync(string sku)
     {
-        var item = await _context.JewelryItems.FirstOrDefaultAsync(x => x.Sku == sku);
+        var item = await _context.JewelryItems
+            .FirstOrDefaultAsync(x => x.Sku == sku);
 
         if (item == null)
-            throw new KeyNotFoundException($"Jewelry item with SKU '{sku}' was not found.");
+        {
+            throw new KeyNotFoundException(
+                $"Jewelry item with SKU '{sku}' was not found.");
+        }
 
-        _context.JewelryItems.Remove(item);
+        var barcodeFilePath = item.BarcodeFilePath;
 
-        await _context.SaveChangesAsync();
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            var printJobs = await _context.PrintJobs
+                .Where(x => x.JewelryItemId == item.Id)
+                .ToListAsync();
+
+            _context.PrintJobs.RemoveRange(printJobs);
+
+            _context.JewelryItems.Remove(item);
+
+            // Queue Azure barcode cleanup if a barcode exists.
+            if (!string.IsNullOrWhiteSpace(barcodeFilePath))
+            {
+                _context.OutboxMessages.Add(new OutboxMessage
+                {
+                    Id = Guid.NewGuid(),
+                    Type = nameof(BarcodeDeleteRequested),
+                    Payload = JsonSerializer.Serialize(
+                        new BarcodeDeleteRequested
+                        {
+                            BlobPath = barcodeFilePath
+                        }),
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
     }
+
 
     public async Task<bool> HasItemsByCategoryIdAsync(long categoryId)
     {

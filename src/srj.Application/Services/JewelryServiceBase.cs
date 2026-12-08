@@ -9,16 +9,19 @@ public abstract class JewelryServiceBase
     protected readonly IJewelryItemRepository Repository;
     protected readonly IItemCategoryRepository CategoryRepository;
     protected readonly ISkuGenerator SkuGenerator;
+    protected readonly IOutboxNotifier OutboxNotifier;
 
     protected JewelryServiceBase(
         IJewelryItemRepository repository,
         IItemCategoryRepository categoryRepository,
-        ISkuGenerator skuGenerator
+        ISkuGenerator skuGenerator,
+        IOutboxNotifier outboxNotifier
     )
     {
         Repository = repository;
         CategoryRepository = categoryRepository;
         SkuGenerator = skuGenerator;
+        OutboxNotifier = outboxNotifier;
     }
 
     protected async Task<ItemCategory> GetCategoryAsync(long categoryId)
@@ -52,8 +55,8 @@ public abstract class JewelryServiceBase
 
     public virtual async Task DeleteBySkuAsync(string sku)
     {
-        // Keep deletion of the database item in the repository.
-        // Barcode file cleanup can be handled separately.
         await Repository.DeleteBySkuAsync(sku);
+
+        OutboxNotifier.Notify();
     }
 }

@@ -9,7 +9,6 @@
       "srj.Blazor/1.0.0": {
         "dependencies": {
           "ZXing": "2.1.1",
-          "ZXing.Net": "0.16.11",
           "ZXing.Net.Mobile": "2.4.1",
           "srj.Application": "1.0.0"
         },
@@ -21,7 +20,8 @@
         "runtime": {
           "lib/net8.0/Apache.Arrow.dll": {
             "assemblyVersion": "22.1.0.0",
-            "fileVersion": "22.1.0.0"
+            "fileVersion": "22.1.0.0",
+            "localPath": "Apache.Arrow.dll"
           }
         }
       },
@@ -41,7 +41,8 @@
         "runtime": {
           "lib/net8.0/Azure.Core.dll": {
             "assemblyVersion": "1.60.0.0",
-            "fileVersion": "1.6000.26.33010"
+            "fileVersion": "1.6000.26.33010",
+            "localPath": "Azure.Core.dll"
           }
         }
       },
@@ -54,7 +55,8 @@
         "runtime": {
           "lib/net8.0/Azure.Storage.Blobs.dll": {
             "assemblyVersion": "12.30.1.0",
-            "fileVersion": "12.3000.126.50503"
+            "fileVersion": "12.3000.126.50503",
+            "localPath": "Azure.Storage.Blobs.dll"
           }
         }
       },
@@ -66,7 +68,8 @@
         "runtime": {
           "lib/net8.0/Azure.Storage.Common.dll": {
             "assemblyVersion": "12.29.0.0",
-            "fileVersion": "12.2900.26.48003"
+            "fileVersion": "12.2900.26.48003",
+            "localPath": "Azure.Storage.Common.dll"
           }
         }
       },
@@ -80,7 +83,8 @@
         "runtime": {
           "lib/netstandard2.0/BarcodeStandard.dll": {
             "assemblyVersion": "3.1.5.0",
-            "fileVersion": "3.1.5.0"
+            "fileVersion": "3.1.5.0",
+            "localPath": "BarcodeStandard.dll"
           }
         }
       },
@@ -88,7 +92,8 @@
         "runtime": {
           "lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll": {
             "assemblyVersion": "10.0.0.9",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "Microsoft.Bcl.AsyncInterfaces.dll"
           }
         }
       },
@@ -99,7 +104,8 @@
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Configuration.Abstractions.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "Microsoft.Extensions.Configuration.Abstractions.dll"
           }
         }
       },
@@ -107,7 +113,8 @@
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "Microsoft.Extensions.DependencyInjection.Abstractions.dll"
           }
         }
       },
@@ -120,7 +127,8 @@
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Diagnostics.Abstractions.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "Microsoft.Extensions.Diagnostics.Abstractions.dll"
           }
         }
       },
@@ -131,7 +139,8 @@
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.FileProviders.Abstractions.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "Microsoft.Extensions.FileProviders.Abstractions.dll"
           }
         }
       },
@@ -146,7 +155,8 @@
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Hosting.Abstractions.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "Microsoft.Extensions.Hosting.Abstractions.dll"
           }
         }
       },
@@ -158,7 +168,8 @@
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Logging.Abstractions.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "Microsoft.Extensions.Logging.Abstractions.dll"
           }
         }
       },
@@ -170,7 +181,8 @@
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Options.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "Microsoft.Extensions.Options.dll"
           }
         }
       },
@@ -178,7 +190,8 @@
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Primitives.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "Microsoft.Extensions.Primitives.dll"
           }
         }
       },
@@ -190,7 +203,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Identity.Client.dll": {
             "assemblyVersion": "4.84.2.0",
-            "fileVersion": "4.84.2.0"
+            "fileVersion": "4.84.2.0",
+            "localPath": "Microsoft.Identity.Client.dll"
           }
         }
       },
@@ -202,7 +216,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Identity.Client.Extensions.Msal.dll": {
             "assemblyVersion": "4.84.2.0",
-            "fileVersion": "4.84.2.0"
+            "fileVersion": "4.84.2.0",
+            "localPath": "Microsoft.Identity.Client.Extensions.Msal.dll"
           }
         }
       },
@@ -210,7 +225,8 @@
         "runtime": {
           "lib/net9.0/Microsoft.IdentityModel.Abstractions.dll": {
             "assemblyVersion": "8.14.0.0",
-            "fileVersion": "8.14.0.60815"
+            "fileVersion": "8.14.0.60815",
+            "localPath": "Microsoft.IdentityModel.Abstractions.dll"
           }
         }
       },
@@ -222,7 +238,8 @@
         "runtime": {
           "lib/net9.0/SkiaSharp.dll": {
             "assemblyVersion": "4.150.0.0",
-            "fileVersion": "4.150.1.0"
+            "fileVersion": "4.150.1.0",
+            "localPath": "SkiaSharp.dll"
           }
         }
       },
@@ -234,22 +251,26 @@
           "runtimes/linux-arm/native/libSkiaSharp.so": {
             "rid": "linux-arm",
             "assetType": "native",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/linux-arm/native/libSkiaSharp.so"
           },
           "runtimes/linux-arm64/native/libSkiaSharp.so": {
             "rid": "linux-arm64",
             "assetType": "native",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/linux-arm64/native/libSkiaSharp.so"
           },
           "runtimes/linux-musl-x64/native/libSkiaSharp.so": {
             "rid": "linux-musl-x64",
             "assetType": "native",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/linux-musl-x64/native/libSkiaSharp.so"
           },
           "runtimes/linux-x64/native/libSkiaSharp.so": {
             "rid": "linux-x64",
             "assetType": "native",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/linux-x64/native/libSkiaSharp.so"
           }
         }
       },
@@ -258,7 +279,8 @@
           "runtimes/osx/native/libSkiaSharp.dylib": {
             "rid": "osx",
             "assetType": "native",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/osx/native/libSkiaSharp.dylib"
           }
         }
       },
@@ -267,32 +289,38 @@
           "runtimes/win-arm64/native/libSkiaSharp.dll": {
             "rid": "win-arm64",
             "assetType": "native",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-arm64/native/libSkiaSharp.dll"
           },
           "runtimes/win-arm64/native/libSkiaSharp.pdb": {
             "rid": "win-arm64",
             "assetType": "native",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-arm64/native/libSkiaSharp.pdb"
           },
           "runtimes/win-x64/native/libSkiaSharp.dll": {
             "rid": "win-x64",
             "assetType": "native",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/libSkiaSharp.dll"
           },
           "runtimes/win-x64/native/libSkiaSharp.pdb": {
             "rid": "win-x64",
             "assetType": "native",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/libSkiaSharp.pdb"
           },
           "runtimes/win-x86/native/libSkiaSharp.dll": {
             "rid": "win-x86",
             "assetType": "native",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x86/native/libSkiaSharp.dll"
           },
           "runtimes/win-x86/native/libSkiaSharp.pdb": {
             "rid": "win-x86",
             "assetType": "native",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x86/native/libSkiaSharp.pdb"
           }
         }
       },
@@ -308,7 +336,8 @@
         "runtime": {
           "lib/net9.0/System.ClientModel.dll": {
             "assemblyVersion": "1.14.0.0",
-            "fileVersion": "1.1400.26.30307"
+            "fileVersion": "1.1400.26.30307",
+            "localPath": "System.ClientModel.dll"
           }
         }
       },
@@ -316,7 +345,8 @@
         "runtime": {
           "lib/net9.0/System.Diagnostics.DiagnosticSource.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "System.Diagnostics.DiagnosticSource.dll"
           }
         }
       },
@@ -324,7 +354,8 @@
         "runtime": {
           "lib/net9.0/System.IO.Hashing.dll": {
             "assemblyVersion": "10.0.0.9",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "System.IO.Hashing.dll"
           }
         }
       },
@@ -332,7 +363,8 @@
         "runtime": {
           "lib/net9.0/System.IO.Pipelines.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "System.IO.Pipelines.dll"
           }
         }
       },
@@ -343,7 +375,8 @@
         "runtime": {
           "lib/net9.0/System.Memory.Data.dll": {
             "assemblyVersion": "10.0.0.9",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "System.Memory.Data.dll"
           }
         }
       },
@@ -351,7 +384,8 @@
         "runtime": {
           "lib/net8.0/System.Resources.Extensions.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "System.Resources.Extensions.dll"
           }
         }
       },
@@ -359,7 +393,8 @@
         "runtime": {
           "lib/netstandard2.0/System.Security.Cryptography.ProtectedData.dll": {
             "assemblyVersion": "4.0.3.0",
-            "fileVersion": "4.6.26515.6"
+            "fileVersion": "4.6.26515.6",
+            "localPath": "System.Security.Cryptography.ProtectedData.dll"
           }
         },
         "runtimeTargets": {
@@ -367,7 +402,8 @@
             "rid": "win",
             "assetType": "runtime",
             "assemblyVersion": "4.0.3.0",
-            "fileVersion": "4.6.26515.6"
+            "fileVersion": "4.6.26515.6",
+            "localPath": "runtimes/win/lib/netstandard2.0/System.Security.Cryptography.ProtectedData.dll"
           }
         }
       },
@@ -375,7 +411,8 @@
         "runtime": {
           "lib/net9.0/System.Text.Encodings.Web.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "System.Text.Encodings.Web.dll"
           }
         },
         "runtimeTargets": {
@@ -383,13 +420,15 @@
             "rid": "browser",
             "assetType": "runtime",
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "runtimes/browser/lib/net8.0/System.Text.Encodings.Web.dll"
           },
           "runtimes/win/lib/net9.0/System.Text.Encodings.Web.dll": {
             "rid": "win",
             "assetType": "runtime",
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "runtimes/win/lib/net9.0/System.Text.Encodings.Web.dll"
           }
         }
       },
@@ -401,7 +440,8 @@
         "runtime": {
           "lib/net9.0/System.Text.Json.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.926.27113"
+            "fileVersion": "10.0.926.27113",
+            "localPath": "System.Text.Json.dll"
           }
         }
       },
@@ -409,24 +449,27 @@
         "runtime": {
           "lib/net20/zxing.dll": {
             "assemblyVersion": "1.0.4727.18517",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "1.0.4727.18517",
+            "localPath": "zxing.dll"
           }
         }
       },
-      "ZXing.Net/0.16.11": {},
       "ZXing.Net.Mobile/2.4.1": {
         "runtime": {
           "lib/netstandard1.0/ZXing.Net.Mobile.Core.dll": {
             "assemblyVersion": "2.4.1.0",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "2.4.1.0",
+            "localPath": "ZXing.Net.Mobile.Core.dll"
           },
           "lib/netstandard1.0/ZXingNetMobile.dll": {
             "assemblyVersion": "2.4.1.0",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "2.4.1.0",
+            "localPath": "ZXingNetMobile.dll"
           },
           "lib/netstandard1.0/zxing.portable.dll": {
             "assemblyVersion": "0.16.2.0",
-            "fileVersion": "0.16.2.0"
+            "fileVersion": "0.16.2.0",
+            "localPath": "zxing.portable.dll"
           }
         }
       },
@@ -435,7 +478,6 @@
           "Azure.Storage.Blobs": "12.30.1",
           "BarcodeLib": "3.1.5",
           "SkiaSharp": "4.150.1",
-          "ZXing.Net": "0.16.11",
           "srj.Domain": "1.0.0"
         },
         "runtime": {
@@ -677,13 +719,6 @@
       "sha512": "sha512-/FvWeSR8A5tVX+Lqxr3edWFEmibdU0v00z8tu4cG5DhSZe0VF8/GWX9JHAkbUpxi+A2cQhyaTIMmTYFYyUiGSg==",
       "path": "zxing/2.1.1",
       "hashPath": "zxing.2.1.1.nupkg.sha512"
-    },
-    "ZXing.Net/0.16.11": {
-      "type": "package",
-      "serviceable": true,
-      "sha512": "sha512-OZfAVu88hl87BffQ+rlWCj/vLvAhhCK4QnFaoveeF/MY8SjHNSYBQ3qyUEWlPKNgBQGh1syXhCDg10vUnCsqkg==",
-      "path": "zxing.net/0.16.11",
-      "hashPath": "zxing.net.0.16.11.nupkg.sha512"
     },
     "ZXing.Net.Mobile/2.4.1": {
       "type": "package",

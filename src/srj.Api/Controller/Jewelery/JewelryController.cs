@@ -1,16 +1,11 @@
-using System.Security.Cryptography;
-using System.Text;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using srj.Application.Dtos.Commons;
 using srj.Application.Dtos.Request.Jewelery;
 using srj.Application.Dtos.Response.Gold;
 using srj.Application.Dtos.Response.Silver;
-using srj.Application.Interface.Services;
 using srj.Application.Interface.Services.Gold;
 using srj.Application.Interface.Services.Jewelery;
 using srj.Application.Interface.Services.Silver;
-using srj.Domain.Models;
 
 namespace TheSRJProject.Controller.Jewelery;
 
@@ -34,8 +29,7 @@ public class JewelryController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<PagedResponse<JewelryListResponse>>> GetAll(
-        [FromQuery] JewelrySearchRequest request
+    public async Task<ActionResult<PagedResponse<JewelryListResponse>>> GetAll([FromQuery] JewelrySearchRequest request
     )
     {
         var result = await _service.GetAllAsync(request);
@@ -114,6 +108,49 @@ public class JewelryController : ControllerBase
         catch (KeyNotFoundException)
         {
             return NotFound(new { Message = "Jewellery item not found." });
+        }
+    }
+
+    [HttpPost("{sku}/reprint")]
+    public async Task<IActionResult> Reprint(string sku)
+    {
+        if (string.IsNullOrWhiteSpace(sku))
+            return BadRequest(new { Message = "SKU is required." });
+
+        try
+        {
+            Guid printJobId;
+
+            if (sku.StartsWith("G-", StringComparison.OrdinalIgnoreCase))
+            {
+                printJobId = await _goldJeweleryService.ReprintAsync(sku);
+            }
+            else if (sku.StartsWith("S-", StringComparison.OrdinalIgnoreCase))
+            {
+                printJobId = await _silverJeweleryService.ReprintAsync(sku);
+            }
+            else
+            {
+                return BadRequest(new
+                {
+                    Message = "Invalid SKU format. SKU must start with G- or S-."
+                });
+            }
+
+            return Ok(new
+            {
+                Success = true,
+                Message = "Reprint job created successfully.",
+                PrintJobId = printJobId
+            });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new
+            {
+                Success = false,
+                Message = "Jewellery item not found."
+            });
         }
     }
 }

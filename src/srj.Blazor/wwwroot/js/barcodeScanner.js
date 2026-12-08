@@ -108,6 +108,9 @@ window.startBarcodeScanner = async function (dotnetRef) {
 
         cameraStream = stream;
 
+        // Configure zoom and autofocus.
+        await configureCamera(cameraStream);
+
         await loadZXing();
 
         if (!scanActive || session !== scanSession) {
@@ -189,6 +192,49 @@ window.startBarcodeScanner = async function (dotnetRef) {
         );
     }
 };
+
+async function configureCamera(stream) {
+    const track = stream.getVideoTracks()[0];
+
+    if (!track) return;
+
+    try {
+        const capabilities = track.getCapabilities();
+        const settings = track.getSettings();
+
+        const constraints = {};
+
+        // Enable continuous autofocus if supported.
+        if (capabilities.focusMode?.includes("continuous")) {
+            constraints.focusMode = "continuous";
+        }
+
+        // Set default zoom to 2x if supported.
+        if (capabilities.zoom) {
+            const minZoom = capabilities.zoom.min ?? 1;
+            const maxZoom = capabilities.zoom.max ?? 1;
+
+            const targetZoom = Math.min(
+                Math.max(2, minZoom),
+                maxZoom
+            );
+
+            constraints.zoom = targetZoom;
+        }
+
+        if (Object.keys(constraints).length > 0) {
+            await track.applyConstraints({
+                advanced: [constraints]
+            });
+        }
+
+        console.log("Camera configured:", track.getSettings());
+
+    } catch (error) {
+        console.warn("Could not configure camera:", error);
+    }
+}
+
 
 window.stopBarcodeScanner = function () {
     // Close the gate. Deliberately NOT re-opened here, only start does that.

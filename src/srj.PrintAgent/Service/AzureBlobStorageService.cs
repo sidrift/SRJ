@@ -18,7 +18,11 @@ public class AzureBlobStorageService : IFileStorageService
         _container = blobServiceClient.GetBlobContainerClient(containerName);
     }
 
-    public async Task UploadAsync(byte[] file, string blobPath, string contentType)
+    public async Task UploadAsync(
+        byte[] file,
+        string blobPath,
+        string contentType
+    )
     {
         await _container.CreateIfNotExistsAsync();
 
@@ -26,11 +30,14 @@ public class AzureBlobStorageService : IFileStorageService
 
         using var stream = new MemoryStream(file);
 
-        await blob.UploadAsync(
-            stream,
-            new BlobUploadOptions
+        // Replace the existing blob with the new image.
+        await blob.UploadAsync(stream, overwrite: true);
+
+        // Set the content type for the uploaded image.
+        await blob.SetHttpHeadersAsync(
+            new BlobHttpHeaders
             {
-                HttpHeaders = new BlobHttpHeaders { ContentType = contentType },
+                ContentType = contentType
             }
         );
     }

@@ -493,6 +493,27 @@
 		</div>
 	}
 
+	@if (_showErrorDialog)
+{
+    <div class="dialog-overlay">
+        <div class="confirm-dialog">
+            <div class="dialog-icon delete">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+
+            <h4>Unable to Update Jewellery</h4>
+
+            <p>@_error</p>
+
+            <button type="button"
+                    class="save-btn"
+                    @onclick="CloseErrorDialog">
+                OK
+            </button>
+        </div>
+    </div>
+}
+
 	@if (_showEditDialog) {
 		<div class = "dialog-overlay">
 			<div class = "confirm-dialog">
@@ -753,6 +774,8 @@
 	private string? _error;
 	private bool _showScanner;
 
+	private bool _showErrorDialog;
+
 	private bool _showReprintConfirmDialog;
 private bool _showReprintSuccessDialog;
 private bool _reprinting;
@@ -779,6 +802,52 @@ private string _reprintSku = string.Empty;
 		catch {
 			_categories = new List<CategoryDto>();
 		}
+	}
+
+	private void CloseErrorDialog()
+	{
+		_showErrorDialog = false;
+		_error = null;
+	}
+
+	private static async Task<string> GetApiErrorMessage(
+	HttpResponseMessage response)
+	{
+		var content = await response.Content.ReadAsStringAsync();
+
+		if (!string.IsNullOrWhiteSpace(content))
+		{
+			try
+			{
+				using var document = JsonDocument.Parse(content);
+
+				var root = document.RootElement;
+
+				if (root.TryGetProperty("message", out var message) &&
+					message.ValueKind == JsonValueKind.String)
+				{
+					return message.GetString()!;
+				}
+
+				if (root.TryGetProperty("detail", out var detail) &&
+					detail.ValueKind == JsonValueKind.String)
+				{
+					return detail.GetString()!;
+				}
+
+				if (root.TryGetProperty("title", out var title) &&
+					title.ValueKind == JsonValueKind.String)
+				{
+					return title.GetString()!;
+				}
+			}
+			catch (JsonException)
+			{
+				return content;
+			}
+		}
+
+		return $"Unable to update jewellery. Server returned {(int)response.StatusCode} ({response.ReasonPhrase}).";
 	}
 
 	private async Task LoadItem() {
@@ -927,103 +996,97 @@ private async Task SaveUpdateAsync()
 }
 
 
-	private async Task UpdateGold() {
+	private async Task UpdateGold()
+	{
 		if (_goldItem == null)
 			return;
 
-
 		_saving = true;
 		_error = null;
+		_showErrorDialog = false;
 
-
-		try {
-			if (!_goldItem.HasStones) {
+		try
+		{
+			if (!_goldItem.HasStones)
+			{
 				_goldItem.StoneType = null;
 				_goldItem.StoneWeight = null;
 				_goldItem.StonePrice = null;
 			}
 
-
-			var request = new UpdateGoldJewelryRequest {
+			var request = new UpdateGoldJewelryRequest
+			{
 				Sku = _goldItem.Sku,
-
 				CategoryId = _selectedCategoryId,
-
 				WeightInGrams = _goldItem.WeightInGrams,
-
 				HasStones = _goldItem.HasStones,
-
 				StoneType = _goldItem.StoneType,
-
 				StoneWeight = _goldItem.StoneWeight,
-
 				StonePrice = _goldItem.StonePrice,
-
 				IsSold = _goldItem.IsSold,
 				WorkerName = _goldItem.WorkerName,
 				Purity = _goldItem.PurityInPercentage,
 
-
-				MakingChargeType =
-					_goldItem.MakingChargeType,
-
+				MakingChargeType = _goldItem.MakingChargeType,
 
 				MakingChargePercentage =
-					_goldItem.MakingChargeType ==
-					MakingChargeType.Percentage
+					_goldItem.MakingChargeType == MakingChargeType.Percentage
 						? _goldItem.MakingChargePercentage
 						: null,
 
-
 				MakingChargeWeight =
-					_goldItem.MakingChargeType ==
-					MakingChargeType.Weight
+					_goldItem.MakingChargeType == MakingChargeType.Weight
 						? _goldItem.MakingChargeWeight
 						: 0,
 
-
-				HallMarkCharge =
-					_goldItem.HallMarkCharge
+				HallMarkCharge = _goldItem.HallMarkCharge
 			};
 
+			var response = await Http.PutAsJsonAsync(
+				"jewelry/gold",
+				request
+			);
 
-			var response =
-				await Http.PutAsJsonAsync(
-					"jewelry/gold",
-					request);
+			if (response.IsSuccessStatusCode)
+			{
+				_goldItem = await response.Content
+					.ReadFromJsonAsync<GoldJewelryDetailsResponse>();
 
-
-			if (response.IsSuccessStatusCode) {
-				_goldItem =
-					await response.Content
-						.ReadFromJsonAsync<GoldJewelryDetailsResponse>();
-
-
-				if (_goldItem != null) {
-					_originalGoldItem =
-						Clone(_goldItem);
-
+				if (_goldItem != null)
+				{
+					_originalGoldItem = Clone(_goldItem);
 
 					_isEditing = false;
-
 					_canUpdate = false;
-
 
 					CreateEditContext();
 
-
 					_showSavedDialog = true;
 				}
-			} else {
-				_error =
-					"Unable to update gold jewellery.";
+			}
+			else
+			{
+				_error = await GetApiErrorMessage(response);
+				_showErrorDialog = true;
 			}
 		}
-		catch {
-			_error =
-				"Unable to connect to server.";
+		catch (HttpRequestException)
+		{
+			_error = "Unable to connect to the server. Please check your connection.";
+			_showErrorDialog = true;
 		}
-		finally {
+		catch (TaskCanceledException)
+		{
+			_error = "The request timed out. Please try again.";
+			_showErrorDialog = true;
+		}
+		catch (Exception ex)
+		{
+			_error = $"Something went wrong: {ex.Message}";
+			_showErrorDialog = true;
+		}
+		finally
+		{
 			_saving = false;
 		}
 	}
@@ -1116,75 +1179,74 @@ private void CloseReprintSuccessDialog()
     _reprintSku = string.Empty;
 }
 
-	private async Task UpdateSilver() {
+	private async Task UpdateSilver()
+	{
 		if (_silverItem == null)
 			return;
 
-
 		_saving = true;
 		_error = null;
+		_showErrorDialog = false;
 
-
-		try {
-			var request = new UpdateSilverJewelryRequest {
+		try
+		{
+			var request = new UpdateSilverJewelryRequest
+			{
 				Sku = _silverItem.Sku,
-
-
 				CategoryId = _selectedCategoryId,
-
-
-				WeightInGrams =
-					_silverItem.WeightInGrams,
-
-
-				Purity =
-					_silverItem.Purity,
-
+				WeightInGrams = _silverItem.WeightInGrams,
+				Purity = _silverItem.Purity,
 				IsSold = _silverItem.IsSold,
 				WorkerName = _silverItem.WorkerName,
-
 				SilverMakingChargePerGram =
 					_silverItem.SilverMakingChargePerGram
 			};
 
+			var response = await Http.PutAsJsonAsync(
+				"jewelry/silver",
+				request
+			);
 
-			var response =
-				await Http.PutAsJsonAsync(
-					"jewelry/silver",
-					request);
+			if (response.IsSuccessStatusCode)
+			{
+				_silverItem = await response.Content
+					.ReadFromJsonAsync<SilverJewelryDetailsResponse>();
 
-
-			if (response.IsSuccessStatusCode) {
-				_silverItem =
-					await response.Content
-						.ReadFromJsonAsync<SilverJewelryDetailsResponse>();
-
-
-				if (_silverItem != null) {
-					_originalSilverItem =
-						Clone(_silverItem);
-
+				if (_silverItem != null)
+				{
+					_originalSilverItem = Clone(_silverItem);
 
 					_isEditing = false;
-
 					_canUpdate = false;
-
 
 					CreateEditContext();
 
-
 					_showSavedDialog = true;
 				}
-			} else {
-				_error =
-					"Unable to update silver jewellery.";
+			}
+			else
+			{
+				_error = await GetApiErrorMessage(response);
+				_showErrorDialog = true;
 			}
 		}
-		catch {
-			_error =
-				"Unable to connect to server.";
+		catch (HttpRequestException)
+		{
+			_error = "Unable to connect to the server. Please check your connection.";
+			_showErrorDialog = true;
 		}
-		finally {
+		catch (TaskCanceledException)
+		{
+			_error = "The request timed out. Please try again.";
+			_showErrorDialog = true;
+		}
+		catch (Exception ex)
+		{
+			_error = $"Something went wrong: {ex.Message}";
+			_showErrorDialog = true;
+		}
+		finally
+		{
 			_saving = false;
 		}
 	}

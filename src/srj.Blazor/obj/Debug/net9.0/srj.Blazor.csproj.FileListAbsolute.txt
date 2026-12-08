@@ -365,9 +365,7 @@ C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\a7h27
 C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\4slfzvu9j5-{0}-huqld95fiy-huqld95fiy.gz
 C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\7vbd05p6wi-{0}-e2mofzfze2-e2mofzfze2.gz
 C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\d6qhz53i7a-{0}-2d97ji9d0f-2d97ji9d0f.gz
-C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\o68a6h1c5g-{0}-afu6em7sfy-afu6em7sfy.gz
 C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\7ce5xkgngc-{0}-yma88wt8qt-yma88wt8qt.gz
-C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\6c48c6pn8k-{0}-hpe40ru60h-hpe40ru60h.gz
 C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\m9vt7m6vkr-{0}-9fu5bmjfo9-9fu5bmjfo9.gz
 C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\nuda0ca7nw-{0}-12qvis9he0-12qvis9he0.gz
 C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\sjxojn47f3-{0}-c2jlpeoesf-c2jlpeoesf.gz
@@ -432,3 +430,5 @@ C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\srj.Blazor.genru
 C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\ref\srj.Blazor.dll
 C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\qu0n2koizw-{0}-e11aon37t9-e11aon37t9.gz
 C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\okvcnusy0v-{0}-v2bie9iq30-v2bie9iq30.gz
+C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\6c48c6pn8k-{0}-xzi6c6ekw5-xzi6c6ekw5.gz
+C:\Users\Creat\source\repos\SRJ\src\srj.Blazor\obj\Debug\net9.0\compressed\o68a6h1c5g-{0}-svxb5iiy6d-svxb5iiy6d.gz

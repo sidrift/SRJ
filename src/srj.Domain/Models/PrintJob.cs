@@ -21,4 +21,6 @@ public class PrintJob
     public DateTime? CompletedAt { get; set; }
 
     public DateTime? PrintedAt { get; set; }
+
+    public DateTime? NextAttemptAt { get; set; }
 }

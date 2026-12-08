@@ -260,3 +260,23 @@
 	padding-left: 8px;
 	margin: 0;
 }
+
+/* Error dialog - match Gold jewellery dialog */
+.success-dialog {
+	width: 90%;
+	max-width: 400px;
+	padding: 30px;
+	text-align: center;
+	background: white;
+	border-radius: 16px;
+}
+
+	.success-dialog .dialog-icon.text-danger {
+		color: #dc3545 !important;
+		font-size: 48px;
+		margin-bottom: 15px;
+	}
+
+		.success-dialog .dialog-icon.text-danger i {
+			color: #dc3545 !important;
+		}

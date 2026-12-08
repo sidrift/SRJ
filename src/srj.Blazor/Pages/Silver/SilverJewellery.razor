@@ -1,6 +1,7 @@
 @page "/silver-jewellery"
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Web
+@using System.Text.Json
 
 @inherits srj.Blazor.Services.AuthorizedPageBase
 @inject HttpClient Http
@@ -163,6 +164,30 @@
 	</div>
 }
 
+@if (_showErrorDialog)
+{
+	<div class="dialog-overlay">
+		<div class="success-dialog">
+			<div class="dialog-icon text-danger">
+				<i class="bi bi-exclamation-triangle-fill"></i>
+			</div>
+
+			<h4>
+				Unable to Save Jewellery
+			</h4>
+
+			<p>
+				@_errorMessage
+			</p>
+
+			<button class="save-btn"
+					@onclick="CloseErrorDialog">
+				OK
+			</button>
+		</div>
+	</div>
+}
+
 @code {
 	private bool _rememberCategory = true;
 
@@ -197,6 +222,14 @@
 		};
 
 		_canSave = CanSave();
+	}
+	
+	private bool _showErrorDialog;
+
+	private void CloseErrorDialog()
+	{
+		_showErrorDialog = false;
+		_errorMessage = null;
 	}
 
 	private bool CanSave() {
@@ -233,46 +266,103 @@
 		}
 	}
 
-	private async Task Save() {
+	private async Task Save()
+	{
 		_saving = true;
 		_errorMessage = null;
+		_showErrorDialog = false;
 
-		try {
-			var response =
-				await Http.PostAsJsonAsync(
-					"jewelry/silver",
-					_model);
+		try
+		{
+			var response = await Http.PostAsJsonAsync(
+				"jewelry/silver",
+				_model
+			);
 
-			if (response.IsSuccessStatusCode) {
-				var categoryId =
-					_rememberCategory
-						? _model.CategoryId
-						: 0;
+			if (response.IsSuccessStatusCode)
+			{
+				var categoryId = _rememberCategory
+					? _model.CategoryId
+					: 0;
 
-				_model = new SilverJewelleryRequest {
+				_model = new SilverJewelleryRequest
+				{
 					CategoryId = categoryId,
 					Purity = 92m
 				};
 
 				CreateEditContext();
 				_showSuccessDialog = true;
-			} else {
-				var error =
-					await response.Content
-						.ReadFromJsonAsync<ApiError>();
-
-				_errorMessage =
-					error?.Message ??
-					"Unable to save jewellery.";
+			}
+			else
+			{
+				_errorMessage = await GetApiErrorMessage(response);
+				_showErrorDialog = true;
 			}
 		}
-		catch {
+		catch (HttpRequestException)
+		{
 			_errorMessage =
-				"Unable to connect to server.";
+				"Unable to connect to the server. Please check your connection.";
+
+			_showErrorDialog = true;
 		}
-		finally {
+		catch (TaskCanceledException)
+		{
+			_errorMessage =
+				"The request timed out. Please try again.";
+
+			_showErrorDialog = true;
+		}
+		catch (Exception ex)
+		{
+			_errorMessage = $"Something went wrong: {ex.Message}";
+			_showErrorDialog = true;
+		}
+		finally
+		{
 			_saving = false;
 		}
+	}
+
+	private static async Task<string> GetApiErrorMessage(
+	HttpResponseMessage response)
+	{
+		var content = await response.Content.ReadAsStringAsync();
+
+		if (!string.IsNullOrWhiteSpace(content))
+		{
+			try
+			{
+				using var document = JsonDocument.Parse(content);
+
+				var root = document.RootElement;
+
+				if (root.TryGetProperty("message", out var message) &&
+					message.ValueKind == JsonValueKind.String)
+				{
+					return message.GetString()!;
+				}
+
+				if (root.TryGetProperty("detail", out var detail) &&
+					detail.ValueKind == JsonValueKind.String)
+				{
+					return detail.GetString()!;
+				}
+
+				if (root.TryGetProperty("title", out var title) &&
+					title.ValueKind == JsonValueKind.String)
+				{
+					return title.GetString()!;
+				}
+			}
+			catch (JsonException)
+			{
+				return content;
+			}
+		}
+
+		return $"Unable to save jewellery. Server returned {(int)response.StatusCode} ({response.ReasonPhrase}).";
 	}
 
 	private void CloseSuccessDialog() {

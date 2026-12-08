@@ -1,4 +1,3 @@
-using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -22,8 +21,10 @@ using srj.Application.Services.Silver;
 using srj.Infrastructure.DbContext;
 using srj.Infrastructure.Identity;
 using srj.Infrastructure.Repositories;
+using System.Text;
 using TheSRJProject.BackgroundServices;
 using TheSRJProject.Hubs;
+using TheSRJProject.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -172,6 +173,10 @@ builder.Services.AddScoped<IIndiaDateTimeService, IndiaDateTimeService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 builder.Services.AddSingleton<OutboxNotifier>();
+
+builder.Services.AddSingleton<PrintAgentStatusStore>();
+
+builder.Services.AddSingleton<IPrinterAvailabilityService>(sp => sp.GetRequiredService<PrintAgentStatusStore>());
 
 builder.Services.AddSingleton<IOutboxNotifier>(sp => sp.GetRequiredService<OutboxNotifier>());
 

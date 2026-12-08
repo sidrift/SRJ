@@ -17,114 +17,240 @@ public class RawPrinterService : IRawPrinterService
 
     public void PrintImage(byte[] pngBytes)
     {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException(
+                "Raw printing through winspool.drv is supported only on Windows."
+            );
+
         if (pngBytes == null || pngBytes.Length == 0)
-            throw new ArgumentException("Barcode image is empty.", nameof(pngBytes));
+            throw new ArgumentException(
+                "Barcode image is empty.",
+                nameof(pngBytes)
+            );
 
-        var printerName = _configuration["Printer:PrinterName"] ?? "ZDesigner GC420t";
+        var printerName =
+            _configuration["Printer:PrinterName"]
+            ?? "ZDesigner GC420t";
 
-        // GC420t: 203 DPI, approximately 8 dots per mm.
-        var widthMm = _configuration.GetValue<int>("Printer:WidthMm", 50);
-        var heightMm = _configuration.GetValue<int>("Printer:HeightMm", 25);
+        // =========================================
+        // 1. PHYSICAL LABEL DIMENSIONS
+        // 100mm x 20mm @ 203 DPI
+        // =========================================
+
+        var widthMm = _configuration.GetValue<int>(
+            "Printer:WidthMm",
+            100
+        );
+
+        var heightMm = _configuration.GetValue<int>(
+            "Printer:HeightMm",
+            20
+        );
 
         if (widthMm <= 0 || heightMm <= 0)
-            throw new InvalidOperationException("Printer dimensions must be positive.");
+            throw new InvalidOperationException(
+                "Printer dimensions must be positive."
+            );
 
-        var widthDots = widthMm * 8;
-        var heightDots = heightMm * 8;
+        const int dotsPerMm = 8;
 
-        // Decode the PNG returned by the API.
+        var widthDots = widthMm * dotsPerMm;
+        var heightDots = heightMm * dotsPerMm;
+
+        // =========================================
+        // 2. DECODE LABEL IMAGE
+        // =========================================
+
         using var sourceBitmap = SKBitmap.Decode(pngBytes);
 
         if (sourceBitmap == null)
-            throw new InvalidOperationException("Could not decode barcode PNG.");
+            throw new InvalidOperationException(
+                "Could not decode barcode PNG."
+            );
 
-        // Create a white bitmap matching the configured label dimensions.
+        // =========================================
+        // 3. CREATE FULL LABEL BITMAP
+        // =========================================
+
         using var labelBitmap = new SKBitmap(
-            new SKImageInfo(widthDots, heightDots, SKColorType.Rgba8888, SKAlphaType.Premul)
+            new SKImageInfo(
+                widthDots,
+                heightDots,
+                SKColorType.Rgba8888,
+                SKAlphaType.Premul
+            )
         );
 
         using (var canvas = new SKCanvas(labelBitmap))
         {
             canvas.Clear(SKColors.White);
 
-            // Fit the original PNG inside the label while preserving its ratio.
+            // =====================================
+            // PRINT MARGINS
+            // =====================================
+
+            const float horizontalMargin = 16f;
+            const float verticalMargin = 3f;
+
+            var availableWidth =
+                widthDots - (horizontalMargin * 2);
+
+            var availableHeight =
+                heightDots - (verticalMargin * 2);
+
+            // =====================================
+            // FIT IMAGE WITHOUT DISTORTION
+            // =====================================
+
             var scale = Math.Min(
-                (float)widthDots / sourceBitmap.Width,
-                (float)heightDots / sourceBitmap.Height
+                availableWidth / sourceBitmap.Width,
+                availableHeight / sourceBitmap.Height
             );
 
-            var drawWidth = sourceBitmap.Width * scale;
-            var drawHeight = sourceBitmap.Height * scale;
+            var destinationWidth =
+                sourceBitmap.Width * scale;
 
-            var left = (widthDots - drawWidth) / 2f;
-            var top = (heightDots - drawHeight) / 2f;
+            var destinationHeight =
+                sourceBitmap.Height * scale;
 
-            var destination = SKRect.Create(left, top, drawWidth, drawHeight);
+            var destinationX =
+                (widthDots - destinationWidth) / 2f;
 
-            using var paint = new SKPaint { IsAntialias = false };
+            var destinationY =
+                (heightDots - destinationHeight) / 2f;
 
-            canvas.DrawBitmap(sourceBitmap, destination, paint);
+            var destination = SKRect.Create(
+                destinationX,
+                destinationY,
+                destinationWidth,
+                destinationHeight
+            );
+
+            using var sourceImage = SKImage.FromBitmap(
+                sourceBitmap
+            );
+
+            canvas.DrawImage(
+                sourceImage,
+                destination,
+                new SKSamplingOptions(
+                    SKFilterMode.Nearest,
+                    SKMipmapMode.None
+                )
+            );
+
+            canvas.Flush();
         }
 
-        // Convert the label into monochrome bitmap data for ZPL.
+        // =========================================
+        // 4. CONVERT IMAGE TO MONOCHROME
+        // =========================================
+
         var bytesPerRow = (widthDots + 7) / 8;
         var totalBytes = bytesPerRow * heightDots;
 
         var hex = new StringBuilder(totalBytes * 2);
 
-        var threshold = _configuration.GetValue<int>("Printer:ImageThreshold", 128);
+        var threshold = _configuration.GetValue<int>(
+            "Printer:ImageThreshold",
+            128
+        );
+
+        if (threshold < 0 || threshold > 255)
+            throw new InvalidOperationException(
+                "Image threshold must be between 0 and 255."
+            );
 
         for (var y = 0; y < heightDots; y++)
-        for (var byteIndex = 0; byteIndex < bytesPerRow; byteIndex++)
         {
-            byte value = 0;
-
-            for (var bit = 0; bit < 8; bit++)
+            for (var byteIndex = 0; byteIndex < bytesPerRow; byteIndex++)
             {
-                var x = byteIndex * 8 + bit;
+                byte value = 0;
 
-                if (x >= widthDots)
-                    continue;
+                for (var bit = 0; bit < 8; bit++)
+                {
+                    var x = byteIndex * 8 + bit;
 
-                var pixel = labelBitmap.GetPixel(x, y);
+                    if (x >= widthDots)
+                        continue;
 
-                // Convert pixel to grayscale.
-                var grayscale = (pixel.Red * 299 + pixel.Green * 587 + pixel.Blue * 114) / 1000;
+                    var pixel = labelBitmap.GetPixel(x, y);
 
-                // Black pixel = 1, white pixel = 0.
-                if (grayscale < threshold)
-                    value |= (byte)(0x80 >> bit);
+                    var grayscale =
+                        (pixel.Red * 299 +
+                         pixel.Green * 587 +
+                         pixel.Blue * 114) / 1000;
+
+                    if (grayscale < threshold)
+                        value |= (byte)(0x80 >> bit);
+                }
+
+                hex.Append(value.ToString("X2"));
             }
-
-            hex.Append(value.ToString("X2"));
         }
 
-        var darkness = _configuration.GetValue<int>("Printer:Darkness", 15);
-        var speed = _configuration.GetValue<int>("Printer:PrintSpeed", 3);
+        // =========================================
+        // 5. PRINTER SETTINGS
+        // =========================================
+
+        var darkness = _configuration.GetValue<int>(
+            "Printer:Darkness",
+            15
+        );
+
+        var speed = _configuration.GetValue<int>(
+            "Printer:PrintSpeed",
+            3
+        );
+
+        var labelTopOffset = _configuration.GetValue<int>(
+            "Printer:LabelTopOffsetDots",
+            0
+        );
+
+        // =========================================
+        // 6. GENERATE ZPL
+        // =========================================
 
         var zpl = $"""
-            ^XA
-            ^PW{widthDots}
-            ^LL{heightDots}
-            ^LH0,0
-            ^PR{speed}
-            ~SD{darkness}
-            ^FO0,0
-            ^GFA,{totalBytes},{totalBytes},{bytesPerRow},{hex}
-            ^FS
-            ^XZ
-            """;
+        ^XA
+        ^PW{widthDots}
+        ^LL{heightDots}
+        ^LH0,0
+        ^LT{labelTopOffset}
+        ^PR{speed}
+        ~SD{darkness}
+        ^FO0,0
+        ^GFA,{totalBytes},{totalBytes},{bytesPerRow},{hex}
+        ^FS
+        ^XZ
+        """;
+
+        // =========================================
+        // 7. SEND TO ZEBRA GC420T
+        // =========================================
 
         SendRaw(printerName, zpl);
     }
 
-    private static void SendRaw(string printerName, string data)
+    // =============================================
+    // RAW PRINTER COMMUNICATION
+    // =============================================
+
+    private static void SendRaw(
+        string printerName,
+        string data)
     {
-        if (!OpenPrinter(printerName, out var printerHandle, IntPtr.Zero))
+        if (!OpenPrinter(
+                printerName,
+                out var printerHandle,
+                IntPtr.Zero))
+        {
             throw new Win32Exception(
                 Marshal.GetLastWin32Error(),
                 $"Could not open printer: {printerName}"
             );
+        }
 
         try
         {
@@ -132,10 +258,14 @@ public class RawPrinterService : IRawPrinterService
             {
                 pDocName = "SRJ Jewellery Tag",
                 pDataType = "RAW",
-                pOutputFile = null,
+                pOutputFile = null
             };
 
-            var jobId = StartDocPrinter(printerHandle, 1, ref document);
+            var jobId = StartDocPrinter(
+                printerHandle,
+                1,
+                ref document
+            );
 
             if (jobId == 0)
                 throw new Win32Exception(
@@ -155,11 +285,17 @@ public class RawPrinterService : IRawPrinterService
                 {
                     var bytes = Encoding.ASCII.GetBytes(data);
 
-                    if (!WritePrinter(printerHandle, bytes, bytes.Length, out var bytesWritten))
+                    if (!WritePrinter(
+                            printerHandle,
+                            bytes,
+                            bytes.Length,
+                            out var bytesWritten))
+                    {
                         throw new Win32Exception(
                             Marshal.GetLastWin32Error(),
                             "Could not send data to printer."
                         );
+                    }
 
                     if (bytesWritten != bytes.Length)
                         throw new InvalidOperationException(
@@ -182,7 +318,14 @@ public class RawPrinterService : IRawPrinterService
         }
     }
 
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    // =============================================
+    // WINDOWS PRINTER INTEROP
+    // =============================================
+
+    [StructLayout(
+        LayoutKind.Sequential,
+        CharSet = CharSet.Unicode
+    )]
     private struct DOC_INFO_1
     {
         [MarshalAs(UnmanagedType.LPWStr)]
@@ -195,33 +338,64 @@ public class RawPrinterService : IRawPrinterService
         public string pDataType;
     }
 
-    [DllImport("winspool.drv", SetLastError = true, CharSet = CharSet.Unicode)]
+    [DllImport(
+        "winspool.drv",
+        SetLastError = true,
+        CharSet = CharSet.Unicode
+    )]
     private static extern bool OpenPrinter(
         string printerName,
         out IntPtr printerHandle,
         IntPtr defaults
     );
 
-    [DllImport("winspool.drv", SetLastError = true)]
-    private static extern bool ClosePrinter(IntPtr printerHandle);
+    [DllImport(
+        "winspool.drv",
+        SetLastError = true
+    )]
+    private static extern bool ClosePrinter(
+        IntPtr printerHandle
+    );
 
-    [DllImport("winspool.drv", SetLastError = true, CharSet = CharSet.Unicode)]
+    [DllImport(
+        "winspool.drv",
+        SetLastError = true,
+        CharSet = CharSet.Unicode
+    )]
     private static extern int StartDocPrinter(
         IntPtr printerHandle,
         int level,
         ref DOC_INFO_1 documentInfo
     );
 
-    [DllImport("winspool.drv", SetLastError = true)]
-    private static extern bool EndDocPrinter(IntPtr printerHandle);
+    [DllImport(
+        "winspool.drv",
+        SetLastError = true
+    )]
+    private static extern bool EndDocPrinter(
+        IntPtr printerHandle
+    );
 
-    [DllImport("winspool.drv", SetLastError = true)]
-    private static extern bool StartPagePrinter(IntPtr printerHandle);
+    [DllImport(
+        "winspool.drv",
+        SetLastError = true
+    )]
+    private static extern bool StartPagePrinter(
+        IntPtr printerHandle
+    );
 
-    [DllImport("winspool.drv", SetLastError = true)]
-    private static extern bool EndPagePrinter(IntPtr printerHandle);
+    [DllImport(
+        "winspool.drv",
+        SetLastError = true
+    )]
+    private static extern bool EndPagePrinter(
+        IntPtr printerHandle
+    );
 
-    [DllImport("winspool.drv", SetLastError = true)]
+    [DllImport(
+        "winspool.drv",
+        SetLastError = true
+    )]
     private static extern bool WritePrinter(
         IntPtr printerHandle,
         byte[] data,
@@ -229,7 +403,13 @@ public class RawPrinterService : IRawPrinterService
         out int written
     );
 
-    public Task PrintAsync(byte[] imageBytes, CancellationToken cancellationToken)
+    // =============================================
+    // ASYNC PRINTING
+    // =============================================
+
+    public Task PrintAsync(
+        byte[] imageBytes,
+        CancellationToken cancellationToken)
     {
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException(
@@ -238,6 +418,9 @@ public class RawPrinterService : IRawPrinterService
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        return Task.Run(() => PrintImage(imageBytes), cancellationToken);
+        return Task.Run(
+            () => PrintImage(imageBytes),
+            cancellationToken
+        );
     }
 }

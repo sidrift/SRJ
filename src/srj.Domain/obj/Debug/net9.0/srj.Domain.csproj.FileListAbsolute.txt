@@ -22,3 +22,16 @@
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Domain/obj/Debug/net9.0/refint/srj.Domain.dll
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Domain/obj/Debug/net9.0/srj.Domain.pdb
 /Users/sid/RiderProjects/TheSRJProject/src/srj.Domain/obj/Debug/net9.0/ref/srj.Domain.dll
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\bin\Debug\net9.0\srj.Domain.deps.json
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\bin\Debug\net9.0\srj.Domain.dll
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\bin\Debug\net9.0\srj.Domain.pdb
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\obj\Debug\net9.0\srj.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\obj\Debug\net9.0\srj.Domain.AssemblyInfoInputs.cache
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\obj\Debug\net9.0\srj.Domain.AssemblyInfo.cs
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\obj\Debug\net9.0\srj.Domain.csproj.CoreCompileInputs.cache
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\obj\Debug\net9.0\srj.Domain.sourcelink.json
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\obj\Debug\net9.0\srj.Domain.dll
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\obj\Debug\net9.0\refint\srj.Domain.dll
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\obj\Debug\net9.0\srj.Domain.pdb
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\obj\Debug\net9.0\ref\srj.Domain.dll
+C:\Users\Creat\source\repos\SRJ\src\srj.Domain\obj\Debug\net9.0\srj.Domain.csproj.Up2Date

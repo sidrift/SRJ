@@ -1,33 +1,40 @@
 {
   "format": 1,
   "restore": {
-    "/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/srj.Blazor.csproj": {}
+    "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Blazor\\srj.Blazor.csproj": {}
   },
   "projects": {
-    "/Users/sid/RiderProjects/TheSRJProject/src/srj.Application/srj.Application.csproj": {
+    "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Application\\srj.Application.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/sid/RiderProjects/TheSRJProject/src/srj.Application/srj.Application.csproj",
+        "projectUniqueName": "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Application\\srj.Application.csproj",
         "projectName": "srj.Application",
-        "projectPath": "/Users/sid/RiderProjects/TheSRJProject/src/srj.Application/srj.Application.csproj",
-        "packagesPath": "/Users/sid/.nuget/packages/",
-        "outputPath": "/Users/sid/RiderProjects/TheSRJProject/src/srj.Application/obj/",
+        "projectPath": "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Application\\srj.Application.csproj",
+        "packagesPath": "C:\\Users\\Creat\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Application\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "/Users/sid/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\Creat\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net9.0": {
+            "framework": "net9.0",
             "targetAlias": "net9.0",
             "projectReferences": {
-              "/Users/sid/RiderProjects/TheSRJProject/src/srj.Domain/srj.Domain.csproj": {
-                "projectPath": "/Users/sid/RiderProjects/TheSRJProject/src/srj.Domain/srj.Domain.csproj"
+              "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Domain\\srj.Domain.csproj": {
+                "projectPath": "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Domain\\srj.Domain.csproj"
               }
             }
           }
@@ -42,10 +49,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.300"
+        "SdkAnalysisLevel": "11.0.100"
       },
       "frameworks": {
         "net9.0": {
+          "framework": "net9.0",
           "targetAlias": "net9.0",
           "dependencies": {
             "Azure.Storage.Blobs": {
@@ -81,34 +89,41 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.312/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/srj.Blazor.csproj": {
+    "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Blazor\\srj.Blazor.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/srj.Blazor.csproj",
+        "projectUniqueName": "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Blazor\\srj.Blazor.csproj",
         "projectName": "srj.Blazor",
-        "projectPath": "/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/srj.Blazor.csproj",
-        "packagesPath": "/Users/sid/.nuget/packages/",
-        "outputPath": "/Users/sid/RiderProjects/TheSRJProject/src/srj.Blazor/obj/",
+        "projectPath": "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Blazor\\srj.Blazor.csproj",
+        "packagesPath": "C:\\Users\\Creat\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Blazor\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "/Users/sid/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\Creat\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net9.0": {
+            "framework": "net9.0",
             "targetAlias": "net9.0",
             "projectReferences": {
-              "/Users/sid/RiderProjects/TheSRJProject/src/srj.Application/srj.Application.csproj": {
-                "projectPath": "/Users/sid/RiderProjects/TheSRJProject/src/srj.Application/srj.Application.csproj"
+              "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Application\\srj.Application.csproj": {
+                "projectPath": "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Application\\srj.Application.csproj"
               }
             }
           }
@@ -123,10 +138,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.300"
+        "SdkAnalysisLevel": "11.0.100"
       },
       "frameworks": {
         "net9.0": {
+          "framework": "net9.0",
           "targetAlias": "net9.0",
           "dependencies": {
             "ZXing": {
@@ -161,30 +177,37 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.312/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "/Users/sid/RiderProjects/TheSRJProject/src/srj.Domain/srj.Domain.csproj": {
+    "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Domain\\srj.Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/sid/RiderProjects/TheSRJProject/src/srj.Domain/srj.Domain.csproj",
+        "projectUniqueName": "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Domain\\srj.Domain.csproj",
         "projectName": "srj.Domain",
-        "projectPath": "/Users/sid/RiderProjects/TheSRJProject/src/srj.Domain/srj.Domain.csproj",
-        "packagesPath": "/Users/sid/.nuget/packages/",
-        "outputPath": "/Users/sid/RiderProjects/TheSRJProject/src/srj.Domain/obj/",
+        "projectPath": "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Domain\\srj.Domain.csproj",
+        "packagesPath": "C:\\Users\\Creat\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Creat\\source\\repos\\SRJ\\src\\srj.Domain\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "/Users/sid/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\Creat\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net9.0": {
+            "framework": "net9.0",
             "targetAlias": "net9.0",
             "projectReferences": {}
           }
@@ -199,10 +222,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.300"
+        "SdkAnalysisLevel": "11.0.100"
       },
       "frameworks": {
         "net9.0": {
+          "framework": "net9.0",
           "targetAlias": "net9.0",
           "imports": [
             "net461",
@@ -220,7 +244,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.312/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

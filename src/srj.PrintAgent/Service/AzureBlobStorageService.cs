@@ -53,4 +53,14 @@ public class AzureBlobStorageService : IFileStorageService
 
         return response.Value.Content.ToArray();
     }
+
+    public async Task DeleteAsync(string blobPath)
+    {
+        if (string.IsNullOrWhiteSpace(blobPath))
+            return;
+
+        var blob = _container.GetBlobClient(blobPath);
+
+        await blob.DeleteIfExistsAsync();
+    }
 }

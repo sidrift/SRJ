@@ -1,9 +1,9 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using srj.Application.Messaging;
 using srj.Domain.Models;
 using srj.Infrastructure.DbContext;
+using System.Text.Json;
 using TheSRJProject.Hubs;
 
 namespace TheSRJProject.BackgroundServices;
@@ -75,13 +75,15 @@ public sealed class OutboxPublisherService : BackgroundService
         {
             var now = DateTime.UtcNow;
 
-            var messages = await db
-                .OutboxMessages.Where(x =>
-                    x.ProcessedAt == null && (x.NextAttemptAt == null || x.NextAttemptAt <= now)
-                )
-                .OrderBy(x => x.CreatedAt)
-                .Take(20)
-                .ToListAsync(cancellationToken);
+            var messages = await db.OutboxMessages
+    .Where(x =>
+        x.Type == nameof(PrintJobRequested) &&
+        x.ProcessedAt == null &&
+        (x.NextAttemptAt == null || x.NextAttemptAt <= now))
+    .OrderBy(x => x.CreatedAt)
+    .Take(20)
+    .ToListAsync(cancellationToken);
+
 
             if (messages.Count == 0)
                 return;
@@ -152,15 +154,20 @@ public sealed class OutboxPublisherService : BackgroundService
         );
     }
 
-    private async Task<DateTime?> GetNextRetryAtAsync(CancellationToken cancellationToken)
+    private async Task<DateTime?> GetNextRetryAtAsync(
+     CancellationToken cancellationToken)
     {
         using var scope = _scopeFactory.CreateScope();
 
-        var db = scope.ServiceProvider.GetRequiredService<JewelryDbContext>();
+        var db = scope.ServiceProvider
+            .GetRequiredService<JewelryDbContext>();
 
-        return await db
-            .OutboxMessages.Where(x => x.ProcessedAt == null && x.NextAttemptAt != null)
-            .MinAsync(x => x.NextAttemptAt, cancellationToken);
+        return await db.OutboxMessages
+            .Where(x =>
+                x.Type == nameof(PrintJobRequested) &&
+                x.ProcessedAt == null &&
+                x.NextAttemptAt != null)
+            .MinAsync(x => (DateTime?)x.NextAttemptAt, cancellationToken);
     }
 
     private async Task WaitForNotificationOrRetryAsync(

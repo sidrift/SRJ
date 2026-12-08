@@ -9,22 +9,18 @@ namespace srj.Application.Services.Gold;
 
 public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemService
 {
-    private readonly IOutboxNotifier _outboxNotifier;
-
     private readonly IPrinterAvailabilityService _printerAvailabilityService;
 
     public GoldJewelryItemService(
         IJewelryItemRepository repository,
         IItemCategoryRepository categoryRepository,
         ISkuGenerator skuGenerator,
-        IOutboxNotifier outboxNotifier
-        ,
+        IOutboxNotifier outboxNotifier,
         IPrinterAvailabilityService printerAvailabilityService
 
     )
-        : base(repository, categoryRepository, skuGenerator)
+        : base(repository, categoryRepository, skuGenerator, outboxNotifier)
     {
-        _outboxNotifier = outboxNotifier;
         _printerAvailabilityService = printerAvailabilityService;
     }
 
@@ -88,7 +84,7 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
         await Repository.CreateWithPrintJobAsync(item);
 
         // Notify after the transaction commits.
-        _outboxNotifier.Notify();
+        OutboxNotifier.Notify();
 
         return item;
     }
@@ -151,7 +147,7 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
             item.BarcodeFilePath = null;
             await Repository.UpdateWithPrintJobAsync(item);
-            _outboxNotifier.Notify();
+            OutboxNotifier.Notify();
         }
         else
         {
@@ -209,7 +205,7 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
         var printJobId = await Repository.CreateReprintJobAsync(item);
 
         // Notify PrintAgent after the database operation.
-        _outboxNotifier.Notify();
+        OutboxNotifier.Notify();
 
         return printJobId;
     }

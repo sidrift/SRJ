@@ -36,7 +36,7 @@
 			<div class = "silver-date">
 				<i class = "bi bi-calendar3">
 				</i>
-				@DateTime.Now.ToString("dd MMM yyyy")
+				@IndiaNow.ToString("dd MMM yyyy")
 			</div>
 		</div>
 		@if (_loading) {
@@ -118,6 +118,14 @@
 	private bool _showSuccess;
 
 	private string? _error;
+
+	private static readonly TimeZoneInfo IndiaTimeZone =TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
+
+	private static DateTime IndiaNow =>
+		TimeZoneInfo.ConvertTimeFromUtc(
+			DateTime.UtcNow,
+			IndiaTimeZone);
+
 
 	protected override async Task OnInitializedAsync() {
 		_loading = true;

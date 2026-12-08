@@ -126,17 +126,25 @@
 
 	private string? _warning;
 
-	private readonly DateOnly _today =
-		DateOnly.FromDateTime(DateTime.Today);
+	private static readonly TimeZoneInfo IndiaTimeZone =
+		TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
 
-	private readonly DateOnly _minDate =
-		DateOnly.FromDateTime(DateTime.Today.AddDays(-30));
+	private static DateOnly GetIndiaDate()
+	{
+		var indiaTime = TimeZoneInfo.ConvertTimeFromUtc(
+			DateTime.UtcNow,
+			IndiaTimeZone);
 
-	private DateOnly _selectedDate =
-		DateOnly.FromDateTime(DateTime.Today);
+		return DateOnly.FromDateTime(indiaTime);
+	}
 
-	private bool IsHistorical =>
-		_selectedDate != _today;
+	private DateOnly _today => GetIndiaDate();
+
+	private DateOnly _minDate => _today.AddDays(-30);
+
+	private DateOnly _selectedDate = GetIndiaDate();
+
+	private bool IsHistorical => _selectedDate != _today;
 
 	protected override async Task OnInitializedAsync() {
 		await LoadRates(_today);

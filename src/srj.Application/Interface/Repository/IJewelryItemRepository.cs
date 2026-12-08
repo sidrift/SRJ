@@ -27,4 +27,6 @@ public interface IJewelryItemRepository
     Task<JewelryItem> CreateWithPrintJobAsync(JewelryItem item);
 
     Task UpdateWithPrintJobAsync(JewelryItem item);
+
+    Task<Guid> CreateReprintJobAsync(JewelryItem item);
 }

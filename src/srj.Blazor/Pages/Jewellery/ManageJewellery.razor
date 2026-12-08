@@ -412,14 +412,22 @@
 				}
 					<!-- Common Actions -->
 				<div class = "action-buttons mt-4">
-					<div class = "left-actions">
-						@if (!_isEditing) {
-							<button type = "button"
-							        class = "estimate-btn"
-							        @onclick = "GenerateEstimate">
-								<i class = "bi bi-receipt-cutoff me-2">
-								</i>
+					<div class="left-actions">
+						@if (!_isEditing)
+						{
+							<button type="button"
+									class="estimate-btn"
+									@onclick="GenerateEstimate">
+								<i class="bi bi-receipt-cutoff me-2"></i>
 								Generate Estimate
+							</button>
+
+							<button type="button"
+									class="reprint-btn"
+									@onclick="ShowReprintDialog"
+									disabled="@_reprinting">
+								<i class="bi bi-printer-fill me-2"></i>
+								Reprint Tag
 							</button>
 						}
 					</div>
@@ -512,6 +520,132 @@
 			</div>
 		</div>
 	}
+
+	@if (_showWeightPrintWarningDialog)
+	{
+		<div class="dialog-overlay">
+			<div class="confirm-dialog">
+				<div class="dialog-icon warning">
+					<i class="bi bi-printer-fill"></i>
+				</div>
+
+				<h4>New Barcode Print</h4>
+
+				<p>
+					You have changed the item's weight.
+
+					Updating this item will generate a new barcode tag
+					with the updated weight and automatically trigger
+					a new print.
+				</p>
+
+				<p>
+					Do you want to continue?
+				</p>
+
+				<div class="dialog-buttons">
+					<button type="button"
+							class="cancel-btn"
+							@onclick="CancelWeightPrintWarning">
+						Cancel
+					</button>
+
+					<button type="button"
+							class="save-btn"
+							@onclick="ConfirmWeightPrintUpdate"
+							disabled="@_saving">
+						@if (_saving)
+						{
+							<span>
+								<span class="spinner-border spinner-border-sm me-2"></span>
+								Updating...
+							</span>
+						}
+						else
+						{
+							<span>
+								<i class="bi bi-printer-fill me-2"></i>
+								Update & Print
+							</span>
+						}
+					</button>
+				</div>
+			</div>
+		</div>
+	}
+
+	@if (_showReprintConfirmDialog)
+{
+    <div class="dialog-overlay">
+        <div class="confirm-dialog">
+            <div class="dialog-icon warning">
+                <i class="bi bi-printer-fill"></i>
+            </div>
+
+            <h4>Reprint Jewellery Tag</h4>
+
+            <p>
+                Are you sure you want to request another print
+                for SKU <strong>@_reprintSku</strong>?
+            </p>
+
+            <div class="dialog-buttons">
+                <button type="button"
+                        class="cancel-btn"
+                        @onclick="CancelReprintDialog"
+                        disabled="@_reprinting">
+                    Cancel
+                </button>
+
+                <button type="button"
+                        class="save-btn"
+                        @onclick="ConfirmReprint"
+                        disabled="@_reprinting">
+
+						@if (_reprinting)
+						{
+							<span>
+								<span class="spinner-border spinner-border-sm me-2" role="status"></span>
+								Requesting...
+							</span>
+						}
+						else
+						{
+							<span>
+								<i class="bi bi-printer-fill me-2"></i>
+								Confirm Reprint
+							</span>
+						}
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_showReprintSuccessDialog)
+{
+    <div class="dialog-overlay">
+        <div class="confirm-dialog success">
+            <div class="dialog-icon">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+
+            <h4>Reprint Requested</h4>
+
+            <p>
+                The reprint request for SKU
+                <strong>@_reprintSku</strong>
+                has been submitted successfully.
+            </p>
+
+            <button type="button"
+                    class="save-btn"
+                    @onclick="CloseReprintSuccessDialog">
+                OK
+            </button>
+        </div>
+    </div>
+}
 
 	@if (_showDeleteDialog) {
 		<div class = "dialog-overlay">
@@ -618,6 +752,14 @@
 
 	private string? _error;
 	private bool _showScanner;
+
+	private bool _showReprintConfirmDialog;
+private bool _showReprintSuccessDialog;
+private bool _reprinting;
+
+	private bool _showWeightPrintWarningDialog;
+
+private string _reprintSku = string.Empty;
 
 	private bool IsGold =>
 		string.Equals(_metal, "Gold",
@@ -744,16 +886,46 @@
 		_showUpdateDialog = false;
 	}
 
-	private async Task ConfirmUpdate() {
+	private async Task ConfirmUpdate()
+	{
 		_showUpdateDialog = false;
 
-		if (IsGold)
-			await UpdateGold();
-		else
-			await UpdateSilver();
+		bool weightChanged = IsGold
+			? _goldItem?.WeightInGrams != _originalGoldItem?.WeightInGrams
+			: IsSilver
+				&& _silverItem?.WeightInGrams != _originalSilverItem?.WeightInGrams;
 
-		CreateEditContext();
+		if (weightChanged)
+		{
+			_showWeightPrintWarningDialog = true;
+			return;
+		}
+
+		await SaveUpdateAsync();
 	}
+
+	private void CancelWeightPrintWarning()
+{
+    _showWeightPrintWarningDialog = false;
+}
+
+private async Task ConfirmWeightPrintUpdate()
+{
+    _showWeightPrintWarningDialog = false;
+
+    await SaveUpdateAsync();
+}
+
+private async Task SaveUpdateAsync()
+{
+    if (IsGold)
+        await UpdateGold();
+    else if (IsSilver)
+        await UpdateSilver();
+
+    CreateEditContext();
+}
+
 
 	private async Task UpdateGold() {
 		if (_goldItem == null)
@@ -867,6 +1039,82 @@
 		Navigation.NavigateTo(
 			$"/estimate/{_metal.ToLower()}/{Uri.EscapeDataString(_sku)}");
 	}
+
+	private void ShowReprintDialog()
+{
+    if (_isEditing)
+        return;
+
+    _reprintSku = IsGold
+        ? _goldItem?.Sku ?? string.Empty
+        : _silverItem?.Sku ?? string.Empty;
+
+    if (string.IsNullOrWhiteSpace(_reprintSku))
+        return;
+
+    _showReprintConfirmDialog = true;
+}
+
+private void CancelReprintDialog()
+{
+    if (_reprinting)
+        return;
+
+    _showReprintConfirmDialog = false;
+}
+
+private async Task ConfirmReprint()
+{
+    if (_reprinting || string.IsNullOrWhiteSpace(_reprintSku))
+        return;
+
+    _reprinting = true;
+    _error = null;
+
+    try
+    {
+        var response = await Http.PostAsync(
+            $"jewelry/{Uri.EscapeDataString(_reprintSku)}/reprint",
+            null
+        );
+
+        if (response.IsSuccessStatusCode)
+        {
+            _showReprintConfirmDialog = false;
+            _showReprintSuccessDialog = true;
+        }
+        else
+        {
+            var apiError =
+                await response.Content.ReadFromJsonAsync<ApiErrorResponse>();
+
+            _error = apiError?.Message
+                     ?? $"Unable to request reprint ({(int)response.StatusCode}).";
+
+            _showReprintConfirmDialog = false;
+        }
+    }
+    catch (HttpRequestException)
+    {
+        _error = "Unable to connect to the server.";
+        _showReprintConfirmDialog = false;
+    }
+    catch
+    {
+        _error = "An unexpected error occurred while requesting reprint.";
+        _showReprintConfirmDialog = false;
+    }
+    finally
+    {
+        _reprinting = false;
+    }
+}
+
+private void CloseReprintSuccessDialog()
+{
+    _showReprintSuccessDialog = false;
+    _reprintSku = string.Empty;
+}
 
 	private async Task UpdateSilver() {
 		if (_silverItem == null)

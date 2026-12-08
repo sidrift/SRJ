@@ -91,9 +91,7 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
 
         if (weightChanged)
         {
-            // The PrintAgent will generate a replacement barcode.
             item.BarcodeFilePath = null;
-
             await Repository.UpdateWithPrintJobAsync(item);
             _outboxNotifier.Notify();
         }
@@ -112,5 +110,23 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
                 nameof(purity),
                 "Purity must be greater than 0 and cannot exceed 100."
             );
+    }
+
+    public async Task<Guid> ReprintAsync(string sku)
+    {
+        if (string.IsNullOrWhiteSpace(sku))
+            throw new ArgumentException("SKU is required.", nameof(sku));
+
+        var item = await GetBySkuAsync(sku);
+
+        if (item.Category.Metal != Metal.Silver)
+            throw new InvalidOperationException("The selected item is not Silver.");
+
+        var printJobId = await Repository.CreateReprintJobAsync(item);
+
+        // Notify PrintAgent after the database operation.
+        _outboxNotifier.Notify();
+
+        return printJobId;
     }
 }

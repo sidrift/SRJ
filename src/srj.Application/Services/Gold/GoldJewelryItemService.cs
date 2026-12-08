@@ -139,6 +139,7 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
         if (weightChanged)
         {
+            item.BarcodeFilePath = null;
             await Repository.UpdateWithPrintJobAsync(item);
             _outboxNotifier.Notify();
         }
@@ -183,5 +184,23 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
             _ => throw new InvalidOperationException("Invalid making charge type."),
         };
+    }
+
+    public async Task<Guid> ReprintAsync(string sku)
+    {
+        if (string.IsNullOrWhiteSpace(sku))
+            throw new ArgumentException("SKU is required.", nameof(sku));
+
+        var item = await GetBySkuAsync(sku);
+
+        if (item.Category.Metal != Metal.Gold)
+            throw new InvalidOperationException("The selected item is not Gold.");
+
+        var printJobId = await Repository.CreateReprintJobAsync(item);
+
+        // Notify PrintAgent after the database operation.
+        _outboxNotifier.Notify();
+
+        return printJobId;
     }
 }

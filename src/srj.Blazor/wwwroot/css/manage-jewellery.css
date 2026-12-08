@@ -1010,3 +1010,24 @@
 	width: 100%;
 	max-width: 200px;
 }
+
+.reprint-btn {
+	background: #344054;
+	color: #fff;
+	border: none;
+	padding: 10px 18px;
+	border-radius: 8px;
+	font-weight: 600;
+	transition: all 0.2s ease;
+}
+
+.reprint-btn:hover {
+		background: #1d2939;
+		transform: translateY(-1px);
+	}
+
+	.reprint-btn:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+		transform: none;
+	}

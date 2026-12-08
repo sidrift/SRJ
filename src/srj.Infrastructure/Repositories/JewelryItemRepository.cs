@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using srj.Application.Dtos.Commons;
 using srj.Application.Dtos.Request.Jewelery;
@@ -7,6 +6,7 @@ using srj.Application.Interface.Repository;
 using srj.Domain.Enums;
 using srj.Domain.Models;
 using srj.Infrastructure.DbContext;
+using System.Text.Json;
 
 namespace srj.Infrastructure.Repositories;
 
@@ -251,6 +251,35 @@ public class JewelryItemRepository : IJewelryItemRepository
             await _context.SaveChangesAsync();
 
             await transaction.CommitAsync();
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
+
+    public async Task<Guid> CreateReprintJobAsync(JewelryItem item)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            // Create a completely new PrintJob for the existing jewellery item.
+            var printJob = CreatePrintJob(item);
+
+            _context.PrintJobs.Add(printJob);
+
+            // Queue the print request through the transactional outbox.
+            var outboxMessage = CreateOutboxMessage(printJob);
+
+            _context.OutboxMessages.Add(outboxMessage);
+
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+
+            return printJob.Id;
         }
         catch
         {

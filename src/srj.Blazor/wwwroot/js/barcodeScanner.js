@@ -215,7 +215,7 @@ async function configureCamera(stream) {
             const maxZoom = capabilities.zoom.max ?? 1;
 
             const targetZoom = Math.min(
-                Math.max(2, minZoom),
+                Math.max(3, minZoom),
                 maxZoom
             );
 

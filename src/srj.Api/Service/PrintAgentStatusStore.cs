@@ -1,14 +1,11 @@
-﻿
-using srj.Application.Interface.Services;
+﻿using srj.Application.Interface.Services;
 
-namespace TheSRJProject.Services;
+namespace TheSRJProject.Service;
 
 public sealed class PrintAgentStatusStore : IPrinterAvailabilityService
 {
     private static readonly TimeSpan HeartbeatTimeout = TimeSpan.FromSeconds(45);
-
     private readonly object _lock = new();
-
     private bool _isConnected;
     private bool _isReady;
     private string _printerName = "ZDesigner GC420t";
@@ -40,12 +37,7 @@ public sealed class PrintAgentStatusStore : IPrinterAvailabilityService
         }
     }
 
-    public void UpdatePrinterStatus(
-        string printerName,
-        bool isReady,
-        string status,
-        string? details,
-        uint rawStatus)
+    public void UpdatePrinterStatus(string printerName, bool isReady, string status, string? details, uint rawStatus)
     {
         lock (_lock)
         {
@@ -63,15 +55,9 @@ public sealed class PrintAgentStatusStore : IPrinterAvailabilityService
     {
         lock (_lock)
         {
-            var heartbeatFresh =
-                _lastHeartbeat.HasValue &&
-                DateTimeOffset.UtcNow - _lastHeartbeat.Value
-                    <= HeartbeatTimeout;
+            var heartbeatFresh = _lastHeartbeat.HasValue && DateTimeOffset.UtcNow - _lastHeartbeat.Value <= HeartbeatTimeout;
 
-            var isAvailable =
-                _isConnected &&
-                heartbeatFresh &&
-                _isReady;
+            var isAvailable = _isConnected && heartbeatFresh && _isReady;
 
             var status = _status;
             var details = _details;

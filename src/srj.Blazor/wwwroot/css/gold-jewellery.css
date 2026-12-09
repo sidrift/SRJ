@@ -9,19 +9,19 @@
 	margin-bottom: 1.5rem;
 }
 
-.gold-header h2 {
-	color: #c69214;
-	font-weight: 700;
-	margin: 0;
-}
+	.gold-header h2 {
+		color: #c69214;
+		font-weight: 700;
+		margin: 0;
+	}
 
-.gold-header h2 i {
-	margin-right: 10px;
-}
+		.gold-header h2 i {
+			margin-right: 10px;
+		}
 
-.gold-header p {
-	margin: 4px 0 0;
-}
+	.gold-header p {
+		margin: 4px 0 0;
+	}
 
 .rate-card {
 	background: #fff;
@@ -34,20 +34,20 @@
 	margin-bottom: 2rem;
 }
 
-.rate-section:last-child {
-	margin-bottom: 0;
-}
+	.rate-section:last-child {
+		margin-bottom: 0;
+	}
 
-.rate-section h5 {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	color: #c69214;
-	font-weight: 600;
-	margin-bottom: 1.25rem;
-	padding-bottom: 0.75rem;
-	border-bottom: 1px solid #ececec;
-}
+	.rate-section h5 {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		color: #c69214;
+		font-weight: 600;
+		margin-bottom: 1.25rem;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid #ececec;
+	}
 
 .rate-grid {
 	display: grid;
@@ -60,26 +60,25 @@
 	flex-direction: column;
 }
 
-.rate-field label {
-	font-weight: 600;
-	color: #555;
-	margin-bottom: 0.5rem;
-}
+	.rate-field label {
+		font-weight: 600;
+		color: #555;
+		margin-bottom: 0.5rem;
+	}
 
 .form-control,
 .form-select {
 	height: 46px;
 	border: 1px solid #d9d9d9;
 	border-radius: 10px;
-	transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease,
-	border-color 0.2s ease, color 0.2s ease;
+	transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.form-control:focus,
-.form-select:focus {
-	border-color: #c69214;
-	box-shadow: 0 0 0 0.2rem rgba(198, 146, 20, 0.15);
-}
+	.form-control:focus,
+	.form-select:focus {
+		border-color: #c69214;
+		box-shadow: 0 0 0 0.2rem rgba(198, 146, 20, 0.15);
+	}
 
 .form-check {
 	display: flex;
@@ -115,16 +114,16 @@
 	cursor: pointer;
 }
 
-.save-btn:hover:not(:disabled) {
-	transform: translateY(-2px);
-	filter: brightness(1.05);
-	box-shadow: 0 8px 18px rgba(198, 146, 20, 0.25);
-}
+	.save-btn:hover:not(:disabled) {
+		transform: translateY(-2px);
+		filter: brightness(1.05);
+		box-shadow: 0 8px 18px rgba(198, 146, 20, 0.25);
+	}
 
-.save-btn:disabled {
-	opacity: 0.65;
-	cursor: not-allowed;
-}
+	.save-btn:disabled {
+		opacity: 0.65;
+		cursor: not-allowed;
+	}
 
 .alert {
 	border-radius: 10px;
@@ -184,10 +183,10 @@
 	cursor: pointer;
 }
 
-.form-switch .form-check-input:checked {
-	background-color: #d4af37;
-	border-color: #d4af37;
-}
+	.form-switch .form-check-input:checked {
+		background-color: #d4af37;
+		border-color: #d4af37;
+	}
 
 .form-switch .form-check-label {
 	font-weight: 600;
@@ -202,22 +201,22 @@
 	/* More space below */
 }
 
-.remember-category .form-check-input {
-	width: 3rem;
-	height: 1.5rem;
-	cursor: pointer;
-}
+	.remember-category .form-check-input {
+		width: 3rem;
+		height: 1.5rem;
+		cursor: pointer;
+	}
 
-.remember-category .form-check-input:checked {
-	background-color: #d4af37;
-	border-color: #d4af37;
-}
+		.remember-category .form-check-input:checked {
+			background-color: #d4af37;
+			border-color: #d4af37;
+		}
 
-.remember-category .form-check-label {
-	font-weight: 600;
-	color: #555;
-	padding-left: 8px;
-}
+	.remember-category .form-check-label {
+		font-weight: 600;
+		color: #555;
+		padding-left: 8px;
+	}
 
 /* =========================== Making Charge Radio Buttons =========================== */
 .charge-type-group {
@@ -227,10 +226,10 @@
 	margin-bottom: 25px;
 }
 
-.charge-type-group .input-radio-group {
-	display: flex;
-	gap: 15px;
-}
+	.charge-type-group .input-radio-group {
+		display: flex;
+		gap: 15px;
+	}
 
 .charge-option {
 	position: relative;
@@ -240,62 +239,62 @@
 	gap: 10px;
 }
 
-/* hide actual radio */
-.charge-option input[type="radio"] {
-	position: absolute;
-	opacity: 0;
-	pointer-events: none;
-}
+	/* hide actual radio */
+	.charge-option input[type="radio"] {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
 
-/* Button */
-.charge-option span {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	min-width: 160px;
-	height: 48px;
-	padding: 0 22px;
-	border: 2px solid #d4af37;
-	border-radius: 12px;
-	background: #fff;
-	color: #8a6d00;
-	font-weight: 600;
-	transition: all 0.25s ease;
-}
+	/* Button */
+	.charge-option span {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-width: 160px;
+		height: 48px;
+		padding: 0 22px;
+		border: 2px solid #d4af37;
+		border-radius: 12px;
+		background: #fff;
+		color: #8a6d00;
+		font-weight: 600;
+		transition: all 0.25s ease;
+	}
 
-/* icon */
-.charge-option i {
-	position: absolute;
-	left: 18px;
-	color: #c69214;
-	font-size: 18px;
-	z-index: 1;
-}
+	/* icon */
+	.charge-option i {
+		position: absolute;
+		left: 18px;
+		color: #c69214;
+		font-size: 18px;
+		z-index: 1;
+	}
 
-/* add left padding because of icon */
-.charge-option span {
-	padding-left: 25px;
-}
+	/* add left padding because of icon */
+	.charge-option span {
+		padding-left: 25px;
+	}
 
-/* hover */
-.charge-option:hover span {
-	background: #fff8e1;
-	transform: translateY(-2px);
-}
+	/* hover */
+	.charge-option:hover span {
+		background: #fff8e1;
+		transform: translateY(-2px);
+	}
 
-/* selected */
-.charge-option input[type="radio"]:checked + i + span {
-	background: linear-gradient(135deg, #d4af37, #f4d35e);
-	color: #3b2700;
-	border-color: #c69214;
-	box-shadow: 0 5px 15px rgba(212, 175, 55, 0.35);
-}
+	/* selected */
+	.charge-option input[type="radio"]:checked + i + span {
+		background: linear-gradient(135deg, #d4af37, #f4d35e);
+		color: #3b2700;
+		border-color: #c69214;
+		box-shadow: 0 5px 15px rgba(212, 175, 55, 0.35);
+	}
 
-/* selected icon */
-.charge-option input[type="radio"]:checked + i {
-	color: #3b2700;
-}
+	/* selected icon */
+	.charge-option input[type="radio"]:checked + i {
+		color: #3b2700;
+	}
 
 @media (max-width: 768px) {
 	.charge-type-group {

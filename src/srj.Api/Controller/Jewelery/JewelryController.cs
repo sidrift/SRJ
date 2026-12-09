@@ -17,11 +17,7 @@ public class JewelryController : ControllerBase
     private readonly IGoldJewelryItemService _goldJeweleryService;
     private readonly ISilverJewelryItemService _silverJeweleryService;
 
-    public JewelryController(
-        IJewelryQueryService service,
-        IGoldJewelryItemService goldJeweleryService,
-        ISilverJewelryItemService silverJeweleryService
-    )
+    public JewelryController(IJewelryQueryService service, IGoldJewelryItemService goldJeweleryService, ISilverJewelryItemService silverJeweleryService)
     {
         _service = service;
         _goldJeweleryService = goldJeweleryService;
@@ -29,8 +25,7 @@ public class JewelryController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<PagedResponse<JewelryListResponse>>> GetAll([FromQuery] JewelrySearchRequest request
-    )
+    public async Task<ActionResult<PagedResponse<JewelryListResponse>>> GetAll([FromQuery] JewelrySearchRequest request)
     {
         var result = await _service.GetAllAsync(request);
         return Ok(result);
@@ -101,9 +96,7 @@ public class JewelryController : ControllerBase
                 );
             }
 
-            return BadRequest(
-                new { Message = "Invalid SKU format. SKU must start with G- or S-." }
-            );
+            return BadRequest(new { Message = "Invalid SKU format. SKU must start with G- or S-." });
         }
         catch (KeyNotFoundException)
         {

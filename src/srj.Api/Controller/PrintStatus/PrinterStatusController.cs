@@ -1,9 +1,8 @@
-﻿
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TheSRJProject.Services;
+using TheSRJProject.Service;
 
-namespace TheSRJProject.Controllers;
+namespace TheSRJProject.Controller.PrintStatus;
 
 [ApiController]
 [Route("api/printer")]
@@ -12,8 +11,7 @@ public sealed class PrinterStatusController : ControllerBase
 {
     private readonly PrintAgentStatusStore _statusStore;
 
-    public PrinterStatusController(
-        PrintAgentStatusStore statusStore)
+    public PrinterStatusController(PrintAgentStatusStore statusStore)
     {
         _statusStore = statusStore;
     }

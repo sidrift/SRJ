@@ -11,8 +11,7 @@ public class SilverRateRepository : ISilverRateRepository
     private readonly JewelryDbContext _context;
     private readonly IIndiaDateTimeService _dateTimeService;
 
-    public SilverRateRepository(JewelryDbContext context,
-        IIndiaDateTimeService dateTimeService)
+    public SilverRateRepository(JewelryDbContext context, IIndiaDateTimeService dateTimeService)
     {
         _context = context;
         _dateTimeService = dateTimeService;
@@ -22,24 +21,17 @@ public class SilverRateRepository : ISilverRateRepository
     {
         var today = _dateTimeService.Today;
 
-        return await _context.SilverPrices
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.PriceDate == today);
+        return await _context.SilverPrices.AsNoTracking().FirstOrDefaultAsync(x => x.PriceDate == today);
     }
 
     public async Task<SilverPrice?> GetByDateAsync(DateOnly date)
     {
-        return await _context.SilverPrices
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.PriceDate == date);
+        return await _context.SilverPrices.AsNoTracking().FirstOrDefaultAsync(x => x.PriceDate == date);
     }
 
     public async Task<List<SilverPrice>> GetAllAsync()
     {
-        return await _context.SilverPrices
-            .AsNoTracking()
-            .OrderByDescending(x => x.PriceDate)
-            .ToListAsync();
+        return await _context.SilverPrices.AsNoTracking().OrderByDescending(x => x.PriceDate).ToListAsync();
     }
 
     public async Task<SilverPrice> UpsertAsync(SilverPrice price)
@@ -47,11 +39,9 @@ public class SilverRateRepository : ISilverRateRepository
         var today = _dateTimeService.Today;
 
         if (price.PriceDate != today)
-            throw new InvalidOperationException(
-                "Silver price can only be added or updated for today's date.");
+            throw new InvalidOperationException("Silver price can only be added or updated for today's date.");
 
-        var existing = await _context.SilverPrices
-            .FirstOrDefaultAsync(x => x.PriceDate == today);
+        var existing = await _context.SilverPrices.FirstOrDefaultAsync(x => x.PriceDate == today);
 
         if (existing == null)
         {
@@ -66,7 +56,6 @@ public class SilverRateRepository : ISilverRateRepository
 
         existing.SellPriceSilly = price.SellPriceSilly;
         existing.BuyPriceSilly = price.BuyPriceSilly;
-
         existing.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();

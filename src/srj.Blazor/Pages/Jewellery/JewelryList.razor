@@ -1,655 +1,646 @@
 @page "/jewellery"
-
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.JSInterop
 @using srj.Domain.Enums
-
 @inherits srj.Blazor.Services.AuthorizedPageBase
 @inject HttpClient Http
 @inject IJSRuntime Js
 
-<PageTitle>
-	Jewellery Inventory
-</PageTitle>
+<PageTitle>	Jewellery Inventory</PageTitle>
 
 <HeadContent>
-	<link href = "css/jewellery-list.css"
-	      rel = "stylesheet" />
+	<link href = "css/jewellery-list.css" rel = "stylesheet" />
 </HeadContent>
 
-<div class = "inventory-container">
-	<div class = "inventory-header">
-		<div>
-			<h2>
-				<i class = "bi bi-box-seam">
-				</i>
-				Jewellery Inventory
-			</h2>
-			<p class = "text-muted mb-0">
-				Search and manage jewellery items
-			</p>
-		</div>
-	</div>
-	<div class = "inventory-card">
-		<h5>
-			<i class = "bi bi-funnel-fill">
-			</i>
-			Filters
-		</h5>
-		<div class = "filter-grid">
-			<!-- SKU -->
-			<div class = "filter-field">
-				<label>
-					SKU
-				</label>
-				<InputText class = "form-control"
-				           @bind-Value = "_search.Sku"
-				           placeholder = "Search by SKU..." />
-			</div>
-			<!-- Metal -->
-			<div class = "filter-field">
-				<label>
-					Metal
-				</label>
-				<InputSelect class = "form-select"
-				             @bind-Value = "_search.Metal"
-				             @bind-Value:after = "OnMetalChanged">
-					<option value = "">
-						All Metals
-					</option>
-					<option value = "@Metal.Gold">
-						Gold
-					</option>
-					<option value = "@Metal.Silver">
-						Silver
-					</option>
-				</InputSelect>
-			</div>
-			<!-- Category -->
-			<div class = "filter-field">
-				<label>
-					Category
-				</label>
-				<InputSelect class = "form-select"
-				             @bind-Value = "_search.CategoryId">
-					<option value = "">
-						All Categories
-					</option>
-					@foreach (var category in _categories) {
-						<option value = "@category.Id">
-							@category.Name
-						</option>
-					}
-				</InputSelect>
-			</div>
-			<!-- Purity -->
-			<div class = "filter-field">
-				<label>
-					Purity
-				</label>
-				<div class = "comparison-group">
-					<InputSelect class = "form-select comparison-select"
-					             @bind-Value = "_search.PurityComparison">
-						<option value = "">
-							Equal
-						</option>
-						<option value = "@ComparisonType.GreaterThan">
-							Greater Than
-						</option>
-						<option value = "@ComparisonType.LessThan">
-							Less Than
-						</option>
-					</InputSelect>
-					<InputNumber class = "form-control"
-					             @bind-Value = "_search.Purity" />
-				</div>
-			</div>
-			<!-- Weight -->
-			<div class = "filter-field">
-				<label>
-					Weight (g)
-				</label>
-				<div class = "comparison-group">
-					<InputSelect class = "form-select comparison-select"
-					             @bind-Value = "_search.WeightComparison">
-						<option value = "">
-							Equal
-						</option>
-						<option value = "@ComparisonType.GreaterThan">
-							Greater Than
-						</option>
-						<option value = "@ComparisonType.LessThan">
-							Less Than
-						</option>
-					</InputSelect>
-					<InputNumber class = "form-control"
-					             @bind-Value = "_search.Weight" />
-				</div>
-			</div>
-			<!-- Has Stones -->
-			<div class="filter-field">
-				<label>Contains Stones</label>
-				<select class="form-select"
-						value="@GetNullableBoolValue(_search.HasStones)"
-						@onchange="@(e => _search.HasStones = ParseNullableBool(e.Value))">
-					<option value="">All</option>
-					<option value="true">Yes</option>
-					<option value="false">No</option>
-				</select>
-			</div>
+<div class="inventory-container">
+    <div class="inventory-header">
+        <div>
+            <h2>
+                <i class="bi bi-box-seam">
+                </i>
+                Jewellery Inventory
+            </h2>
+            <p class="text-muted mb-0">
+                Search and manage jewellery items
+            </p>
+        </div>
+    </div>
+    <div class="inventory-card">
+        <h5>
+            <i class="bi bi-funnel-fill">
+            </i>
+            Filters
+        </h5>
+        <div class="filter-grid">
+            <!-- SKU -->
+            <div class="filter-field">
+                <label>
+                    SKU
+                </label>
+                <InputText class="form-control" @bind-Value="_search.Sku" placeholder="Search by SKU..." />
+            </div>
+            <!-- Metal -->
+            <div class="filter-field">
+                <label>
+                    Metal
+                </label>
+                <InputSelect class="form-select" @bind-Value="_search.Metal" @bind-Value:after="OnMetalChanged">
+                    <option value="">
+                        All Metals
+                    </option>
+                    <option value="@Metal.Gold">
+                        Gold
+                    </option>
+                    <option value="@Metal.Silver">
+                        Silver
+                    </option>
+                </InputSelect>
+            </div>
+            <!-- Category -->
+            <div class="filter-field">
+                <label>
+                    Category
+                </label>
+                <InputSelect class="form-select" @bind-Value="_search.CategoryId">
+                    <option value="">
+                        All Categories
+                    </option>
+                    @foreach (var category in _categories)
+                    {
+                        <option value="@category.Id">
+                            @category.Name
+                        </option>
+                    }
+                </InputSelect>
+            </div>
+            <!-- Purity -->
+            <div class="filter-field">
+                <label>
+                    Purity
+                </label>
+                <div class="comparison-group">
+                    <InputSelect class="form-select comparison-select" @bind-Value="_search.PurityComparison">
+                        <option value="">
+                            Equal
+                        </option>
+                        <option value="@ComparisonType.GreaterThan">
+                            Greater Than
+                        </option>
+                        <option value="@ComparisonType.LessThan">
+                            Less Than
+                        </option>
+                    </InputSelect>
+                    <InputNumber class="form-control" @bind-Value="_search.Purity" />
+                </div>
+            </div>
+            <!-- Weight -->
+            <div class="filter-field">
+                <label>
+                    Weight (g)
+                </label>
+                <div class="comparison-group">
+                    <InputSelect class="form-select comparison-select" @bind-Value="_search.WeightComparison">
+                        <option value="">
+                            Equal
+                        </option>
+                        <option value="@ComparisonType.GreaterThan">
+                            Greater Than
+                        </option>
+                        <option value="@ComparisonType.LessThan">
+                            Less Than
+                        </option>
+                    </InputSelect>
+                    <InputNumber class="form-control" @bind-Value="_search.Weight" />
+                </div>
+            </div>
+            <!-- Has Stones -->
+            <div class="filter-field">
+                <label>Contains Stones</label>
+                <select class="form-select" value="@GetNullableBoolValue(_search.HasStones)" @onchange="@(e => _search.HasStones = ParseNullableBool(e.Value))">
+                    <option value="">All</option>
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                </select>
+            </div>
 
-			<!-- Sold Status -->
-			<div class="filter-field">
-				<label>Sold Status</label>
-				<select class="form-select"
-						value="@GetNullableBoolValue(_search.IsSold)"
-						@onchange="@(e => _search.IsSold = ParseNullableBool(e.Value))">
-					<option value="">All</option>
-					<option value="true">Sold</option>
-					<option value="false">Not Sold</option>
-				</select>
-			</div>
+            <!-- Sold Status -->
+            <div class="filter-field">
+                <label>Sold Status</label>
+                <select class="form-select" value="@GetNullableBoolValue(_search.IsSold)" @onchange="@(e => _search.IsSold = ParseNullableBool(e.Value))">
+                    <option value="">All</option>
+                    <option value="true">Sold</option>
+                    <option value="false">Not Sold</option>
+                </select>
+            </div>
 
-			<!-- Worker Name -->
-			<div class = "filter-field">
-				<label>Worker Name</label>
-				<InputText class = "form-control"
-				           @bind-Value = "_search.WorkerName"
-				           placeholder = "Search by worker name..." />
-			</div>
+            <!-- Worker Name -->
+            <div class="filter-field">
+                <label>Worker Name</label>
+                <InputText class="form-control" @bind-Value="_search.WorkerName" placeholder="Search by worker name..." />
+            </div>
 
+            <!-- Date of Sale -->
+            <div class="filter-field">
+                <label>Date of Sale</label>
+                <InputDate class="form-control" @bind-Value="_search.DateOfSale" max="@IndiaToday.ToString(" yyyy-MM-dd")" />
+            </div>
 
-			<!-- Date of Sale -->
-			<div class="filter-field">
-				<label>Date of Sale</label>
-				<InputDate class="form-control"
-						   @bind-Value="_search.DateOfSale"
-						   max="@IndiaToday.ToString("yyyy-MM-dd")" />
-			</div>
+        </div>
+        <div class="filter-actions">
+            <button class="search-btn" @onclick="Search">
+                <i class="bi bi-search me-2">
+                </i>
+                Search
+            </button>
+            <button class="clear-btn" @onclick="ResetFilters">
+                <i class="bi bi-arrow-clockwise me-2">
+                </i>
+                Clear
+            </button>
+        </div>
+    </div>
+    <div class="inventory-card mt-4">
+        <div class="table-header">
+            <div>
+                <h5 class="mb-1">
+                    <i class="bi bi-list-ul">
+                    </i>
+                    Jewellery Items
+                </h5>
+                <small class="text-muted">
+                    @_result.TotalCount item(s) found
+                    <span class="ms-2">
+                        | Total Weight: <strong>@_result.TotalWeightInGrams.ToString("N2") g</strong>
+                    </span>
+                </small>
+            </div>
+            <div>
+                <InputSelect class="form-select page-size" @bind-Value="_search.PageSize">
+                    <option value="20">
+                        20
+                    </option>
+                    <option value="50">
+                        50
+                    </option>
+                    <option value="100">
+                        100
+                    </option>
+                </InputSelect>
+            </div>
+        </div>
+        @if (_loading)
+        {
+            <div class="text-center py-5">
+                <div class="spinner-border text-warning">
+                </div>
+            </div>
+        }
+        else if (!_result.Items.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-inbox">
+                </i>
+                <h5>
+                    No jewellery found
+                </h5>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive inventory-table-wrapper">
+                <table class="table inventory-table align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width:70px">
+                                #
+                            </th>
+                            <th>
+                                SKU
+                            </th>
+                            <th>
+                                Metal
+                            </th>
+                            <th>
+                                Category
+                            </th>
+                            <th>
+                                Weight
+                            </th>
+                            <th>
+                                Purity
+                            </th>
+                            <th>
+                                Stone
+                            </th>
+                            <th>Sold Status</th>
+                            <th>Worker Name</th>
+                            <th>
+                                Created
+                            </th>
+                            <th>
+                                Date Of Sale
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var rowNumber = (_search.PageNumber - 1) * _search.PageSize + 1;
+                        }
+                        @foreach (var item in _result.Items)
+                        {
+                            <tr>
+                                <td class="row-number">
+                                    @(rowNumber++)
+                                </td>
+                                <td>
+                                    <div class="sku-container">
+                                        <span class="sku-copy-wrapper">
+                                            <button type="button" class="sku-copy-btn" title="Copy SKU" @onclick="() => CopySku(item.Sku)">
+                                                <i class="bi bi-copy"></i>
+                                            </button>
 
-		</div>
-		<div class = "filter-actions">
-			<button class = "search-btn"
-			        @onclick = "Search">
-				<i class = "bi bi-search me-2">
-				</i>
-				Search
-			</button>
-			<button class = "clear-btn"
-			        @onclick = "ResetFilters">
-				<i class = "bi bi-arrow-clockwise me-2">
-				</i>
-				Clear
-			</button>
-		</div>
-	</div>
-	<div class = "inventory-card mt-4">
-		<div class = "table-header">
-			<div>
-				<h5 class = "mb-1">
-					<i class = "bi bi-list-ul">
-					</i>
-					Jewellery Items
-				</h5>
-				<small class = "text-muted">
-					@_result.TotalCount item(s) found
-					<span class = "ms-2">
-						| Total Weight: <strong>@_result.TotalWeightInGrams.ToString("N2") g</strong>
-					</span>
-				</small>
-			</div>
-			<div>
-				<InputSelect class = "form-select page-size"
-				             @bind-Value = "_search.PageSize">
-					<option value = "20">
-						20
-					</option>
-					<option value = "50">
-						50
-					</option>
-					<option value = "100">
-						100
-					</option>
-				</InputSelect>
-			</div>
-		</div>
-		@if (_loading) {
-			<div class = "text-center py-5">
-				<div class = "spinner-border text-warning">
-				</div>
-			</div>
-		} else if (!_result.Items.Any()) {
-			<div class = "empty-state">
-				<i class = "bi bi-inbox">
-				</i>
-				<h5>
-					No jewellery found
-				</h5>
-			</div>
-		} else {
-			<div class="table-responsive inventory-table-wrapper">
-			<table class = "table inventory-table align-middle">
-				<thead>
-				<tr>
-					<th style = "width:70px">
-						#
-					</th>
-					<th>
-						SKU
-					</th>
-					<th>
-						Metal
-					</th>
-					<th>
-						Category
-					</th>
-					<th>
-						Weight
-					</th>
-					<th>
-						Purity
-					</th>
-					<th>
-						Stone
-					</th>
-					<th>Sold Status</th>
-					<th>Worker Name</th>
-					<th>
-						Created
-					</th>
-							<th>
-								Date Of Sale
-							</th>
-				</tr>
-				</thead>
-				<tbody>
-				@{
-					var rowNumber = (_search.PageNumber - 1) * _search.PageSize + 1;
-				}
-				@foreach (var item in _result.Items) {
-					<tr>
-						<td class = "row-number">
-							@(rowNumber++)
-						</td>
-						<td>
-							<div class = "sku-container">
-								<span class = "sku-copy-wrapper">
-									<button type = "button"
-									        class = "sku-copy-btn"
-									        title = "Copy SKU"
-									        @onclick = "() => CopySku(item.Sku)">
-										<i class = "bi bi-copy"></i>
-									</button>
+                                            @if (_copiedSku == item.Sku)
+                                            {
+                                                <span class="sku-copied-tooltip">
+                                                    <i class="bi bi-check2"></i>
+                                                    Copied!
+                                                </span>
+                                            }
+                                        </span>
+                                        <strong>@item.Sku</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="metal-badge @(item.Metal == Metal.Gold ? " gold" : "silver")">
+                                        @(item.Metal)
+                                    </span>
+                                </td>
+                                <td>
+                                    @item.CategoryName
+                                </td>
+                                <td>
+                                    @item.WeightInGrams g
+                                </td>
+                                <td>
+                                    @item.Purity %
+                                </td>
+                                <td>
+                                    @if (item.HasStones)
+                                    {
+                                        <span class="stone yes">
+                                            <i class="bi bi-check-circle-fill">
+                                            </i>
+                                            Yes
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="stone no">
+                                            <i class="bi bi-x-circle-fill">
+                                            </i>
+                                            No
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.IsSold)
+                                    {
+                                        <span class="stone no">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Sold
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="stone yes">
+                                            <i class="bi bi-x-circle-fill"></i>
+                                            Not Sold
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(item.WorkerName) ? "-" : item.WorkerName)
+                                </td>
+                                <td>
+                                    @item.CreatedAt.ToString("dd MMM yyyy")
+                                </td>
+                                <td>
+                                    @(item.DateOfSale?.ToString("dd MMM yyyy") ?? "-")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination-bar">
+                <button class="page-btn" disabled="@(_search.PageNumber == 1)" @onclick="PreviousPage">
+                    <i class="bi bi-chevron-left">
+                    </i>
+                    Previous
+                </button>
+                <span>
+                    Page @_search.PageNumber of @_result.TotalPages
+                </span>
+                <button class="page-btn" disabled="@(_search.PageNumber >= _result.TotalPages)" @onclick="NextPage">
 
-									@if (_copiedSku == item.Sku) {
-										<span class = "sku-copied-tooltip">
-											<i class = "bi bi-check2"></i>
-											Copied!
-										</span>
-									}
-								</span>
-										<strong>@item.Sku</strong>
-							</div>
-						</td>
-						<td>
-							<span class = "metal-badge @(item.Metal == Metal.Gold ? "gold" : "silver")">
-								@(item.Metal)
-							</span>
-						</td>
-						<td>
-							@item.CategoryName
-						</td>
-						<td>
-							@item.WeightInGrams g
-						</td>
-						<td>
-							@item.Purity %
-						</td>
-						<td>
-							@if (item.HasStones) {
-								<span class = "stone yes">
-									<i class = "bi bi-check-circle-fill">
-									</i>
-									Yes
-								</span>
-							} else {
-								<span class = "stone no">
-									<i class = "bi bi-x-circle-fill">
-									</i>
-									No
-								</span>
-							}
-						</td>
-						<td>
-							@if (item.IsSold) {
-								<span class = "stone no">
-									<i class = "bi bi-check-circle-fill"></i>
-									Sold
-								</span>
-							} else {
-								<span class = "stone yes">
-									<i class = "bi bi-x-circle-fill"></i>
-									Not Sold
-								</span>
-							}
-						</td>
-						<td>
-							@(string.IsNullOrWhiteSpace(item.WorkerName) ? "-" : item.WorkerName)
-						</td>
-						<td>
-							@item.CreatedAt.ToString("dd MMM yyyy")
-						</td>
-								<td>
-									@(item.DateOfSale?.ToString("dd MMM yyyy") ?? "-")
-								</td>
-					</tr>
-				}
-				</tbody>
-			</table>
-			</div>
-			<div class = "pagination-bar">
-				<button class = "page-btn"
-				        disabled = "@(_search.PageNumber == 1)"
-				        @onclick = "PreviousPage">
-					<i class = "bi bi-chevron-left">
-					</i>
-					Previous
-				</button>
-				<span>
-					Page @_search.PageNumber of @_result.TotalPages
-				</span>
-				<button class = "page-btn"
-				        disabled = "@(_search.PageNumber >= _result.TotalPages)"
-				        @onclick = "NextPage">
-
-					Next
-					<i class = "bi bi-chevron-right">
-					</i>
-				</button>
-			</div>
-		}
-	</div>
+                    Next
+                    <i class="bi bi-chevron-right">
+                    </i>
+                </button>
+            </div>
+        }
+    </div>
 </div>
 
+@code
+{
+    private JewelrySearchRequest _search = new() { PageNumber = 1, PageSize = 20 };
 
-@code {
-	private JewelrySearchRequest _search =
-		new() { PageNumber = 1, PageSize = 20 };
+    private PagedResponse<JewelryListResponse> _result = new();
 
-	private PagedResponse<JewelryListResponse> _result = new();
-
-	private List<CategoryDto> _categories = new();
+    private List<CategoryDto> _categories = new();
 
-	private bool _loading;
-	private bool _searching;
+    private bool _loading;
 
-	protected override async Task OnInitializedAsync() {
-		await LoadCategories();
-		await Search();
-	}
+    private bool _searching; 
 
-	private async Task LoadCategories() {
-		try {
-			var url = "item-categories";
+    private string? _copiedSku;
 
-			if (_search.Metal.HasValue) {
-				url += $"?metal={(int)_search.Metal.Value}";
-			}
+    private CancellationTokenSource? _copyCancellationToken;
 
-			_categories =
-				await Http.GetFromJsonAsync<List<CategoryDto>>(url) ?? new List<CategoryDto>();
-		}
-		catch {
-			_categories = new List<CategoryDto>();
-		}
-	}
+    private static readonly TimeZoneInfo IndiaTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
 
-	private async Task OnMetalChanged() {
-		_search.CategoryId = null;
-		_search.PageNumber = 1;
+    private static DateOnly IndiaToday =>  DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, IndiaTimeZone));
 
-		await LoadCategories();
-	}
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCategories();
+        await Search();
+    }
 
-	private static readonly TimeZoneInfo IndiaTimeZone =
-	TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
+    private async Task LoadCategories()
+    {
+        try
+        {
+            var url = "item-categories";
 
-	private static DateOnly IndiaToday =>
-		DateOnly.FromDateTime(
-			TimeZoneInfo.ConvertTimeFromUtc(
-				DateTime.UtcNow,
-				IndiaTimeZone));
+            if (_search.Metal.HasValue)
+            {
+                url += $"?metal={(int)_search.Metal.Value}";
+            }
 
-	private async Task Search() {
-		_loading = true;
-		_searching = true;
+            _categories =
+                await Http.GetFromJsonAsync<List<CategoryDto>>(url) ?? new List<CategoryDto>();
+        }
+        catch
+        {
+            _categories = new List<CategoryDto>();
+        }
+    }
 
-		try {
-			var query = BuildQueryString();
+    private async Task OnMetalChanged()
+    {
+        _search.CategoryId = null;
+        _search.PageNumber = 1;
 
-			_result =
-				await Http.GetFromJsonAsync<PagedResponse<JewelryListResponse>>(
-					$"jewelry{query}") ??
-				new PagedResponse<JewelryListResponse>();
-		}
-		finally {
-			_searching = false;
-			_loading = false;
-		}
-	}
+        await LoadCategories();
+    }
 
-	private static string GetNullableBoolValue(bool? value)
-	{
-		return value?.ToString().ToLowerInvariant() ?? "";
-	}
+    private async Task Search()
+    {
+        _loading = true;
+        _searching = true;
 
-	private static bool? ParseNullableBool(object? value)
-	{
-		var stringValue = value?.ToString();
+        try
+        {
+            var query = BuildQueryString();
 
-		return string.IsNullOrEmpty(stringValue)
-			? null
-			: bool.Parse(stringValue);
-	}
+            _result = await Http.GetFromJsonAsync<PagedResponse<JewelryListResponse>>(
+                          $"jewelry{query}") ??
+                      new PagedResponse<JewelryListResponse>();
+        }
+        finally
+        {
+            _searching = false;
+            _loading = false;
+        }
+    }
 
-	private string BuildQueryString() {
-		var parameters = new List<string>();
+    private static string GetNullableBoolValue(bool? value)
+    {
+        return value?.ToString().ToLowerInvariant() ?? "";
+    }
 
-		if (!string.IsNullOrWhiteSpace(_search.Sku))
-			parameters.Add($"Sku={Uri.EscapeDataString(_search.Sku)}");
+    private static bool? ParseNullableBool(object? value)
+    {
+        var stringValue = value?.ToString();
 
-		if (_search.CategoryId.HasValue)
-			parameters.Add($"CategoryId={_search.CategoryId}");
+        return string.IsNullOrEmpty(stringValue) ? null : bool.Parse(stringValue);
+    }
 
-		if (_search.Metal.HasValue)
-			parameters.Add($"Metal={(int)_search.Metal.Value}");
+    private string BuildQueryString()
+    {
+        var parameters = new List<string>();
 
-		if (_search.Purity.HasValue)
-			parameters.Add($"Purity={_search.Purity.Value}");
+        if (!string.IsNullOrWhiteSpace(_search.Sku))
+            parameters.Add($"Sku={Uri.EscapeDataString(_search.Sku)}");
 
-		if (_search.PurityComparison.HasValue)
-			parameters.Add(
-				$"PurityComparison={(int)_search.PurityComparison.Value}");
+        if (_search.CategoryId.HasValue)
+            parameters.Add($"CategoryId={_search.CategoryId}");
 
-		if (_search.Weight.HasValue)
-			parameters.Add($"Weight={_search.Weight.Value}");
+        if (_search.Metal.HasValue)
+            parameters.Add($"Metal={(int)_search.Metal.Value}");
 
-		if (_search.WeightComparison.HasValue)
-			parameters.Add(
-				$"WeightComparison={(int)_search.WeightComparison.Value}");
+        if (_search.Purity.HasValue)
+            parameters.Add($"Purity={_search.Purity.Value}");
 
-		if (_search.HasStones.HasValue)
-			parameters.Add(
-				$"HasStones={_search.HasStones.Value.ToString().ToLower()}");
+        if (_search.PurityComparison.HasValue)
+            parameters.Add($"PurityComparison={(int)_search.PurityComparison.Value}");
 
-		if (_search.IsSold.HasValue)
-			parameters.Add($"IsSold={_search.IsSold.Value.ToString().ToLower()}");
+        if (_search.Weight.HasValue)
+            parameters.Add($"Weight={_search.Weight.Value}");
 
-		if (!string.IsNullOrWhiteSpace(_search.WorkerName))
-			parameters.Add($"WorkerName={Uri.EscapeDataString(_search.WorkerName)}");
+        if (_search.WeightComparison.HasValue)
+            parameters.Add($"WeightComparison={(int)_search.WeightComparison.Value}");
 
-		if (_search.DateOfSale.HasValue)
-			parameters.Add($"DateOfSale={_search.DateOfSale.Value:yyyy-MM-dd}");
+        if (_search.HasStones.HasValue)
+            parameters.Add($"HasStones={_search.HasStones.Value.ToString().ToLower()}");
 
-		parameters.Add($"PageNumber={_search.PageNumber}");
-		parameters.Add($"PageSize={_search.PageSize}");
+        if (_search.IsSold.HasValue)
+            parameters.Add($"IsSold={_search.IsSold.Value.ToString().ToLower()}");
 
-		return parameters.Any()
-			? "?" + string.Join("&", parameters)
-			: string.Empty;
-	}
+        if (!string.IsNullOrWhiteSpace(_search.WorkerName))
+            parameters.Add($"WorkerName={Uri.EscapeDataString(_search.WorkerName)}");
 
-	private string? _copiedSku;
-	private CancellationTokenSource? _copyCancellationToken;
+        if (_search.DateOfSale.HasValue)
+            parameters.Add($"DateOfSale={_search.DateOfSale.Value:yyyy-MM-dd}");
 
-	private async Task CopySku(string sku) {
-		try {
-			await Js.InvokeVoidAsync("navigator.clipboard.writeText", sku);
+        parameters.Add($"PageNumber={_search.PageNumber}");
+        parameters.Add($"PageSize={_search.PageSize}");
 
-			_copyCancellationToken?.Cancel();
-			_copyCancellationToken?.Dispose();
+        return parameters.Any() ? "?" + string.Join("&", parameters) : string.Empty;
+    }
 
-			_copyCancellationToken = new CancellationTokenSource();
+    private async Task CopySku(string sku)
+    {
+        try
+        {
+            await Js.InvokeVoidAsync("navigator.clipboard.writeText", sku);
 
-			_copiedSku = sku;
+            _copyCancellationToken?.Cancel();
+            _copyCancellationToken?.Dispose();
 
-			await InvokeAsync(StateHasChanged);
+            _copyCancellationToken = new CancellationTokenSource();
 
-			await Task.Delay(1500, _copyCancellationToken.Token);
+            _copiedSku = sku;
 
-			_copiedSku = null;
+            await InvokeAsync(StateHasChanged);
 
-			await InvokeAsync(StateHasChanged);
-		}
-		catch (OperationCanceledException) {
-			// A newer copy action replaced this one.
-		}
-		catch {
-			_copiedSku = null;
-		}
-	}
+            await Task.Delay(1500, _copyCancellationToken.Token);
 
-	private async Task ResetFilters() {
-		_search = new JewelrySearchRequest { PageNumber = 1, PageSize = 20 };
+            _copiedSku = null;
 
-		await LoadCategories();
-		await Search();
-	}
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer copy action replaced this one.
+        }
+        catch
+        {
+            _copiedSku = null;
+        }
+    }
 
-	private async Task PreviousPage() {
-		if (_search.PageNumber <= 1)
-			return;
+    private async Task ResetFilters()
+    {
+        _search = new JewelrySearchRequest { PageNumber = 1, PageSize = 20 };
 
-		_search.PageNumber--;
+        await LoadCategories();
+        await Search();
+    }
 
-		await Search();
-	}
+    private async Task PreviousPage()
+    {
+        if (_search.PageNumber <= 1)
+            return;
 
-	private async Task NextPage() {
-		if (_search.PageNumber >= _result.TotalPages)
-			return;
+        _search.PageNumber--;
 
-		_search.PageNumber++;
+        await Search();
+    }
 
-		await Search();
-	}
+    private async Task NextPage()
+    {
+        if (_search.PageNumber >= _result.TotalPages)
+            return;
 
-	public class JewelrySearchRequest {
-		public string? Sku { get; set; }
+        _search.PageNumber++;
 
-		public int? CategoryId { get; set; }
+        await Search();
+    }
 
-		public Metal? Metal { get; set; }
+    public class JewelrySearchRequest
+    {
+        public string? Sku { get; set; }
 
-		public decimal? Purity { get; set; }
+        public int? CategoryId { get; set; }
 
-		public ComparisonType? PurityComparison { get; set; }
+        public Metal? Metal { get; set; }
 
-		public decimal? Weight { get; set; }
+        public decimal? Purity { get; set; }
 
-		public ComparisonType? WeightComparison { get; set; }
+        public ComparisonType? PurityComparison { get; set; }
 
-		public bool? HasStones { get; set; }
+        public decimal? Weight { get; set; }
 
-		public int PageNumber { get; set; } = 1;
+        public ComparisonType? WeightComparison { get; set; }
 
-		public int PageSize { get; set; } = 20;
+        public bool? HasStones { get; set; }
 
-		public bool? IsSold { get; set; }
+        public int PageNumber { get; set; } = 1;
 
-		public string? WorkerName { get; set; }
+        public int PageSize { get; set; } = 20;
 
-		public DateOnly? DateOfSale { get; set; }
-	}
+        public bool? IsSold { get; set; }
 
-	public enum ComparisonType {
-		Equal = 1,
-		GreaterThan = 2,
-		LessThan = 3
-	}
+        public string? WorkerName { get; set; }
 
-	public class JewelryListResponse {
-		public Guid Id { get; set; }
+        public DateOnly? DateOfSale { get; set; }
+    }
 
-		public string Sku { get; set; } = string.Empty;
+    public enum ComparisonType
+    {
+        Equal = 1,
+        GreaterThan = 2,
+        LessThan = 3
+    }
 
-		public long CategoryId { get; set; }
+    public class JewelryListResponse
+    {
+        public Guid Id { get; set; }
 
-		public string CategoryName { get; set; } = string.Empty;
+        public string Sku { get; set; } = string.Empty;
 
-		public Metal Metal { get; set; }
+        public long CategoryId { get; set; }
 
-		public decimal WeightInGrams { get; set; }
+        public string CategoryName { get; set; } = string.Empty;
 
-		public decimal Purity { get; set; }
+        public Metal Metal { get; set; }
 
-		public bool HasStones { get; set; }
+        public decimal WeightInGrams { get; set; }
 
-		public decimal? StoneWeight { get; set; }
+        public decimal Purity { get; set; }
 
-		public string? StoneType { get; set; }
+        public bool HasStones { get; set; }
 
-		public decimal? StonePrice { get; set; }
+        public decimal? StoneWeight { get; set; }
 
-		public decimal? MakingChargePercentage { get; set; }
+        public string? StoneType { get; set; }
 
-		public decimal? MakingChargeWeight { get; set; }
+        public decimal? StonePrice { get; set; }
 
-		public decimal? SilverMakingChargePerGram { get; set; }
+        public decimal? MakingChargePercentage { get; set; }
 
-		public decimal? HallMarkCharge { get; set; }
+        public decimal? MakingChargeWeight { get; set; }
 
-		public DateTime CreatedAt { get; set; }
+        public decimal? SilverMakingChargePerGram { get; set; }
 
-		public bool IsSold { get; set; }
+        public decimal? HallMarkCharge { get; set; }
 
-		public string? WorkerName { get; set; }
+        public DateTime CreatedAt { get; set; }
 
-		public DateTime? DateOfSale { get; set; }
-	}
+        public bool IsSold { get; set; }
 
-	public class CategoryDto {
-		public int Id { get; set; }
+        public string? WorkerName { get; set; }
 
-		public string Name { get; set; } = string.Empty;
-	}
+        public DateTime? DateOfSale { get; set; }
+    }
 
-	public class PagedResponse<T> {
-		public List<T> Items { get; set; } = new();
+    public class CategoryDto
+    {
+        public int Id { get; set; }
 
-		public int PageNumber { get; set; }
+        public string Name { get; set; } = string.Empty;
+    }
 
-		public int PageSize { get; set; }
+    public class PagedResponse<T>
+    {
+        public List<T> Items { get; set; } = new();
 
-		public int TotalCount { get; set; }
+        public int PageNumber { get; set; }
 
-		public int TotalPages { get; set; }
+        public int PageSize { get; set; }
 
-		public decimal TotalWeightInGrams { get; set; }
+        public int TotalCount { get; set; }
 
-		public bool HasPreviousPage => PageNumber > 1;
+        public int TotalPages { get; set; }
 
-		public bool HasNextPage => PageNumber < TotalPages;
-	}
+        public decimal TotalWeightInGrams { get; set; }
+
+        public bool HasPreviousPage => PageNumber > 1;
+
+        public bool HasNextPage => PageNumber < TotalPages;
+    }
 }

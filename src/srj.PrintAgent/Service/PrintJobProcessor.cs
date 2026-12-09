@@ -14,7 +14,6 @@ public sealed class PrintJobProcessor
     private readonly IBarcodeService _barcodeService;
     private readonly IFileStorageService _fileStorage;
     private readonly ILogger<PrintJobProcessor> _logger;
-
     private readonly IPrinterStatusService _printerStatusService;
 
     public PrintJobProcessor(
@@ -33,14 +32,9 @@ public sealed class PrintJobProcessor
         _printerStatusService = printerStatusService;
     }
 
-    public async Task ProcessAsync(
-        Guid printJobId,
-        CancellationToken cancellationToken)
+    public async Task ProcessAsync(Guid printJobId, CancellationToken cancellationToken)
     {
-
-        // Check printer availability BEFORE claiming the job.
-        var printerStatus = await _printerStatusService.CheckAsync(
-            cancellationToken);
+        var printerStatus = await _printerStatusService.CheckAsync(cancellationToken);
 
         if (!printerStatus.IsReady)
         {
@@ -58,21 +52,9 @@ public sealed class PrintJobProcessor
 
         // Atomically claim the job. Only one caller can succeed.
         var claimed = await _db.PrintJobs
-            .Where(x =>
-                x.Id == printJobId &&
-                (
-                    x.Status == "Pending" ||
-
-                    (x.Status == "Failed" &&
-                     x.RetryCount < MaxRetries &&
-                     (x.NextAttemptAt == null ||
-                      x.NextAttemptAt <= now)) ||
-
-                   (x.Status == "Processing" &&
- x.RetryCount < MaxRetries &&
- x.StartedAt != null &&
- x.StartedAt <= staleBefore)
-                ))
+            .Where(x => x.Id == printJobId &&
+            (x.Status == "Pending" || (x.Status == "Failed" && x.RetryCount < MaxRetries && (x.NextAttemptAt == null || x.NextAttemptAt <= now)) ||
+            (x.Status == "Processing" && x.RetryCount < MaxRetries && x.StartedAt != null && x.StartedAt <= staleBefore)))
             .ExecuteUpdateAsync(update => update
                 .SetProperty(x => x.Status, "Processing")
                 .SetProperty(x => x.StartedAt, now)
@@ -88,79 +70,57 @@ public sealed class PrintJobProcessor
 
         if (claimed == 0)
         {
-            _logger.LogInformation(
-                "Print job {PrintJobId} was not eligible for processing or was already claimed.",
-                printJobId);
+            _logger.LogInformation("Print job {PrintJobId} was not eligible for processing or was already claimed.", printJobId);
 
             return;
         }
 
-        var job = await _db.PrintJobs.FirstOrDefaultAsync(
-            x => x.Id == printJobId,
-            cancellationToken);
+        var job = await _db.PrintJobs.FirstOrDefaultAsync(x => x.Id == printJobId, cancellationToken);
 
         if (job is null)
             return;
 
         try
         {
-            var item = await _db.JewelryItems.FirstOrDefaultAsync(
-                x => x.Id == job.JewelryItemId,
-                cancellationToken);
+            var item = await _db.JewelryItems.FirstOrDefaultAsync(x => x.Id == job.JewelryItemId, cancellationToken);
 
             if (item is null)
             {
-                throw new InvalidOperationException(
-                    $"Jewellery item {job.JewelryItemId} was not found.");
+                throw new InvalidOperationException($"Jewellery item {job.JewelryItemId} was not found.");
             }
 
             // Generate and upload barcode if it does not exist.
             if (string.IsNullOrWhiteSpace(item.BarcodeFilePath))
             {
-                _logger.LogInformation(
-                    "Generating barcode for SKU {Sku}.",
-                    item.Sku);
+                _logger.LogInformation("Generating barcode for SKU {Sku}.", item.Sku);
 
-                item.BarcodeFilePath =
-                    await _barcodeService.GenerateBarcodeAsync(
-                        item.Sku,
-                        item.WeightInGrams);
+                item.BarcodeFilePath = await _barcodeService.GenerateBarcodeAsync(item.Sku, item.WeightInGrams);
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
 
             // Download barcode image from Azure.
-            var imageBytes = await _fileStorage.DownloadAsync(
-                item.BarcodeFilePath);
+            var imageBytes = await _fileStorage.DownloadAsync(item.BarcodeFilePath);
 
             // Regenerate if the stored blob is missing.
             if (imageBytes is null || imageBytes.Length == 0)
             {
-                _logger.LogWarning(
-                    "Barcode not found in Azure for SKU {Sku}. Regenerating.",
-                    item.Sku);
+                _logger.LogWarning("Barcode not found in Azure for SKU {Sku}. Regenerating.", item.Sku);
 
-                item.BarcodeFilePath =
-                    await _barcodeService.GenerateBarcodeAsync(
-                        item.Sku,
-                        item.WeightInGrams);
+                item.BarcodeFilePath = await _barcodeService.GenerateBarcodeAsync(item.Sku, item.WeightInGrams);
 
                 await _db.SaveChangesAsync(cancellationToken);
 
-                imageBytes = await _fileStorage.DownloadAsync(
-                    item.BarcodeFilePath);
+                imageBytes = await _fileStorage.DownloadAsync(item.BarcodeFilePath);
 
                 if (imageBytes is null || imageBytes.Length == 0)
                 {
-                    throw new InvalidOperationException(
-                        $"Unable to retrieve barcode image from Azure for SKU {item.Sku}.");
+                    throw new InvalidOperationException($"Unable to retrieve barcode image from Azure for SKU {item.Sku}.");
                 }
             }
 
             // Send barcode to the configured printer.
-            await _printerService.PrintAsync(
-                imageBytes,
-                cancellationToken);
+            await _printerService.PrintAsync(imageBytes, cancellationToken);
 
             job.Status = "Completed";
             job.CompletedAt = DateTime.UtcNow;
@@ -170,10 +130,7 @@ public sealed class PrintJobProcessor
 
             await _db.SaveChangesAsync(cancellationToken);
 
-            _logger.LogInformation(
-                "Successfully printed SKU {Sku}. Barcode: {BarcodePath}",
-                item.Sku,
-                item.BarcodeFilePath);
+            _logger.LogInformation("Successfully printed SKU {Sku}. Barcode: {BarcodePath}", item.Sku, item.BarcodeFilePath);
         }
         catch (Exception ex)
         {
@@ -185,8 +142,7 @@ public sealed class PrintJobProcessor
             {
                 var delaySeconds = 30 * Math.Pow(2, job.RetryCount);
 
-                job.NextAttemptAt = DateTime.UtcNow.AddSeconds(
-                    delaySeconds);
+                job.NextAttemptAt = DateTime.UtcNow.AddSeconds(delaySeconds);
             }
             else
             {
@@ -196,11 +152,7 @@ public sealed class PrintJobProcessor
             // Save failure state even if the worker is shutting down.
             await _db.SaveChangesAsync(CancellationToken.None);
 
-            _logger.LogError(
-                ex,
-                "Printing failed for SKU {Sku}. Retry count: {RetryCount}",
-                job.Sku,
-                job.RetryCount);
+            _logger.LogError(ex, "Printing failed for SKU {Sku}. Retry count: {RetryCount}", job.Sku, job.RetryCount);
 
             throw;
         }

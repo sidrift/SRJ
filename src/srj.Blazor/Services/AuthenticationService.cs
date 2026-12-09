@@ -1,6 +1,3 @@
-using System.Net;
-using System.Net.Http;
-using System.Net.Http.Json;
 using srj.Application.Dtos.Request.Authentication;
 using srj.Application.Dtos.Response.Authentication;
 using srj.Blazor.Services.Interfaces;

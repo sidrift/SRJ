@@ -24,7 +24,7 @@ using srj.Infrastructure.Repositories;
 using System.Text;
 using TheSRJProject.BackgroundServices;
 using TheSRJProject.Hubs;
-using TheSRJProject.Services;
+using TheSRJProject.Service;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -77,9 +77,7 @@ builder.Services.AddSwaggerGen(options =>
 
 #region Database
 
-builder.Services.AddDbContext<JewelryDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
-);
+builder.Services.AddDbContext<JewelryDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 #endregion
 
@@ -133,7 +131,6 @@ builder.Services.AddAuthorization(options =>
         .Build();
 
     options.DefaultPolicy = verifiedAccessPolicy;
-
     options.FallbackPolicy = verifiedAccessPolicy;
 });
 
@@ -144,42 +141,26 @@ builder.Services.AddScoped<IAuthorizationHandler, VerifiedAccessHandler>();
 #region Dependency Injection
 
 builder.Services.AddSignalR();
-
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
-
 builder.Services.AddScoped<IJewelryItemRepository, JewelryItemRepository>();
 builder.Services.AddScoped<IItemCategoryRepository, ItemCategoryRepository>();
-
 builder.Services.AddScoped<IGoldRateRepository, GoldRateRepository>();
 builder.Services.AddScoped<ISilverRateRepository, SilverRateRepository>();
-
 builder.Services.AddScoped<IItemCategoryService, ItemCategoryService>();
-
 builder.Services.AddScoped<IJewelryQueryService, JewelryQueryService>();
-
 builder.Services.AddScoped<IGoldJewelryItemService, GoldJewelryItemService>();
 builder.Services.AddScoped<ISilverJewelryItemService, SilverJewelryItemService>();
-
 builder.Services.AddScoped<IGoldRateService, GoldRateService>();
 builder.Services.AddScoped<ISilverRateService, SilverRateService>();
-
 builder.Services.AddScoped<IGoldJewelryCalculationService, GoldJewelryCalculationService>();
 builder.Services.AddScoped<ISilverJewelryCalculationService, SilverJewelryCalculationService>();
-
 builder.Services.AddScoped<ISkuGenerator, SkuGenerator>();
-
 builder.Services.AddScoped<IIndiaDateTimeService, IndiaDateTimeService>();
-
 builder.Services.AddScoped<IDashboardService, DashboardService>();
-
 builder.Services.AddSingleton<OutboxNotifier>();
-
 builder.Services.AddSingleton<PrintAgentStatusStore>();
-
 builder.Services.AddSingleton<IPrinterAvailabilityService>(sp => sp.GetRequiredService<PrintAgentStatusStore>());
-
 builder.Services.AddSingleton<IOutboxNotifier>(sp => sp.GetRequiredService<OutboxNotifier>());
-
 builder.Services.AddHostedService<OutboxPublisherService>();
 
 #endregion

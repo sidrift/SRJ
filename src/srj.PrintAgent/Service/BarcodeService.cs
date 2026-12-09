@@ -1,9 +1,7 @@
-
-using System.Runtime.InteropServices;
 using SkiaSharp;
 using srj.Application.Interface.Services;
+using System.Runtime.InteropServices;
 using ZXing;
-using ZXing.Common;
 
 namespace srj.PrintAgent.Service;
 
@@ -16,21 +14,13 @@ public class BarcodeService : IBarcodeService
         _fileStorage = fileStorage;
     }
 
-    public async Task<string> GenerateBarcodeAsync(
-        string sku,
-        decimal weightInGrams)
+    public async Task<string> GenerateBarcodeAsync(string sku, decimal weightInGrams)
     {
         if (string.IsNullOrWhiteSpace(sku))
-            throw new ArgumentException(
-                "SKU cannot be empty.",
-                nameof(sku)
-            );
+            throw new ArgumentException("SKU cannot be empty.", nameof(sku));
 
         if (weightInGrams <= 0)
-            throw new ArgumentOutOfRangeException(
-                nameof(weightInGrams),
-                "Weight must be greater than zero."
-            );
+            throw new ArgumentOutOfRangeException(nameof(weightInGrams), "Weight must be greater than zero.");
 
         // =========================================
         // 1. GENERATE DATA MATRIX
@@ -51,27 +41,11 @@ public class BarcodeService : IBarcodeService
 
         var pixelData = writer.Write(sku);
 
-        using var originalMatrix = new SKBitmap(
-            new SKImageInfo(
-                pixelData.Width,
-                pixelData.Height,
-                SKColorType.Bgra8888,
-                SKAlphaType.Premul
-            )
-        );
+        using var originalMatrix = new SKBitmap(new SKImageInfo(pixelData.Width, pixelData.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
 
-        Marshal.Copy(
-            pixelData.Pixels,
-            0,
-            originalMatrix.GetPixels(),
-            pixelData.Pixels.Length
-        );
+        Marshal.Copy(pixelData.Pixels, 0, originalMatrix.GetPixels(), pixelData.Pixels.Length);
 
-        using var matrixBitmap = CropToContent(
-            originalMatrix,
-            threshold: 245,
-            padding: 2
-        );
+        using var matrixBitmap = CropToContent(originalMatrix, threshold: 245, padding: 2);
 
         // =========================================
         // 2. LABEL DIMENSIONS
@@ -86,42 +60,28 @@ public class BarcodeService : IBarcodeService
         // =========================================
 
         const float rightSectionStart = 330f;
-
         const float barcodeWidth = 200f;
         const float barcodeHeight = 70f;
-
         const float barcodeY = 8f;
 
-        var rightSectionCenter =
-            (rightSectionStart + width) / 2f;
+        var rightSectionCenter = (rightSectionStart + width) / 2f;
 
         // Move barcode and SKU left together.
         const float barcodeGapAdjustment = 200f;
 
-        var barcodeCenter =
-            rightSectionCenter - barcodeGapAdjustment;
+        var barcodeCenter = rightSectionCenter - barcodeGapAdjustment;
 
-        var barcodeX =
-            barcodeCenter - barcodeWidth / 2f;
+        var barcodeX = barcodeCenter - barcodeWidth / 2f;
 
         // =========================================
         // 4. FONTS
         // =========================================
 
-        using var brandTypeface = SKTypeface.FromFamilyName(
-            "Georgia",
-            SKFontStyle.BoldItalic
-        );
+        using var brandTypeface = SKTypeface.FromFamilyName("Georgia", SKFontStyle.BoldItalic);
 
-        using var weightTypeface = SKTypeface.FromFamilyName(
-            "Arial",
-            SKFontStyle.Bold
-        );
+        using var weightTypeface = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold);
 
-        using var skuTypeface = SKTypeface.FromFamilyName(
-            "Arial",
-            SKFontStyle.Bold
-        );
+        using var skuTypeface = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold);
 
         using var brandFont = new SKFont(brandTypeface, 21);
         using var weightFont = new SKFont(weightTypeface, 20);
@@ -131,31 +91,19 @@ public class BarcodeService : IBarcodeService
         // at the same shifted position as the barcode.
         var skuWidth = skuFont.MeasureText(sku);
 
-        var skuX =
-            barcodeCenter - (skuWidth / 2f);
+        var skuX = barcodeCenter - (skuWidth / 2f);
 
         // =========================================
         // 5. PAINT
         // =========================================
 
-        using var textPaint = new SKPaint
-        {
-            Color = SKColors.Black,
-            IsAntialias = true
-        };
+        using var textPaint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
 
         // =========================================
         // 6. CREATE LABEL CANVAS
         // =========================================
 
-        using var surface = SKSurface.Create(
-            new SKImageInfo(
-                width,
-                height,
-                SKColorType.Rgba8888,
-                SKAlphaType.Premul
-            )
-        );
+        using var surface = SKSurface.Create(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
 
         var canvas = surface.Canvas;
 
@@ -165,27 +113,13 @@ public class BarcodeService : IBarcodeService
         // 7. LEFT SECTION - BRAND
         // =========================================
 
-        canvas.DrawText(
-            "Shree Rama Jewels",
-            25f,
-            38f,
-            SKTextAlign.Left,
-            brandFont,
-            textPaint
-        );
+        canvas.DrawText("Shree Rama Jewels", 25f, 38f, SKTextAlign.Left, brandFont, textPaint);
 
         // =========================================
         // 8. LEFT SECTION - WEIGHT
         // =========================================
 
-        canvas.DrawText(
-            $"Weight: {weightInGrams:F3} gm",
-            25f,
-            78f,
-            SKTextAlign.Left,
-            weightFont,
-            textPaint
-        );
+        canvas.DrawText($"Weight: {weightInGrams:F3} gm", 25f, 78f, SKTextAlign.Left, weightFont, textPaint);
 
         // =========================================
         // 9. RIGHT SECTION - DATA MATRIX
@@ -193,33 +127,13 @@ public class BarcodeService : IBarcodeService
 
         using var matrixImage = SKImage.FromBitmap(matrixBitmap);
 
-        canvas.DrawImage(
-            matrixImage,
-            SKRect.Create(
-                barcodeX,
-                barcodeY,
-                barcodeWidth,
-                barcodeHeight
-            ),
-            new SKSamplingOptions(
-                SKFilterMode.Nearest,
-                SKMipmapMode.None
-            ),
-            textPaint
-        );
+        canvas.DrawImage(matrixImage, SKRect.Create(barcodeX, barcodeY, barcodeWidth, barcodeHeight), new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None), textPaint);
 
         // =========================================
         // 10. RIGHT SECTION - SKU
         // =========================================
 
-        canvas.DrawText(
-            sku,
-            barcodeCenter,
-            96f,
-            SKTextAlign.Center,
-            skuFont,
-            textPaint
-        );
+        canvas.DrawText(sku, barcodeCenter, 96f, SKTextAlign.Center, skuFont, textPaint);
 
         // =========================================
         // 11. ENCODE LABEL AS PNG
@@ -227,15 +141,10 @@ public class BarcodeService : IBarcodeService
 
         using var snapshot = surface.Snapshot();
 
-        using var encodedImage = snapshot.Encode(
-            SKEncodedImageFormat.Png,
-            100
-        );
+        using var encodedImage = snapshot.Encode(SKEncodedImageFormat.Png, 100);
 
         if (encodedImage == null)
-            throw new InvalidOperationException(
-                "Could not encode barcode label as PNG."
-            );
+            throw new InvalidOperationException("Could not encode barcode label as PNG.");
 
         var imageBytes = encodedImage.ToArray();
 
@@ -245,11 +154,7 @@ public class BarcodeService : IBarcodeService
 
         var blobPath = $"barcodes/images/{sku}.png";
 
-        await _fileStorage.UploadAsync(
-            imageBytes,
-            blobPath,
-            "image/png"
-        );
+        await _fileStorage.UploadAsync(imageBytes, blobPath, "image/png");
 
         return blobPath;
     }
@@ -258,10 +163,7 @@ public class BarcodeService : IBarcodeService
     // CROP DATA MATRIX TO ACTUAL CONTENT
     // =============================================
 
-    private static SKBitmap CropToContent(
-        SKBitmap source,
-        byte threshold = 245,
-        int padding = 2)
+    private static SKBitmap CropToContent(SKBitmap source, byte threshold = 245, int padding = 2)
     {
         var minX = source.Width;
         var minY = source.Height;
@@ -293,9 +195,7 @@ public class BarcodeService : IBarcodeService
         }
 
         if (maxX < minX || maxY < minY)
-            throw new InvalidOperationException(
-                "Cannot crop image because no content was found."
-            );
+            throw new InvalidOperationException("Cannot crop image because no content was found.");
 
         minX = Math.Max(0, minX - padding);
         minY = Math.Max(0, minY - padding);
@@ -305,24 +205,13 @@ public class BarcodeService : IBarcodeService
         var cropWidth = maxX - minX + 1;
         var cropHeight = maxY - minY + 1;
 
-        var croppedBitmap = new SKBitmap(
-            new SKImageInfo(
-                cropWidth,
-                cropHeight,
-                SKColorType.Rgba8888,
-                SKAlphaType.Premul
-            )
-        );
+        var croppedBitmap = new SKBitmap(new SKImageInfo(cropWidth, cropHeight, SKColorType.Rgba8888, SKAlphaType.Premul));
 
         for (var y = 0; y < cropHeight; y++)
         {
             for (var x = 0; x < cropWidth; x++)
             {
-                croppedBitmap.SetPixel(
-                    x,
-                    y,
-                    source.GetPixel(minX + x, minY + y)
-                );
+                croppedBitmap.SetPixel(x, y, source.GetPixel(minX + x, minY + y));
             }
         }
 

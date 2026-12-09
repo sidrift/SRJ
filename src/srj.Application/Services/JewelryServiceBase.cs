@@ -11,12 +11,7 @@ public abstract class JewelryServiceBase
     protected readonly ISkuGenerator SkuGenerator;
     protected readonly IOutboxNotifier OutboxNotifier;
 
-    protected JewelryServiceBase(
-        IJewelryItemRepository repository,
-        IItemCategoryRepository categoryRepository,
-        ISkuGenerator skuGenerator,
-        IOutboxNotifier outboxNotifier
-    )
+    protected JewelryServiceBase(IJewelryItemRepository repository, IItemCategoryRepository categoryRepository, ISkuGenerator skuGenerator, IOutboxNotifier outboxNotifier)
     {
         Repository = repository;
         CategoryRepository = categoryRepository;

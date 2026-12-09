@@ -48,10 +48,10 @@
 	text-align: center;
 }
 
-.loading p {
-	margin-top: 16px;
-	color: #666;
-}
+	.loading p {
+		margin-top: 16px;
+		color: #666;
+	}
 
 /* ======================================== HEADER ======================================== */
 .estimate-header {
@@ -62,24 +62,24 @@
 	margin-bottom: 28px;
 }
 
-.estimate-header h2 {
-	margin: 0;
-	font-size: 2rem;
-	font-weight: 700;
-	color: #222;
-}
+	.estimate-header h2 {
+		margin: 0;
+		font-size: 2rem;
+		font-weight: 700;
+		color: #222;
+	}
 
-.estimate-header h2 i {
-	color: var(--primary);
-	margin-right: 8px;
-}
+		.estimate-header h2 i {
+			color: var(--primary);
+			margin-right: 8px;
+		}
 
-.estimate-header p {
-	margin: 8px 0 0;
-	color: #6c757d;
-	font-size: .95rem;
-	word-break: break-word;
-}
+	.estimate-header p {
+		margin: 8px 0 0;
+		color: #6c757d;
+		font-size: .95rem;
+		word-break: break-word;
+	}
 
 /* ======================================== METAL BADGE ======================================== */
 .metal-badge {
@@ -102,23 +102,23 @@
 	box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
 }
 
-.estimate-card h4 {
-	margin: 0 0 26px;
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	font-size: 1.35rem;
-	font-weight: 700;
-	color: var(--accent);
-}
+	.estimate-card h4 {
+		margin: 0 0 26px;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		font-size: 1.35rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
 
-.estimate-card h4::before {
-	content: "";
-	width: 5px;
-	height: 24px;
-	border-radius: 10px;
-	background: linear-gradient(var(--primary), var(--primary-dark));
-}
+		.estimate-card h4::before {
+			content: "";
+			width: 5px;
+			height: 24px;
+			border-radius: 10px;
+			background: linear-gradient(var(--primary), var(--primary-dark));
+		}
 
 /* ======================================== ROWS ======================================== */
 .price-row {
@@ -130,27 +130,29 @@
 	border-bottom: 1px solid #ececec;
 }
 
-.price-row:last-child {
-	border-bottom: none;
-}
+	.price-row:last-child {
+		border-bottom: none;
+	}
 
-.price-row span {
-	color: #555;
-	font-weight: 500;
-}
+	.price-row span {
+		color: #555;
+		font-weight: 500;
+	}
 
-.price-row strong {
-	font-weight: 700;
-	color: #222;
-	text-align: right;
-}
+	.price-row strong {
+		font-weight: 700;
+		color: #222;
+		text-align: right;
+	}
 
 /* ======================================== ADD / LESS ======================================== */
-.addition span, .addition strong {
+.addition span,
+.addition strong {
 	color: var(--success);
 }
 
-.deduction span, .deduction strong {
+.deduction span,
+.deduction strong {
 	color: var(--danger);
 }
 
@@ -163,17 +165,18 @@
 	border: 1px solid var(--primary-border);
 }
 
-.highlight span, .highlight strong {
-	display: block;
-	line-height: 1.5;
-	color: var(--accent);
-	font-weight: 700;
-}
+	.highlight span,
+	.highlight strong {
+		display: block;
+		line-height: 1.5;
+		color: var(--accent);
+		font-weight: 700;
+	}
 
-.highlight strong {
-	font-size: 1.15rem;
-	margin-top: 4px;
-}
+	.highlight strong {
+		font-size: 1.15rem;
+		margin-top: 4px;
+	}
 
 /* ======================================== RATE DISPLAY ======================================== */
 .rate-value {
@@ -183,7 +186,8 @@
 	flex-wrap: wrap;
 }
 
-.rate-multiply, .rate-equals {
+.rate-multiply,
+.rate-equals {
 	color: #666;
 	font-weight: 600;
 }
@@ -225,17 +229,17 @@
 	background: linear-gradient(135deg, var(--primary), var(--primary-light));
 }
 
-.grand-total span {
-	font-size: 1.15rem;
-	font-weight: 700;
-	color: var(--accent);
-}
+	.grand-total span {
+		font-size: 1.15rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
 
-.grand-total strong {
-	font-size: 2rem;
-	font-weight: 800;
-	color: var(--accent);
-}
+	.grand-total strong {
+		font-size: 2rem;
+		font-weight: 800;
+		color: var(--accent);
+	}
 
 /* ======================================== DIVIDER ======================================== */
 hr {
@@ -261,9 +265,9 @@ hr {
 		gap: 14px;
 	}
 
-	.estimate-header h2 {
-		font-size: 1.55rem;
-	}
+		.estimate-header h2 {
+			font-size: 1.55rem;
+		}
 
 	.metal-badge {
 		align-self: flex-start;
@@ -294,10 +298,9 @@ hr {
 		gap: 12px;
 	}
 
-	.grand-total strong {
-		font-size: 1.6rem;
-	}
-
+		.grand-total strong {
+			font-size: 1.6rem;
+		}
 }
 
 /* ======================================== SMALL PHONES ======================================== */
@@ -320,10 +323,10 @@ hr {
 		gap: 4px;
 	}
 
-	.price-row strong {
-		width: 100%;
-		text-align: left;
-	}
+		.price-row strong {
+			width: 100%;
+			text-align: left;
+		}
 
 	.formula {
 		font-size: .9rem;
@@ -332,5 +335,4 @@ hr {
 	.grand-total strong {
 		font-size: 1.45rem;
 	}
-
 }

@@ -10,15 +10,13 @@ public class SilverPriceCalculatorController : ControllerBase
 {
     private readonly ISilverJewelryCalculationService _service;
 
-    public SilverPriceCalculatorController(
-        ISilverJewelryCalculationService service)
+    public SilverPriceCalculatorController(ISilverJewelryCalculationService service)
     {
         _service = service;
     }
 
     [HttpGet("{sku}")]
-    public async Task<ActionResult<SilverPriceCalculationResponse>> Calculate(
-        string sku)
+    public async Task<ActionResult<SilverPriceCalculationResponse>> Calculate(string sku)
     {
         try
         {

@@ -20,7 +20,7 @@ public class ItemCategoryRepository : IItemCategoryRepository
         return await _repo.ItemCategories.FirstOrDefaultAsync(i => i.Id == id);
     }
 
-    public async Task<List<ItemCategory>> GetAllAsync(Metal? metal = null, string? name  = null)
+    public async Task<List<ItemCategory>> GetAllAsync(Metal? metal = null, string? name = null)
     {
         var query = _repo.ItemCategories.AsQueryable();
 
@@ -36,18 +36,13 @@ public class ItemCategoryRepository : IItemCategoryRepository
             query = query.Where(x => x.Name.ToLower().Contains(name.ToLower()));
         }
 
-        return await query
-            .OrderBy(x => x.Metal)
-            .ThenBy(x => x.Name)
-            .ToListAsync();
+        return await query.OrderBy(x => x.Metal).ThenBy(x => x.Name).ToListAsync();
     }
 
     public async Task<ItemCategory> CreateAsync(ItemCategory item)
     {
         if (string.IsNullOrWhiteSpace(item.Name))
-            throw new ArgumentException(
-                "Item category name cannot be empty.",
-                nameof(item.Name));
+            throw new ArgumentException("Item category name cannot be empty.", nameof(item.Name));
 
         var normalizedName = NormalizeCategoryName(item.Name);
 
@@ -55,12 +50,10 @@ public class ItemCategoryRepository : IItemCategoryRepository
 
         var fullName = prefix + normalizedName;
 
-        var exists = await _repo.ItemCategories.AnyAsync(x =>
-            x.Name.ToLower() == fullName.ToLower());
+        var exists = await _repo.ItemCategories.AnyAsync(x => x.Name.ToLower() == fullName.ToLower());
 
         if (exists)
-            throw new InvalidOperationException(
-                "Category already exists for this metal.");
+            throw new InvalidOperationException("Category already exists for this metal.");
 
         item.Name = fullName;
 
@@ -74,17 +67,15 @@ public class ItemCategoryRepository : IItemCategoryRepository
     public async Task UpdateAsync(ItemCategory item)
     {
         if (string.IsNullOrWhiteSpace(item.Name))
-            throw new ArgumentException(
-                "Item category name cannot be empty.",
-                nameof(item.Name));
+            throw new ArgumentException("Item category name cannot be empty.", nameof(item.Name));
 
         var existingItem = await _repo.ItemCategories.FindAsync(item.Id);
 
         if (existingItem == null)
-            throw new KeyNotFoundException(
-                $"Item category with ID {item.Id} was not found.");
+            throw new KeyNotFoundException($"Item category with ID {item.Id} was not found.");
 
         var prefix = existingItem.Metal == Metal.Gold ? "G-" : "S-";
+
         existingItem.Name = prefix + NormalizeCategoryName(item.Name);
 
         await _repo.SaveChangesAsync();
@@ -94,9 +85,11 @@ public class ItemCategoryRepository : IItemCategoryRepository
     {
         var item = await _repo.ItemCategories.FindAsync(id);
 
-        if (item == null) throw new KeyNotFoundException($"Item category with ID {id} was not found.");
+        if (item == null)
+            throw new KeyNotFoundException($"Item category with ID {id} was not found.");
 
         _repo.ItemCategories.Remove(item);
+
         await _repo.SaveChangesAsync();
     }
 

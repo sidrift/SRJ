@@ -10,8 +10,7 @@ public class GoldPriceCalculatorController : ControllerBase
 {
     private readonly IGoldJewelryCalculationService _service;
 
-    public GoldPriceCalculatorController(
-        IGoldJewelryCalculationService service)
+    public GoldPriceCalculatorController(IGoldJewelryCalculationService service)
     {
         _service = service;
     }

@@ -13,11 +13,7 @@ public class GoldJewelryCalculationService : IGoldJewelryCalculationService
     private readonly IGoldRateRepository _goldRateRepository;
     private readonly IJewelryItemRepository _jewelryRepository;
 
-    public GoldJewelryCalculationService(
-        IJewelryItemRepository jewelryRepository,
-        IGoldRateRepository goldRateRepository,
-        IIndiaDateTimeService dateTimeService
-    )
+    public GoldJewelryCalculationService(IJewelryItemRepository jewelryRepository, IGoldRateRepository goldRateRepository, IIndiaDateTimeService dateTimeService)
     {
         _jewelryRepository = jewelryRepository;
         _goldRateRepository = goldRateRepository;
@@ -26,10 +22,6 @@ public class GoldJewelryCalculationService : IGoldJewelryCalculationService
 
     public async Task<GoldPriceCalculationResponse> CalculateAsync(string sku)
     {
-        int? name = null;
-
-        var r = name ?? 0;
-
         var item = await _jewelryRepository.GetBySkuAsync(sku);
 
         if (item == null)
@@ -43,19 +35,13 @@ public class GoldJewelryCalculationService : IGoldJewelryCalculationService
         if (goldPrice == null)
             throw new InvalidOperationException("Today's gold price is not available.");
 
-        // 24K rate converted to item's purity
-        var goldRatePerGram = Math.Round(
-            goldPrice.SellPrice24KImp * (item.PurityInPercentage / 100m),
-            2
-        );
+        var goldRatePerGram = Math.Round(goldPrice.SellPrice24KImp * (item.PurityInPercentage / 100m), 2);
 
-        // Remove stones from gold weight
         var netGoldWeight = item.WeightInGrams;
 
         if (item.HasStones)
             netGoldWeight -= item.StoneWeight ?? 0m;
 
-        // Calculate making charge equivalent weight
         var makingChargeWeight = CalculateMakingChargeWeight(item, item.WeightInGrams);
 
         var goldWeightIncludingMaking = netGoldWeight + makingChargeWeight;
@@ -75,31 +61,18 @@ public class GoldJewelryCalculationService : IGoldJewelryCalculationService
         return new GoldPriceCalculationResponse
         {
             Sku = item.Sku,
-
             GrossWeight = item.WeightInGrams,
-
             StoneWeight = item.StoneWeight ?? 0m,
-
             NetGoldWeight = netGoldWeight,
-
             MakingChargeWeight = makingChargeWeight,
-
             TotalChargeableGoldWeight = netGoldWeight + makingChargeWeight,
-
             GoldRatePerGram = goldRatePerGram,
-
             GoldAmount = goldAmount,
-
             StoneAmount = stoneAmount,
-
             HallmarkAmount = hallmarkAmount,
-
             TotalAmountExcludingGst = totalAmountExcludingGst,
-
             EstimateGstAmount = gstAmount,
-
             TotalAmountIncludingGst = totalAmountIncludingGst,
-
             TodaysGoldPricePure = goldPrice.SellPrice24KImp,
             PurityInPercentage = item.PurityInPercentage,
             StoneType = item.StoneType,

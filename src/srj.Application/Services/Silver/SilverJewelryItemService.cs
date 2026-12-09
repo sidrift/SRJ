@@ -25,7 +25,7 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
 
     public async Task<JewelryItem> CreateAsync(CreateSilverJewelryRequest request)
     {
-        EnsurePrinterIsReady();
+        // EnsurePrinterIsReady();
 
         ValidatePurity(request.Purity);
 
@@ -54,7 +54,8 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
 
             BarcodeFilePath = null,
             CreatedAt = DateTime.UtcNow,
-            IsSold = request.IsSold,
+            IsSold = false,
+            DateOfSale = null,
             WorkerName = request.WorkerName,
         };
 
@@ -85,12 +86,22 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
         item.PurityInPercentage = request.Purity;
         item.SilverMakingChargePerGram = request.SilverMakingChargePerGram;
 
-        item.IsSold = request.IsSold;
         item.WorkerName = request.WorkerName;
         item.HasStones = false;
         item.StoneWeight = null;
         item.StoneType = null;
         item.StonePrice = null;
+
+        if (request.IsSold)
+        {
+            item.IsSold = true;
+            item.DateOfSale = DateTime.UtcNow;
+        }
+        else
+        {
+            item.IsSold = false;
+            item.DateOfSale = null;
+        }
 
         if (weightChanged)
         {

@@ -140,7 +140,7 @@
 			<!-- Amount -->
 			<div class = "price-row">
 				<span>
-					Gold Amount
+					Gold Jewellery Value
 				</span>
 				<strong>
 					₹ @_goldEstimate.GoldAmount.ToString("N2")
@@ -175,7 +175,7 @@
 				</div>
 			}
 
-			<div class = "price-row">
+			<div class="price-row highlight">
 				<span>
 					Total Amount
 				</span>
@@ -268,14 +268,14 @@
 
 					₹ @_silverEstimate.FinalRatePerGram.ToString("N2") / gm
 				</div>
-				<div class = "price-row">
-					<span>
-						Total Amount
-					</span>
-					<strong>
-						₹ @_silverEstimate.TotalAmountExcludingGst.ToString("N2")
-					</strong>
-				</div>
+			<div class="price-row highlight">
+				<span>
+					Total Amount
+				</span>
+				<strong>
+					₹ @_silverEstimate.TotalAmountExcludingGst.ToString("N2")
+				</strong>
+			</div>
 				<div class = "price-row">
 					<span>
 						GST (3%)

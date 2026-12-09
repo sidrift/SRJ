@@ -56,7 +56,6 @@ public class JewelryDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.HallMarkCharge).HasColumnType("decimal(10,2)");
             entity.Property(e => e.IsSold).HasColumnType("boolean").HasDefaultValue(false);
             entity.Property(e => e.WorkerName).HasColumnType("text").IsRequired(false);
-
             entity
                 .HasOne(e => e.Category)
                 .WithMany()

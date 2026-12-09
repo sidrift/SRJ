@@ -238,6 +238,9 @@ namespace srj.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("DateOfSale")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<decimal?>("HallMarkCharge")
                         .HasColumnType("decimal(10,2)");
 

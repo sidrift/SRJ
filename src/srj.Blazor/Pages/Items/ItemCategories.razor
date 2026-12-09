@@ -196,26 +196,22 @@
                                 @if (category.IsEditing)
                                 {
                                     <button class="btn-action btn-save-action" @onclick="() =>
-                                            Update(category)">
-<i class="bi bi-check-lg">
+                                            Update(category)"><i class="bi bi-check-lg">
                                         </i>
                                     </button>
                                     <button class="btn-action btn-cancel" @onclick="() =>
-                                            CancelEdit(category)">
-<i class="bi bi-x-lg">
-                                        </i>
+                                            CancelEdit(category)"><i class="bi bi-x-lg">
+                                            </i>
                                     </button>
                                 }
                                 else
                                 {
-                                    <button class="btn-action btn-edit" @onclick="() =>
-                                            Edit(category)">
-<i class="bi bi-pencil-fill">
-                                        </i>
+                                    <button class="btn-action @(category.Metal == 1 ? "btn-edit-gold" : "btn-edit-silver")"
+                                            @onclick="() => Edit(category)">
+                                        <i class="bi bi-pencil-fill"></i>
                                     </button>
                                     <button class="btn-action btn-delete" @onclick="() =>
-                                            Delete(category)">
-<i class="bi bi-trash-fill">
+                                            Delete(category)"><i class="bi bi-trash-fill">
                                         </i>
                                     </button>
                                 }

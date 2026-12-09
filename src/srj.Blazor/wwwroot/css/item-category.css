@@ -735,3 +735,12 @@
 		flex-wrap: wrap;
 	}
 }
+
+
+.btn-edit-gold {
+	color: #d4a017;
+}
+
+.btn-edit-silver {
+	color: #9ca3af;
+}

@@ -1,8 +1,10 @@
 @page "/gold-jewellery"
+@using System.Text.Json
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
 @using srj.Domain.Enums
-@using System.Text.Json
+@inject IJSRuntime JS
 
 @inherits srj.Blazor.Services.AuthorizedPageBase
 
@@ -206,17 +208,6 @@
 						<InputText class = "form-control"
 						           @bind-Value = "_model.WorkerName" />
 					</div>
-				</div>
-
-				<div class = "form-check form-switch mt-3">
-					<InputCheckbox id = "isSold"
-					               class = "form-check-input"
-					               @bind-Value = "_model.isSold" />
-
-					<label class = "form-check-label"
-					       for = "isSold">
-						SOLD
-					</label>
 				</div>
 			</div>
 
@@ -431,6 +422,8 @@
 				};
 
 				CreateEditContext();
+
+				await JS.InvokeVoidAsync("scrollToTop");
 			}
 			else
 			{
@@ -526,8 +519,6 @@
 		public decimal? MakingChargeWeight { get; set; }
 
 		public decimal? HallMarkCharge { get; set; }
-
-		public bool isSold { get; set; }
 
 		public string? WorkerName { get; set; }
 	}

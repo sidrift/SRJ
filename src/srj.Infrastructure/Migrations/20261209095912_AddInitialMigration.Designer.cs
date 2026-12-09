@@ -12,8 +12,8 @@ using srj.Infrastructure.DbContext;
 namespace srj.Infrastructure.Migrations
 {
     [DbContext(typeof(JewelryDbContext))]
-    [Migration("20261208173719_AddPrintJobNextAttemptAt")]
-    partial class AddPrintJobNextAttemptAt
+    [Migration("20261209095912_AddInitialMigration")]
+    partial class AddInitialMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -239,6 +239,9 @@ namespace srj.Infrastructure.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DateOfSale")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal?>("HallMarkCharge")

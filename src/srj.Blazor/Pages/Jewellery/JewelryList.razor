@@ -128,33 +128,27 @@
 				</div>
 			</div>
 			<!-- Has Stones -->
-			<div class = "filter-field">
-				<label>
-					Contains Stones
-				</label>
-				<InputSelect class = "form-select"
-				             @bind-Value = "_search.HasStones">
-					<option value = "">
-						All
-					</option>
-					<option value = "true">
-						Yes
-					</option>
-					<option value = "false">
-						No
-					</option>
-				</InputSelect>
+			<div class="filter-field">
+				<label>Contains Stones</label>
+				<select class="form-select"
+						value="@GetNullableBoolValue(_search.HasStones)"
+						@onchange="@(e => _search.HasStones = ParseNullableBool(e.Value))">
+					<option value="">All</option>
+					<option value="true">Yes</option>
+					<option value="false">No</option>
+				</select>
 			</div>
 
 			<!-- Sold Status -->
-			<div class = "filter-field">
+			<div class="filter-field">
 				<label>Sold Status</label>
-				<InputSelect class = "form-select"
-				             @bind-Value = "_search.IsSold">
-					<option value = "">All</option>
-					<option value = "true">Sold</option>
-					<option value = "false">Not Sold</option>
-				</InputSelect>
+				<select class="form-select"
+						value="@GetNullableBoolValue(_search.IsSold)"
+						@onchange="@(e => _search.IsSold = ParseNullableBool(e.Value))">
+					<option value="">All</option>
+					<option value="true">Sold</option>
+					<option value="false">Not Sold</option>
+				</select>
 			</div>
 
 			<!-- Worker Name -->
@@ -164,6 +158,16 @@
 				           @bind-Value = "_search.WorkerName"
 				           placeholder = "Search by worker name..." />
 			</div>
+
+
+			<!-- Date of Sale -->
+			<div class="filter-field">
+				<label>Date of Sale</label>
+				<InputDate class="form-control"
+						   @bind-Value="_search.DateOfSale"
+						   max="@IndiaToday.ToString("yyyy-MM-dd")" />
+			</div>
+
 		</div>
 		<div class = "filter-actions">
 			<button class = "search-btn"
@@ -254,6 +258,9 @@
 					<th>
 						Created
 					</th>
+							<th>
+								Date Of Sale
+							</th>
 				</tr>
 				</thead>
 				<tbody>
@@ -267,8 +274,6 @@
 						</td>
 						<td>
 							<div class = "sku-container">
-								<strong>@item.Sku</strong>
-
 								<span class = "sku-copy-wrapper">
 									<button type = "button"
 									        class = "sku-copy-btn"
@@ -284,6 +289,7 @@
 										</span>
 									}
 								</span>
+										<strong>@item.Sku</strong>
 							</div>
 						</td>
 						<td>
@@ -334,6 +340,9 @@
 						<td>
 							@item.CreatedAt.ToString("dd MMM yyyy")
 						</td>
+								<td>
+									@(item.DateOfSale?.ToString("dd MMM yyyy") ?? "-")
+								</td>
 					</tr>
 				}
 				</tbody>
@@ -403,6 +412,15 @@
 		await LoadCategories();
 	}
 
+	private static readonly TimeZoneInfo IndiaTimeZone =
+	TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
+
+	private static DateOnly IndiaToday =>
+		DateOnly.FromDateTime(
+			TimeZoneInfo.ConvertTimeFromUtc(
+				DateTime.UtcNow,
+				IndiaTimeZone));
+
 	private async Task Search() {
 		_loading = true;
 		_searching = true;
@@ -419,6 +437,20 @@
 			_searching = false;
 			_loading = false;
 		}
+	}
+
+	private static string GetNullableBoolValue(bool? value)
+	{
+		return value?.ToString().ToLowerInvariant() ?? "";
+	}
+
+	private static bool? ParseNullableBool(object? value)
+	{
+		var stringValue = value?.ToString();
+
+		return string.IsNullOrEmpty(stringValue)
+			? null
+			: bool.Parse(stringValue);
 	}
 
 	private string BuildQueryString() {
@@ -456,6 +488,9 @@
 
 		if (!string.IsNullOrWhiteSpace(_search.WorkerName))
 			parameters.Add($"WorkerName={Uri.EscapeDataString(_search.WorkerName)}");
+
+		if (_search.DateOfSale.HasValue)
+			parameters.Add($"DateOfSale={_search.DateOfSale.Value:yyyy-MM-dd}");
 
 		parameters.Add($"PageNumber={_search.PageNumber}");
 		parameters.Add($"PageSize={_search.PageSize}");
@@ -544,6 +579,8 @@
 		public bool? IsSold { get; set; }
 
 		public string? WorkerName { get; set; }
+
+		public DateOnly? DateOfSale { get; set; }
 	}
 
 	public enum ComparisonType {
@@ -588,6 +625,8 @@
 		public bool IsSold { get; set; }
 
 		public string? WorkerName { get; set; }
+
+		public DateTime? DateOfSale { get; set; }
 	}
 
 	public class CategoryDto {

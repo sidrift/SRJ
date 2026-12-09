@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace srj.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class AddPrintJobNextAttemptAt : Migration
+    public partial class AddInitialMigration : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -239,6 +239,7 @@ namespace srj.Infrastructure.Migrations
                     BarcodeFilePath = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     WorkerName = table.Column<string>(type: "text", nullable: true),
+                    DateOfSale = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     HasStones = table.Column<bool>(type: "boolean", nullable: false),
                     StoneWeight = table.Column<decimal>(type: "numeric(10,3)", nullable: true),
                     StoneType = table.Column<string>(type: "text", nullable: true),

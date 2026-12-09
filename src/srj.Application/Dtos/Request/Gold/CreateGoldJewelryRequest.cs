@@ -1,6 +1,6 @@
+using srj.Domain.Enums;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
-using srj.Domain.Enums;
 
 namespace srj.Application.Dtos.Request.Gold;
 
@@ -43,9 +43,6 @@ public class CreateGoldJewelryRequest
 
     [DefaultValue(0)]
     public decimal? MakingChargeWeight { get; set; } = 0m;
-
-    [DefaultValue(false)]
-    public bool IsSold { get; set; } = false;
 
     [DefaultValue(null)]
     public string? WorkerName { get; set; } = string.Empty;

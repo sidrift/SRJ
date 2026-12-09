@@ -31,9 +31,6 @@ public class CreateSilverJewelryRequest
     [DefaultValue(92)]
     public decimal Purity { get; set; } = 92m;
 
-    [DefaultValue(false)]
-    public bool IsSold { get; set; } = false;
-
     [DefaultValue(null)]
     public string? WorkerName { get; set; } = string.Empty;
 }

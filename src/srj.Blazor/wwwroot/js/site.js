@@ -67,3 +67,10 @@ window.toggleNavMenu = function () {
         menuToggle.checked = !menuToggle.checked;
     }
 };
+
+window.scrollToTop = () => {
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+};

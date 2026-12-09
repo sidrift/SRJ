@@ -1,7 +1,9 @@
 @page "/silver-jewellery"
+@using System.Text.Json
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Web
-@using System.Text.Json
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
 
 @inherits srj.Blazor.Services.AuthorizedPageBase
 @inject HttpClient Http
@@ -117,16 +119,7 @@
 							           @bind-Value = "_model.WorkerName" />
 						</div>
 					</div>
-
-					<div class = "form-check form-switch remember-category mt-3">
-						<InputCheckbox id = "isSold"
-						               class = "form-check-input"
-						               @bind-Value = "_model.isSold" />
-						<label class = "form-check-label sold-label"
-						       for = "isSold">
-							SOLD
-						</label>
-					</div>
+					
 				</div>
 
 				<div class = "text-end mt-4">
@@ -293,6 +286,8 @@
 
 				CreateEditContext();
 				_showSuccessDialog = true;
+
+				await JS.InvokeVoidAsync("scrollToTop");
 			}
 			else
 			{
@@ -377,8 +372,6 @@
 		public decimal? SilverMakingChargePerGram { get; set; }
 
 		public decimal Purity { get; set; }
-
-		public bool isSold { get; set; }
 
 		public string? WorkerName { get; set; }
 	}

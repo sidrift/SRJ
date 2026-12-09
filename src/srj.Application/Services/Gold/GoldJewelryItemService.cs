@@ -26,7 +26,7 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
     public async Task<JewelryItem> CreateAsync(CreateGoldJewelryRequest request)
     {
-        EnsurePrinterIsReady();
+        // EnsurePrinterIsReady();
 
         ValidatePurity(request.Purity);
 
@@ -77,7 +77,8 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
             BarcodeFilePath = null,
             CreatedAt = DateTime.UtcNow,
-            IsSold = request.IsSold,
+            IsSold = false,
+            DateOfSale = null,
             WorkerName = request.WorkerName,
         };
 
@@ -137,7 +138,16 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
         item.MakingChargeWeight = makingChargeWeight;
         item.HallMarkCharge = request.HallMarkCharge;
 
-        item.IsSold = request.IsSold;
+        if (request.IsSold)
+        {
+            item.IsSold = true;
+            item.DateOfSale = DateTime.UtcNow;
+        }
+        else
+        {
+            item.IsSold = false;
+            item.DateOfSale = null;
+        }
 
         item.WorkerName = request.WorkerName;
 

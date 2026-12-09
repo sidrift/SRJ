@@ -197,11 +197,23 @@ public class JewelryItemRepository : IJewelryItemRepository
                 && x.WorkerName.ToLower().Contains(request.WorkerName.ToLower())
             );
 
+        if (request.DateOfSale.HasValue)
+        {
+            var startUtc = ConvertIndiaDateToUtc(
+                request.DateOfSale.Value);
+
+            var endUtc = ConvertIndiaDateToUtc(
+                request.DateOfSale.Value.AddDays(1));
+
+            query = query.Where(x =>
+                x.DateOfSale.HasValue &&
+                x.DateOfSale.Value >= startUtc &&
+                x.DateOfSale.Value < endUtc);
+        }
+
         var totalRecords = await query.CountAsync();
 
         var totalWeightInGrams = await query.SumAsync(x => x.WeightInGrams);
-
-        Console.WriteLine($"Total weight: {totalWeightInGrams}");
 
         var items = await query
             .OrderByDescending(x => x.CreatedAt)
@@ -226,6 +238,7 @@ public class JewelryItemRepository : IJewelryItemRepository
                 CreatedAt = x.CreatedAt,
                 IsSold = x.IsSold,
                 WorkerName = x.WorkerName,
+                DateOfSale = x.DateOfSale,
             })
             .ToListAsync();
 
@@ -353,5 +366,22 @@ public class JewelryItemRepository : IJewelryItemRepository
             Payload = JsonSerializer.Serialize(new { PrintJobId = printJob.Id }),
             CreatedAt = DateTime.UtcNow,
         };
+    }
+
+    private static readonly TimeZoneInfo IndiaTimeZone =
+    TimeZoneInfo.FindSystemTimeZoneById(
+        OperatingSystem.IsWindows()
+            ? "India Standard Time"
+            : "Asia/Kolkata");
+
+    private static DateTime ConvertIndiaDateToUtc(DateTime date)
+    {
+        var indiaDateTime = DateTime.SpecifyKind(
+            date.Date,
+            DateTimeKind.Unspecified);
+
+        return TimeZoneInfo.ConvertTimeToUtc(
+            indiaDateTime,
+            IndiaTimeZone);
     }
 }

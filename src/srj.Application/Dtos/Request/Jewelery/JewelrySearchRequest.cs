@@ -22,6 +22,8 @@ public class JewelrySearchRequest
 
     public bool? IsSold { get; set; }
 
+    public DateTime? DateOfSale { get; set; }
+
     public string? WorkerName { get; set; }
 
     public int PageNumber { get; set; } = 1;

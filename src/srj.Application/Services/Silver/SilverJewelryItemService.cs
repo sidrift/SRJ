@@ -25,7 +25,7 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
 
     public async Task<JewelryItem> CreateAsync(CreateSilverJewelryRequest request)
     {
-        // EnsurePrinterIsReady();
+        EnsurePrinterIsReady();
 
         ValidatePurity(request.Purity);
 

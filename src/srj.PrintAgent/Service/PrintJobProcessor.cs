@@ -15,24 +15,44 @@ public sealed class PrintJobProcessor
     private readonly IFileStorageService _fileStorage;
     private readonly ILogger<PrintJobProcessor> _logger;
 
+    private readonly IPrinterStatusService _printerStatusService;
+
     public PrintJobProcessor(
         JewelryDbContext db,
         IRawPrinterService printerService,
         IBarcodeService barcodeService,
         IFileStorageService fileStorage,
-        ILogger<PrintJobProcessor> logger)
+        ILogger<PrintJobProcessor> logger,
+        IPrinterStatusService printerStatusService)
     {
         _db = db;
         _printerService = printerService;
         _barcodeService = barcodeService;
         _fileStorage = fileStorage;
         _logger = logger;
+        _printerStatusService = printerStatusService;
     }
 
     public async Task ProcessAsync(
         Guid printJobId,
         CancellationToken cancellationToken)
     {
+
+        // Check printer availability BEFORE claiming the job.
+        var printerStatus = await _printerStatusService.CheckAsync(
+            cancellationToken);
+
+        if (!printerStatus.IsReady)
+        {
+            _logger.LogWarning(
+                "Printer is unavailable. Print job {PrintJobId} remains Pending. Status: {Status}. Details: {Details}",
+                printJobId,
+                printerStatus.Status,
+                printerStatus.Details);
+
+            return;
+        }
+
         var now = DateTime.UtcNow;
         var staleBefore = now - ProcessingTimeout;
 

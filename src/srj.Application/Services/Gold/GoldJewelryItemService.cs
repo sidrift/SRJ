@@ -188,7 +188,7 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
         if (reason is not null)
         {
-            throw new InvalidOperationException($"Cannot add or edit jewellery while the printer is unavailable. {reason}");
+            throw new InvalidOperationException($"Cannot add/edit jewellery or reprint tag while the printer is unavailable.\n{reason}");
         }
     }
 }

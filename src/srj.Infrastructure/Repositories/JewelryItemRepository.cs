@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using srj.Application.Dtos.Commons;
 using srj.Application.Dtos.Request.Jewelery;
@@ -7,7 +8,6 @@ using srj.Application.Messaging;
 using srj.Domain.Enums;
 using srj.Domain.Models;
 using srj.Infrastructure.DbContext;
-using System.Text.Json;
 
 namespace srj.Infrastructure.Repositories;
 
@@ -27,7 +27,9 @@ public class JewelryItemRepository : IJewelryItemRepository
 
     public async Task<JewelryItem?> GetBySkuAsync(string sku)
     {
-        return await _context.JewelryItems.Include(x => x.Category).FirstOrDefaultAsync(x => x.Sku == sku);
+        return await _context
+            .JewelryItems.Include(x => x.Category)
+            .FirstOrDefaultAsync(x => x.Sku == sku);
     }
 
     public async Task<List<JewelryItem>> GetAllAsync(Metal? metal = null, string? category = null)
@@ -83,7 +85,9 @@ public class JewelryItemRepository : IJewelryItemRepository
 
         try
         {
-            var printJobs = await _context.PrintJobs.Where(x => x.JewelryItemId == item.Id).ToListAsync();
+            var printJobs = await _context
+                .PrintJobs.Where(x => x.JewelryItemId == item.Id)
+                .ToListAsync();
 
             _context.PrintJobs.RemoveRange(printJobs);
 
@@ -91,13 +95,17 @@ public class JewelryItemRepository : IJewelryItemRepository
 
             if (!string.IsNullOrWhiteSpace(barcodeFilePath))
             {
-                _context.OutboxMessages.Add(new OutboxMessage
-                {
-                    Id = Guid.NewGuid(),
-                    Type = nameof(BarcodeDeleteRequested),
-                    Payload = JsonSerializer.Serialize(new BarcodeDeleteRequested { BlobPath = barcodeFilePath }),
-                    CreatedAt = DateTime.UtcNow
-                });
+                _context.OutboxMessages.Add(
+                    new OutboxMessage
+                    {
+                        Id = Guid.NewGuid(),
+                        Type = nameof(BarcodeDeleteRequested),
+                        Payload = JsonSerializer.Serialize(
+                            new BarcodeDeleteRequested { BlobPath = barcodeFilePath }
+                        ),
+                        CreatedAt = DateTime.UtcNow,
+                    }
+                );
             }
 
             await _context.SaveChangesAsync();
@@ -178,7 +186,10 @@ public class JewelryItemRepository : IJewelryItemRepository
             query = query.Where(x => x.IsSold == request.IsSold.Value);
 
         if (!string.IsNullOrWhiteSpace(request.WorkerName))
-            query = query.Where(x => x.WorkerName != null && x.WorkerName.ToLower().Contains(request.WorkerName.ToLower()));
+            query = query.Where(x =>
+                x.WorkerName != null
+                && x.WorkerName.ToLower().Contains(request.WorkerName.ToLower())
+            );
 
         if (request.DateOfSale.HasValue)
         {
@@ -186,12 +197,22 @@ public class JewelryItemRepository : IJewelryItemRepository
 
             var endUtc = ConvertIndiaDateToUtc(request.DateOfSale.Value.AddDays(1));
 
-            query = query.Where(x => x.DateOfSale.HasValue && x.DateOfSale.Value >= startUtc && x.DateOfSale.Value < endUtc);
+            query = query.Where(x =>
+                x.DateOfSale.HasValue
+                && x.DateOfSale.Value >= startUtc
+                && x.DateOfSale.Value < endUtc
+            );
         }
 
         var totalRecords = await query.CountAsync();
 
-        var totalWeightInGrams = await query.SumAsync(x => x.WeightInGrams);
+        var weightQuery = query;
+        if (request.IsSold is null or false)
+        {
+            weightQuery = weightQuery.Where(x => x.IsSold == false);
+        }
+
+        var totalWeightInGrams = await weightQuery.SumAsync(x => x.WeightInGrams);
 
         var items = await query
             .OrderByDescending(x => x.CreatedAt)
@@ -338,7 +359,9 @@ public class JewelryItemRepository : IJewelryItemRepository
         };
     }
 
-    private static readonly TimeZoneInfo IndiaTimeZone = TimeZoneInfo.FindSystemTimeZoneById(OperatingSystem.IsWindows() ? "India Standard Time" : "Asia/Kolkata");
+    private static readonly TimeZoneInfo IndiaTimeZone = TimeZoneInfo.FindSystemTimeZoneById(
+        OperatingSystem.IsWindows() ? "India Standard Time" : "Asia/Kolkata"
+    );
 
     private static DateTime ConvertIndiaDateToUtc(DateTime date)
     {

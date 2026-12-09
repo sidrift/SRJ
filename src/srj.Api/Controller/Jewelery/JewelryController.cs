@@ -137,13 +137,17 @@ public class JewelryController : ControllerBase
                 PrintJobId = printJobId
             });
         }
-        catch (KeyNotFoundException)
+        catch (KeyNotFoundException ex)
         {
-            return NotFound(new
-            {
-                Success = false,
-                Message = "Jewellery item not found."
-            });
+            return NotFound(new { Success = false, message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { Success = false, message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { Success = false, message = ex.Message });
         }
     }
 }

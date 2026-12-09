@@ -115,6 +115,8 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
 
     public async Task<Guid> ReprintAsync(string sku)
     {
+        EnsurePrinterIsReady();
+
         if (string.IsNullOrWhiteSpace(sku))
             throw new ArgumentException("SKU is required.", nameof(sku));
 

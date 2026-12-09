@@ -433,7 +433,7 @@
                 <i class="bi bi-exclamation-triangle-fill"></i>
             </div>
 
-            <h4>Unable to Update Jewellery</h4>
+             <h4>@(_reprintSku.Length > 0 ? "Unable to Reprint Tag" : "Unable to Update Jewellery")</h4>
 
             <p>@_error</p>
 
@@ -1003,11 +1003,13 @@
 
         _reprinting = true;
         _error = null;
+        _showErrorDialog = false;
 
         try
         {
-            var response =
-                await Http.PostAsync($"jewelry/{Uri.EscapeDataString(_reprintSku)}/reprint", null);
+            var response = await Http.PostAsync(
+                $"jewelry/{Uri.EscapeDataString(_reprintSku)}/reprint",
+                null);
 
             if (response.IsSuccessStatusCode)
             {
@@ -1016,23 +1018,32 @@
             }
             else
             {
-                var apiError = await response.Content.ReadFromJsonAsync<ApiErrorResponse>();
-
-                _error =
-                    apiError?.Message ?? $"Unable to request reprint ({(int)response.StatusCode}).";
+                _error = await GetApiErrorMessage(response);
 
                 _showReprintConfirmDialog = false;
+                _showErrorDialog = true;
             }
         }
         catch (HttpRequestException)
         {
-            _error = "Unable to connect to the server.";
+            _error = "Unable to connect to the server. Please check your connection.";
+
             _showReprintConfirmDialog = false;
+            _showErrorDialog = true;
         }
-        catch
+        catch (TaskCanceledException)
         {
-            _error = "An unexpected error occurred while requesting reprint.";
+            _error = "The request timed out. Please try again.";
+
             _showReprintConfirmDialog = false;
+            _showErrorDialog = true;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Something went wrong: {ex.Message}";
+
+            _showReprintConfirmDialog = false;
+            _showErrorDialog = true;
         }
         finally
         {
@@ -1066,8 +1077,7 @@
                     Purity = _silverItem.Purity,
                     IsSold = _silverItem.IsSold,
                     WorkerName = _silverItem.WorkerName,
-                    SilverMakingChargePerGram =
-                                                     _silverItem.SilverMakingChargePerGram
+                    SilverMakingChargePerGram = _silverItem.SilverMakingChargePerGram
                 };
 
             var response = await Http.PutAsJsonAsync("jewelry/silver", request);

@@ -2,63 +2,63 @@
 @using Microsoft.AspNetCore.Components.Web
 @using srj.Blazor.Shared
 @using System.Globalization
-
 @inject HttpClient Http
 @inherits srj.Blazor.Services.AuthorizedPageBase
 
 <HeadContent>
-	<link href = "css/dashboard.css"
-	      rel = "stylesheet" />
+	<link href = "css/dashboard.css" rel = "stylesheet" />
 </HeadContent>
 
 <PageTitle>Home</PageTitle>
 
-<div class = "dashboard-container">
-	@if (!string.IsNullOrWhiteSpace(_warning)) {
-		<div class = "alert alert-warning dashboard-warning">
-			<i class = "bi bi-exclamation-triangle-fill">
+<div class="dashboard-container">
+	@if (!string.IsNullOrWhiteSpace(_warning))
+	{
+		<div class="alert alert-warning dashboard-warning">
+			<i class="bi bi-exclamation-triangle-fill">
 			</i>
 			@_warning
 		</div>
 	}
 
-	@if (_loading) {
-		<div class = "text-center py-5">
-			<div class = "spinner-border text-warning">
+	@if (_loading)
+	{
+		<div class="text-center py-5">
+			<div class="spinner-border text-warning">
 			</div>
 		</div>
-	} else if (_rates == null) {
-		<div class = "alert alert-danger">
-			<i class = "bi bi-exclamation-triangle-fill">
+	}
+	else if (_rates == null)
+	{
+		<div class="alert alert-danger">
+			<i class="bi bi-exclamation-triangle-fill">
 			</i>
 			Unable to load gold and silver rates.
 		</div>
-	} else {
-		<div class = "dashboard-header">
+	}
+	else
+	{
+		<div class="dashboard-header">
 			<div>
 				<h2>
-					<i class = "bi bi-speedometer2">
+					<i class="bi bi-speedometer2">
 					</i>
 					Dashboard
 				</h2>
 			</div>
-			<div class = "dashboard-date-picker">
-				<label class = "dashboard-date-label">
-					<i class = "bi bi-calendar3">
+			<div class="dashboard-date-picker">
+				<label class="dashboard-date-label">
+					<i class="bi bi-calendar3">
 					</i>
 					Select Date
 				</label>
-				<input type = "date"
-				       class = "form-control"
-				       value = "@_selectedDate.ToString("yyyy-MM-dd")"
-				       min = "@_minDate.ToString("yyyy-MM-dd")"
-				       max = "@_today.ToString("yyyy-MM-dd")"
-				       @onchange = "DateChanged" />
+				<input type="date" class="form-control" value="@_selectedDate.ToString(" yyyy-MM-dd")" min="@_minDate.ToString(" yyyy-MM-dd")" max="@_today.ToString(" yyyy-MM-dd")" @onchange="DateChanged" />
 			</div>
 		</div>
-		@if (IsHistorical) {
-			<div class = "alert alert-danger historical-warning">
-				<i class = "bi bi-clock-history me-2">
+		@if (IsHistorical)
+		{
+			<div class="alert alert-danger historical-warning">
+				<i class="bi bi-clock-history me-2">
 				</i>
 				<strong>
 					Historical Rates:
@@ -71,199 +71,187 @@
 			</div>
 		}
 
-		@if (_rates.Gold is not null) {
-			<div class = "dashboard-section gold-section">
-				<h3 class = "section-title gold-title">
-					<i class = "bi bi-coin">
+		@if (_rates.Gold is not null)
+		{
+			<div class="dashboard-section gold-section">
+				<h3 class="section-title gold-title">
+					<i class="bi bi-coin">
 					</i>
 					Gold Rates
 				</h3>
-				<div class = "dashboard-grid">
-					<RateCard
-						Theme = "gold"
-						Title = "24K Gold"
-						Sell = "@_rates.Gold.SellPrice24KImp"
-						Buy = "@_rates.Gold.BuyPrice24KImp" />
-					<RateCard
-						Theme = "gold"
-						Title = "22K Gold"
-						Sell = "@_rates.Gold.SellPrice22K" />
-					<RateCard
-						Theme = "gold"
-						Title = "20K Gold"
-						Sell = "@_rates.Gold.SellPrice20K" />
-					<RateCard
-						Theme = "gold"
-						Title = "18K Gold"
-						Sell = "@_rates.Gold.SellPrice18K" />
+				<div class="dashboard-grid">
+					<RateCard Theme="gold" Title="24K Gold" Sell="@_rates.Gold.SellPrice24KImp" Buy="@_rates.Gold.BuyPrice24KImp" />
+					<RateCard Theme="gold" Title="22K Gold" Sell="@_rates.Gold.SellPrice22K" />
+					<RateCard Theme="gold" Title="20K Gold" Sell="@_rates.Gold.SellPrice20K" />
+					<RateCard Theme="gold" Title="18K Gold" Sell="@_rates.Gold.SellPrice18K" />
 				</div>
 			</div>
 		}
 
-		@if (_rates.Silver is not null) {
-			<div class = "dashboard-section silver-section">
-				<h3 class = "section-title silver-title">
-					<i class = "bi bi-circle-half">
+		@if (_rates.Silver is not null)
+		{
+			<div class="dashboard-section silver-section">
+				<h3 class="section-title silver-title">
+					<i class="bi bi-circle-half">
 					</i>
 					Silver Rates
 				</h3>
-				<div class = "dashboard-grid">
-					<RateCard
-						Theme = "silver"
-						Title = "Silver Silly"
-						Sell = "@_rates.Silver.SellPriceSilly"
-						Buy = "@_rates.Silver.BuyPriceSilly" />
+				<div class="dashboard-grid">
+					<RateCard Theme="silver" Title="Silver Silly" Sell="@_rates.Silver.SellPriceSilly" Buy="@_rates.Silver.BuyPriceSilly" />
 				</div>
 			</div>
 		}
 	}
 </div>
 
-@code {
-	private DashboardRates? _rates;
 
-	private bool _loading;
+@code 
+{
+    private DashboardRates? _rates;
 
-	private string? _warning;
+    private bool _loading;
 
-	private static readonly TimeZoneInfo IndiaTimeZone =
-		TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
+    private string? _warning;
 
-	private static DateOnly GetIndiaDate()
-	{
-		var indiaTime = TimeZoneInfo.ConvertTimeFromUtc(
-			DateTime.UtcNow,
-			IndiaTimeZone);
+    private static readonly TimeZoneInfo IndiaTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
 
-		return DateOnly.FromDateTime(indiaTime);
-	}
+    private static DateOnly GetIndiaDate()
+    {
+        var indiaTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, IndiaTimeZone);
 
-	private DateOnly _today => GetIndiaDate();
+        return DateOnly.FromDateTime(indiaTime);
+    }
 
-	private DateOnly _minDate => _today.AddDays(-30);
+    private DateOnly _today => GetIndiaDate();
 
-	private DateOnly _selectedDate = GetIndiaDate();
+    private DateOnly _minDate => _today.AddDays(-30);
 
-	private bool IsHistorical => _selectedDate != _today;
+    private DateOnly _selectedDate = GetIndiaDate();
 
-	protected override async Task OnInitializedAsync() {
-		await LoadRates(_today);
-	}
+    private bool IsHistorical => _selectedDate != _today;
 
-	private async Task DateChanged(ChangeEventArgs e) {
-		if (e.Value is null)
-			return;
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRates(_today);
+    }
 
-		if (!DateOnly.TryParseExact(
-			    e.Value.ToString(),
-			    "yyyy-MM-dd",
-			    CultureInfo.InvariantCulture,
-			    DateTimeStyles.None,
-			    out var date))
-			return;
+    private async Task DateChanged(ChangeEventArgs e)
+    {
+        if (e.Value is null)
+            return;
 
-		if (date > _today) {
-			_warning = "Future dates cannot be selected.";
-			return;
-		}
+        if (!DateOnly.TryParseExact(e.Value.ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+            return;
 
-		if (date < _minDate) {
-			_warning = "You can only view rates from the last 30 days.";
-			return;
-		}
+        if (date > _today)
+        {
+            _warning = "Future dates cannot be selected.";
+            return;
+        }
 
-		await LoadRates(date);
-	}
+        if (date < _minDate)
+        {
+            _warning = "You can only view rates from the last 30 days.";
+            return;
+        }
 
-	private async Task LoadRates(DateOnly date) {
-		if (date > _today || date < _minDate) {
-			_warning = "Please select a date within the available date range.";
-			return;
-		}
+        await LoadRates(date);
+    }
 
-		_loading = true;
-		_warning = null;
+    private async Task LoadRates(DateOnly date)
+    {
+        if (date > _today || date < _minDate)
+        {
+            _warning = "Please select a date within the available date range.";
+            return;
+        }
 
-		try {
-			var response =
-				await Http.GetAsync($"dashboard/rates/{date:yyyy-MM-dd}");
+        _loading = true;
+        _warning = null;
 
-			response.EnsureSuccessStatusCode();
+        try
+        {
+            var response = await Http.GetAsync($"dashboard/rates/{date:yyyy-MM-dd}");
 
-			var body =
-				await response.Content.ReadAsStringAsync();
+            response.EnsureSuccessStatusCode();
 
-			// No rates exist for selected date
-			if (body.Trim() == "[]") {
-				_warning =
-					$"No rates were found for {date:dd MMM yyyy}. Showing today's latest rates instead.";
+            var body = await response.Content.ReadAsStringAsync();
 
-				_selectedDate = _today;
+            // No rates exist for selected date
+            if (body.Trim() == "[]")
+            {
+                _warning = $"No rates were found for {date:dd MMM yyyy}. Showing today's latest rates instead.";
 
-				var todayResponse =
-					await Http.GetAsync($"dashboard/rates/{_today:yyyy-MM-dd}");
+                _selectedDate = _today;
 
-				todayResponse.EnsureSuccessStatusCode();
+                var todayResponse = await Http.GetAsync($"dashboard/rates/{_today:yyyy-MM-dd}");
 
-				_rates =
-					await todayResponse.Content.ReadFromJsonAsync<DashboardRates>();
+                todayResponse.EnsureSuccessStatusCode();
 
-				if (_rates != null) {
-					_rates.Gold ??= new GoldRate();
-					_rates.Silver ??= new SilverRate();
-				}
-			} else {
-				_rates =
-					await response.Content.ReadFromJsonAsync<DashboardRates>();
+                _rates = await todayResponse.Content.ReadFromJsonAsync<DashboardRates>();
 
-				if (_rates != null) {
-					// If either section is missing, still render cards with N/A
-					_rates.Gold ??= new GoldRate();
-					_rates.Silver ??= new SilverRate();
+                if (_rates != null)
+                {
+                    _rates.Gold ??= new GoldRate();
+                    _rates.Silver ??= new SilverRate();
+                }
+            }
+            else
+            {
+                _rates = await response.Content.ReadFromJsonAsync<DashboardRates>();
 
-					_selectedDate = date;
-				}
-			}
-		}
-		catch {
-			_rates = null;
-			_warning = "Unable to load rates.";
-		}
+                if (_rates != null)
+                {
+                    // If either section is missing, still render cards with N/A
+                    _rates.Gold ??= new GoldRate();
+                    _rates.Silver ??= new SilverRate();
+                    _selectedDate = date;
+                }
+            }
+        }
+        catch
+        {
+            _rates = null;
+            _warning = "Unable to load rates.";
+        }
 
-		_loading = false;
-	}
+        _loading = false;
+    }
 
-	public class DashboardRates {
-		public DateOnly PriceDate { get; set; }
+    public class DashboardRates
+    {
+        public DateOnly PriceDate { get; set; }
 
-		public GoldRate? Gold { get; set; }
+        public GoldRate? Gold { get; set; }
 
-		public SilverRate? Silver { get; set; }
-	}
+        public SilverRate? Silver { get; set; }
+    }
 
-	public class GoldRate {
-		public decimal? SellPrice24KImp { get; set; }
+    public class GoldRate
+    {
+        public decimal? SellPrice24KImp { get; set; }
 
-		public decimal? BuyPrice24KImp { get; set; }
+        public decimal? BuyPrice24KImp { get; set; }
 
-		public decimal? SellPrice24KFt { get; set; }
+        public decimal? SellPrice24KFt { get; set; }
 
-		public decimal? BuyPrice24KFt { get; set; }
+        public decimal? BuyPrice24KFt { get; set; }
 
-		public decimal? SellPrice22K { get; set; }
+        public decimal? SellPrice22K { get; set; }
 
-		public decimal? SellPrice20K { get; set; }
+        public decimal? SellPrice20K { get; set; }
 
-		public decimal? SellPrice18K { get; set; }
-	}
+        public decimal? SellPrice18K { get; set; }
+    }
 
-	public class SilverRate {
-		public decimal? SellPriceSilly { get; set; }
+    public class SilverRate
+    {
+        public decimal? SellPriceSilly { get; set; }
 
-		public decimal? BuyPriceSilly { get; set; }
+        public decimal? BuyPriceSilly { get; set; }
 
-		public decimal? SellPrice99 { get; set; }
+        public decimal? SellPrice99 { get; set; }
 
-		public decimal? BuyPrice99 { get; set; }
-	}
+        public decimal? BuyPrice99 { get; set; }
+    }
 }

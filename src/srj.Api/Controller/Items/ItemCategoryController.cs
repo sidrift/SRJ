@@ -19,9 +19,7 @@ public class ItemCategoryController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<ItemCategoryResponse>>> GetAll(
-        [FromQuery] Metal? metal,
-        [FromQuery] string? name)
+    public async Task<ActionResult<List<ItemCategoryResponse>>> GetAll([FromQuery] Metal? metal, [FromQuery] string? name)
     {
         var items = await _service.GetAllAsync(metal, name);
 
@@ -50,8 +48,7 @@ public class ItemCategoryController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<ItemCategoryResponse>> Create(
-        CreateItemCategoryRequest request)
+    public async Task<ActionResult<ItemCategoryResponse>> Create(CreateItemCategoryRequest request)
     {
         try
         {

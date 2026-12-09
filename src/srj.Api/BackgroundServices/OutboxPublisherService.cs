@@ -19,8 +19,7 @@ public sealed class OutboxPublisherService : BackgroundService
         IServiceScopeFactory scopeFactory,
         IHubContext<PrintJobHub> hubContext,
         OutboxNotifier notifier,
-        ILogger<OutboxPublisherService> logger
-    )
+        ILogger<OutboxPublisherService> logger)
     {
         _scopeFactory = scopeFactory;
         _hubContext = hubContext;
@@ -33,6 +32,7 @@ public sealed class OutboxPublisherService : BackgroundService
         _logger.LogInformation("Outbox Publisher started.");
 
         while (!stoppingToken.IsCancellationRequested)
+        {
             try
             {
                 // Process pending messages on startup or after notification.
@@ -61,8 +61,8 @@ public sealed class OutboxPublisherService : BackgroundService
                     break;
                 }
             }
-
-        _logger.LogInformation("Outbox Publisher stopped.");
+            _logger.LogInformation("Outbox Publisher stopped.");
+        }
     }
 
     private async Task PublishPendingMessagesAsync(CancellationToken cancellationToken)
@@ -75,18 +75,16 @@ public sealed class OutboxPublisherService : BackgroundService
         {
             var now = DateTime.UtcNow;
 
-            var messages = await db.OutboxMessages
-    .Where(x =>
-        x.Type == nameof(PrintJobRequested) &&
-        x.ProcessedAt == null &&
-        (x.NextAttemptAt == null || x.NextAttemptAt <= now))
-    .OrderBy(x => x.CreatedAt)
-    .Take(20)
-    .ToListAsync(cancellationToken);
-
+            var messages = await db.OutboxMessages.Where(x => x.Type == nameof(PrintJobRequested)
+            && x.ProcessedAt == null
+            && (x.NextAttemptAt == null || x.NextAttemptAt <= now)).OrderBy(x => x.CreatedAt)
+            .Take(20)
+            .ToListAsync(cancellationToken);
 
             if (messages.Count == 0)
+            {
                 return;
+            }
 
             foreach (var message in messages)
             {
@@ -116,8 +114,7 @@ public sealed class OutboxPublisherService : BackgroundService
 
                     _logger.LogError(
                         ex,
-                        "Failed to dispatch outbox message {MessageId}. "
-                            + "Retry count: {RetryCount}. Next retry: {NextAttemptAt}",
+                        "Failed to dispatch outbox message {MessageId}. Retry count: {RetryCount}. Next retry: {NextAttemptAt}",
                         message.Id,
                         message.RetryCount,
                         message.NextAttemptAt
@@ -130,10 +127,7 @@ public sealed class OutboxPublisherService : BackgroundService
         }
     }
 
-    private async Task PublishMessageAsync(
-        OutboxMessage message,
-        CancellationToken cancellationToken
-    )
+    private async Task PublishMessageAsync(OutboxMessage message, CancellationToken cancellationToken)
     {
         if (message.Type != nameof(PrintJobRequested))
             throw new InvalidOperationException($"Unsupported outbox message type: {message.Type}");
@@ -154,8 +148,7 @@ public sealed class OutboxPublisherService : BackgroundService
         );
     }
 
-    private async Task<DateTime?> GetNextRetryAtAsync(
-     CancellationToken cancellationToken)
+    private async Task<DateTime?> GetNextRetryAtAsync(CancellationToken cancellationToken)
     {
         using var scope = _scopeFactory.CreateScope();
 
@@ -170,10 +163,7 @@ public sealed class OutboxPublisherService : BackgroundService
             .MinAsync(x => (DateTime?)x.NextAttemptAt, cancellationToken);
     }
 
-    private async Task WaitForNotificationOrRetryAsync(
-        DateTime? nextRetryAt,
-        CancellationToken stoppingToken
-    )
+    private async Task WaitForNotificationOrRetryAsync(DateTime? nextRetryAt, CancellationToken stoppingToken)
     {
         if (nextRetryAt == null)
         {

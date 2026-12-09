@@ -12,5 +12,6 @@ public interface ISilverJewelryItemService
     Task<JewelryItem> UpdateAsync(UpdateSilverJewelryRequest request);
 
     Task DeleteBySkuAsync(string sku);
+
     Task<Guid> ReprintAsync(string sku);
 }

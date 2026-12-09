@@ -14,10 +14,7 @@ public class GoldJewelryItemController : ControllerBase
     private readonly IGoldJewelryItemService _itemService;
     private readonly ILogger<GoldJewelryItemController> _logger;
 
-    public GoldJewelryItemController(
-        IGoldJewelryItemService itemService,
-        ILogger<GoldJewelryItemController> logger
-    )
+    public GoldJewelryItemController(IGoldJewelryItemService itemService, ILogger<GoldJewelryItemController> logger)
     {
         _itemService = itemService;
         _logger = logger;
@@ -42,9 +39,7 @@ public class GoldJewelryItemController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<GoldJewelryDetailsResponse>> Create(
-        CreateGoldJewelryRequest request
-    )
+    public async Task<ActionResult<GoldJewelryDetailsResponse>> Create(CreateGoldJewelryRequest request)
     {
         try
         {
@@ -69,9 +64,7 @@ public class GoldJewelryItemController : ControllerBase
     }
 
     [HttpPut]
-    public async Task<ActionResult<GoldJewelryDetailsResponse>> Update(
-        UpdateGoldJewelryRequest request
-    )
+    public async Task<ActionResult<GoldJewelryDetailsResponse>> Update(UpdateGoldJewelryRequest request)
     {
         try
         {
@@ -114,22 +107,17 @@ public class GoldJewelryItemController : ControllerBase
         {
             Id = item.Id,
             Sku = item.Sku,
-
             Category = item.Category?.Name ?? string.Empty,
-
             WeightInGrams = item.WeightInGrams,
-
             HasStones = item.HasStones,
             StoneWeight = item.StoneWeight,
             StoneType = item.StoneType,
             StonePrice = item.StonePrice,
-
             PurityInPercentage = item.PurityInPercentage,
             MakingChargeType = item.MakingChargeType!.Value,
             MakingChargePercentage = item.MakingChargePercentage,
             MakingChargeWeight = item.MakingChargeWeight!.Value,
             HallMarkCharge = item.HallMarkCharge!.Value,
-
             BarcodeFilePath = item.BarcodeFilePath,
             IsSold = item.IsSold,
             WorkerName = item.WorkerName,

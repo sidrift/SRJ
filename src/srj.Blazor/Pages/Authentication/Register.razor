@@ -1,8 +1,4 @@
-
 @page "/register"
-
-@attribute [AllowAnonymous]
-
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Routing
@@ -10,144 +6,104 @@
 @using srj.Application.Dtos.Request.Authentication
 @using srj.Blazor.Components.Layout
 @using srj.Blazor.Services.Interfaces
-
-@layout EmptyLayout
-
 @inject IAuthenticationService AuthenticationService
 @inject NavigationManager NavigationManager
+@layout EmptyLayout
+@attribute [AllowAnonymous]
 
 <PageTitle>S R J | Register</PageTitle>
 
 <HeadContent>
-	<link href = "css/login.css"
-	      rel = "stylesheet" />
+    <link href="css/login.css" rel="stylesheet" />
 </HeadContent>
 
-<div class = "auth-container">
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <div class="auth-brand-title">S R J</div>
 
-	<div class = "auth-card">
+            <div class="auth-brand-subtitle">SHREE RAMA JEWELS</div>
 
-		<div class = "auth-brand">
+            <div class="auth-brand-divider"></div>
+        </div>
 
-			<div class = "auth-brand-title">
-				S R J
-			</div>
+        @if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <div class="alert alert-danger">@_error</div>
+        }
 
-			<div class = "auth-brand-subtitle">
-				SHREE RAMA JEWELS
-			</div>
+        <EditForm Model="_model" FormName="RegisterForm" OnValidSubmit="RegisterAsync">
+            <DataAnnotationsValidator />
 
-			<div class = "auth-brand-divider"></div>
+            <ValidationSummary />
 
-		</div>
+            <div class="mb-3">
+                <label class="form-label"> Full Name </label>
 
+                <InputText class="form-control" placeholder="Enter your full name" @bind-Value="_model.FullName" />
 
-		@if (!string.IsNullOrWhiteSpace(_error)) {
-			<div class = "alert alert-danger">
-				@_error
-			</div>
-		}
+                <ValidationMessage For="@(() => _model.FullName)" class="validation-message" />
+            </div>
 
-		<EditForm Model = "_model"
-		          FormName = "RegisterForm"
-		          OnValidSubmit = "RegisterAsync">
+            <div class="mb-3">
+                <label class="form-label"> Email Address </label>
 
-			<DataAnnotationsValidator />
+                <InputText class="form-control" placeholder="Enter your email" @bind-Value="_model.Email" />
 
-			<ValidationSummary />
+                <ValidationMessage For="@(() => _model.Email)" class="validation-message" />
+            </div>
 
-			<div class = "mb-3">
+            <div class="mb-4">
+                <label class="form-label"> Password </label>
 
-				<label class = "form-label">
-					Full Name
-				</label>
+                <InputText class="form-control"
+                           type="password"
+                           placeholder="Create a password"
+                           @bind-Value="_model.Password" />
 
-				<InputText class = "form-control"
-				           placeholder = "Enter your full name"
-				           @bind-Value = "_model.FullName" />
+                <ValidationMessage For="@(() => _model.Password)" class="validation-message" />
+            </div>
 
-				<ValidationMessage For = "@(() => _model.FullName)"
-				                   class = "validation-message" />
+            <button class="btn btn-primary auth-login-button w-100" type="submit" disabled="@_loading">
+                @(_loading ? "Creating Account..." : "CREATE ACCOUNT")
+            </button>
+        </EditForm>
 
-			</div>
+        <div class="auth-footer">
+            Already have an account?
 
-			<div class = "mb-3">
-
-				<label class = "form-label">
-					Email Address
-				</label>
-
-				<InputText class = "form-control"
-				           placeholder = "Enter your email"
-				           @bind-Value = "_model.Email" />
-
-				<ValidationMessage For = "@(() => _model.Email)"
-				                   class = "validation-message" />
-
-			</div>
-
-			<div class = "mb-4">
-
-				<label class = "form-label">
-					Password
-				</label>
-
-				<InputText class = "form-control"
-				           type = "password"
-				           placeholder = "Create a password"
-				           @bind-Value = "_model.Password" />
-
-				<ValidationMessage For = "@(() => _model.Password)"
-				                   class = "validation-message" />
-
-			</div>
-
-			<button class = "btn btn-primary auth-login-button w-100"
-			        type = "submit"
-			        disabled = "@_loading">
-
-				@(_loading ? "Creating Account..." : "CREATE ACCOUNT")
-
-			</button>
-
-		</EditForm>
-
-		<div class = "auth-footer">
-
-			Already have an account?
-
-			<NavLink href = "/login">
-				Login
-			</NavLink>
-
-		</div>
-
-	</div>
-
+            <NavLink href="/login"> Login </NavLink>
+        </div>
+    </div>
 </div>
+
 
 @code
 {
-	private readonly RegisterRequest _model = new();
+    private readonly RegisterRequest _model = new();
 
-	private bool _loading;
+    private bool _loading;
 
-	private string? _error;
+    private string? _error;
 
-	private async Task RegisterAsync() {
-		try {
-			_loading = true;
-			_error = null;
+    private async Task RegisterAsync()
+    {
+        try
+        {
+            _loading = true;
+            _error = null;
 
-			await AuthenticationService.RegisterAsync(_model);
+            await AuthenticationService.RegisterAsync(_model);
 
-			NavigationManager.NavigateTo("/login", true);
-		}
-		catch (Exception ex) {
-			_error = ex.Message;
-		}
-		finally {
-			_loading = false;
-		}
-	}
+            NavigationManager.NavigateTo("/login", true);
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
 }

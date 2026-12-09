@@ -11,8 +11,7 @@ public class SilverRateService : ISilverRateService
     private readonly IIndiaDateTimeService _indiaDateTime;
     private readonly ISilverRateRepository _repo;
 
-    public SilverRateService(ISilverRateRepository repo,
-        IIndiaDateTimeService indiaDateTime)
+    public SilverRateService(ISilverRateRepository repo, IIndiaDateTimeService indiaDateTime)
     {
         _repo = repo;
         _indiaDateTime = indiaDateTime;
@@ -23,10 +22,8 @@ public class SilverRateService : ISilverRateService
         var price = new SilverPrice
         {
             PriceDate = _indiaDateTime.Today,
-
             SellPriceSilly = request.SellPriceSilly,
             BuyPriceSilly = request.BuyPriceSilly,
-
             UpdatedAt = DateTime.UtcNow
         };
 

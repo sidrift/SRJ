@@ -11,13 +11,9 @@ public class DashboardRateResponse
 
 public class GoldDashboardRate
 {
-    public decimal SellPrice24KImp { get; set; }
+    public decimal SellPrice24K { get; set; }
 
-    public decimal BuyPrice24KImp { get; set; }
-
-    public decimal SellPrice24KFt { get; set; }
-
-    public decimal BuyPrice24KFt { get; set; }
+    public decimal BuyPrice24K { get; set; }
 
     public decimal SellPrice22K { get; set; }
 
@@ -31,8 +27,4 @@ public class SilverDashboardRate
     public decimal SellPriceSilly { get; set; }
 
     public decimal BuyPriceSilly { get; set; }
-
-    public decimal SellPrice99 { get; set; }
-
-    public decimal BuyPrice99 { get; set; }
 }

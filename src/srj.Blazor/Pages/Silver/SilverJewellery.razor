@@ -4,130 +4,97 @@
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.JSInterop
 @inject IJSRuntime JS
-
 @inherits srj.Blazor.Services.AuthorizedPageBase
 @inject HttpClient Http
 
 <PageTitle>Silver Jewellery</PageTitle>
 
 <HeadContent>
-	<link href = "css/silver-jewellery.css"
-	      rel = "stylesheet" />
+	<link href = "css/silver-jewellery.css" rel = "stylesheet" />
 </HeadContent>
 
-<div class = "silver-rate-container">
-	<div class = "silver-header">
+<div class="silver-rate-container">
+	<div class="silver-header">
 		<div>
 			<h2>
-				<i class = "bi bi-gem">
-				</i>
+				<i class="bi bi-gem"> </i>
 				Silver Jewellery
 			</h2>
-			<p class = "text-muted mb-0">
-				Add new silver jewellery item
-			</p>
+			<p class="text-muted mb-0">Add new silver jewellery item</p>
 		</div>
 	</div>
-	@if (_editContext != null) {
-		<EditForm EditContext = "_editContext"
-		          OnValidSubmit = "Save">
-			<div class = "rate-card">
+	@if (_editContext != null)
+	{
+		<EditForm EditContext="_editContext" OnValidSubmit="Save">
+			<div class="rate-card">
 				<!-- Category -->
-				<div class = "rate-section">
+				<div class="rate-section">
 					<h5>
-						<i class = "bi bi-tags-fill">
-						</i>
+						<i class="bi bi-tags-fill"> </i>
 						Category
 					</h5>
-					<div class = "rate-field">
-						<label>
-							Category
-						</label>
-						<InputSelect class = "form-select"
-						             @bind-Value = "_model.CategoryId">
-							<option value = "0">
-								-- Select Category --
-							</option>
-							@foreach (var category in _categories) {
-								<option value = "@category.Id">
-									@category.Name
-								</option>
+					<div class="rate-field">
+						<label> Category </label>
+						<InputSelect class="form-select" @bind-Value="_model.CategoryId">
+							<option value="0">-- Select Category --</option>
+							@foreach (var category in _categories)
+							{
+								<option value="@category.Id">@category.Name</option>
 							}
 						</InputSelect>
 					</div>
 				</div>
-				<div class = "form-check form-switch remember-category">
-					<InputCheckbox id = "rememberCategory"
-					               class = "form-check-input"
-					               @bind-Value = "_rememberCategory" />
-					<label class = "form-check-label"
-					       for = "rememberCategory">
-						Remember Category
-					</label>
+				<div class="form-check form-switch remember-category">
+					<InputCheckbox id="rememberCategory" class="form-check-input" @bind-Value="_rememberCategory" />
+					<label class="form-check-label" for="rememberCategory"> Remember Category </label>
 				</div>
 				<!-- Weight & Purity -->
-				<div class = "rate-section">
+				<div class="rate-section">
 					<h5>
-						<i class = "bi bi-speedometer2">
-						</i>
+						<i class="bi bi-speedometer2"> </i>
 						Weight & Purity
 					</h5>
-					<div class = "rate-grid">
-						<div class = "rate-field">
-							<label>
-								Weight (grams)
-							</label>
-							<InputNumber class = "form-control"
-							             @bind-Value = "_model.WeightInGrams" />
+					<div class="rate-grid">
+						<div class="rate-field">
+							<label> Weight (grams) </label>
+							<InputNumber class="form-control" @bind-Value="_model.WeightInGrams" />
 						</div>
-						<div class = "rate-field">
-							<label>
-								Purity (%)
-							</label>
-							<InputNumber class = "form-control"
-							             @bind-Value = "_model.Purity" />
+						<div class="rate-field">
+							<label> Purity (%) </label>
+							<InputNumber class="form-control" @bind-Value="_model.Purity" />
 						</div>
 					</div>
 				</div>
 				<!-- Making Charge -->
-				<div class = "rate-section">
+				<div class="rate-section">
 					<h5>
-						<i class = "bi bi-cash-stack">
-						</i>
+						<i class="bi bi-cash-stack"> </i>
 						Making Charge
 					</h5>
-					<div class = "rate-field">
-						<label>
-							Making Charge (₹ / gram)
-						</label>
-						<InputNumber class = "form-control"
-						             @bind-Value = "_model.SilverMakingChargePerGram" />
+					<div class="rate-field">
+						<label> Making Charge (₹ / gram) </label>
+						<InputNumber class="form-control" @bind-Value="_model.SilverMakingChargePerGram" />
 					</div>
 				</div>
 
 				<!-- Item Status & Worker -->
-				<div class = "rate-section">
+				<div class="rate-section">
 					<h5>
-						<i class = "bi bi-person-badge-fill"></i>
+						<i class="bi bi-person-badge-fill"></i>
 						Item Details
 					</h5>
 
-					<div class = "rate-grid">
-						<div class = "rate-field">
+					<div class="rate-grid">
+						<div class="rate-field">
 							<label>Worker Name</label>
-							<InputText class = "form-control"
-							           @bind-Value = "_model.WorkerName" />
+							<InputText class="form-control" @bind-Value="_model.WorkerName" />
 						</div>
 					</div>
-					
 				</div>
 
-				<div class = "text-end mt-4">
-					<button class = "save-btn"
-					        type = "submit"
-					        disabled = "@(!_canSave || _saving)">
-						<i class = "bi bi-floppy-fill me-2">
-						</i>
+				<div class="text-end mt-4">
+					<button class="save-btn" type="submit" disabled="@(!_canSave || _saving)">
+						<i class="bi bi-floppy-fill me-2"> </i>
 						@(_saving ? "Saving..." : "Save Jewellery")
 					</button>
 				</div>
@@ -136,27 +103,19 @@
 	}
 </div>
 
-@if (_showSuccessDialog) {
-	<div class = "dialog-overlay">
-		<div class = "success-dialog">
-			<div class = "dialog-icon">
-				<i class = "bi bi-check-circle-fill">
-				</i>
+@if (_showSuccessDialog)
+{
+	<div class="dialog-overlay">
+		<div class="success-dialog">
+			<div class="dialog-icon">
+				<i class="bi bi-check-circle-fill"> </i>
 			</div>
-			<h4>
-				Silver Jewellery Added
-			</h4>
-			<p>
-				The jewellery item has been added successfully.
-			</p>
-			<button class = "save-btn"
-			        @onclick = "CloseSuccessDialog">
-				OK
-			</button>
+			<h4>Silver Jewellery Added</h4>
+			<p>The jewellery item has been added successfully.</p>
+			<button class="save-btn" @onclick="CloseSuccessDialog">OK</button>
 		</div>
 	</div>
 }
-
 @if (_showErrorDialog)
 {
 	<div class="dialog-overlay">
@@ -165,224 +124,209 @@
 				<i class="bi bi-exclamation-triangle-fill"></i>
 			</div>
 
-			<h4>
-				Unable to Save Jewellery
-			</h4>
+			<h4>Unable to Save Jewellery</h4>
 
-			<p>
-				@_errorMessage
-			</p>
+			<p>@_errorMessage</p>
 
-			<button class="save-btn"
-					@onclick="CloseErrorDialog">
-				OK
-			</button>
+			<button class="save-btn" @onclick="CloseErrorDialog">OK</button>
 		</div>
 	</div>
 }
 
-@code {
-	private bool _rememberCategory = true;
 
-	private EditContext? _editContext;
-	private bool _canSave;
+@code 
+{
+    private bool _rememberCategory = true;
+    private EditContext? _editContext;
+    private bool _canSave;
+    private bool _showSuccessDialog;
+    private SilverJewelleryRequest _model = new() { Purity = 92m };
+    private List<CategoryDto> _categories = new();
+    private bool _loading;
+    private bool _saving;
+    private string? _errorMessage;
+    private bool _showErrorDialog;
 
-	private bool _showSuccessDialog;
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCategories();
 
-	private SilverJewelleryRequest _model = new() {
-		Purity = 92m
-	};
+        CreateEditContext();
+    }
 
-	private List<CategoryDto> _categories = new();
+    private void CreateEditContext()
+    {
+        _editContext = new EditContext(_model);
 
-	private bool _loading;
-	private bool _saving;
+        _editContext.OnFieldChanged += (_, _) =>
+        {
+            _canSave = CanSave();
+            StateHasChanged();
+        };
 
-	private string? _errorMessage;
+        _canSave = CanSave();
+    }   
 
-	protected override async Task OnInitializedAsync() {
-		await LoadCategories();
+    private void CloseErrorDialog()
+    {
+        _showErrorDialog = false;
+        _errorMessage = null;
+    }
 
-		CreateEditContext();
-	}
+    private bool CanSave()
+    {
+        if (_model.CategoryId <= 0)
+            return false;
 
-	private void CreateEditContext() {
-		_editContext = new EditContext(_model);
+        if (!_model.WeightInGrams.HasValue || _model.WeightInGrams <= 0)
+            return false;
 
-		_editContext.OnFieldChanged += (_, _) => {
-			_canSave = CanSave();
-			StateHasChanged();
-		};
+        if (_model.Purity is <= 0 or > 100)
+            return false;
 
-		_canSave = CanSave();
-	}
-	
-	private bool _showErrorDialog;
+        if (!_model.SilverMakingChargePerGram.HasValue)
+            return false;
 
-	private void CloseErrorDialog()
-	{
-		_showErrorDialog = false;
-		_errorMessage = null;
-	}
+        return true;
+    }
 
-	private bool CanSave() {
-		if (_model.CategoryId <= 0)
-			return false;
+    private async Task LoadCategories()
+    {
+        _loading = true;
+        _errorMessage = null;
 
-		if (!_model.WeightInGrams.HasValue || _model.WeightInGrams <= 0)
-			return false;
+        try
+        {
+            _categories =
+                await Http.GetFromJsonAsync<List<CategoryDto>>("item-categories?metal=2") ??
+                new List<CategoryDto>();
+        }
+        catch
+        {
+            _errorMessage = "Unable to load categories.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
 
-		if (_model.Purity is <= 0 or > 100)
-			return false;
+    private async Task Save()
+    {
+        _saving = true;
+        _errorMessage = null;
+        _showErrorDialog = false;
 
-		if (!_model.SilverMakingChargePerGram.HasValue)
-			return false;
+        try
+        {
+            var response = await Http.PostAsJsonAsync("jewelry/silver", _model);
 
-		return true;
-	}
+            if (response.IsSuccessStatusCode)
+            {
+                var categoryId = _rememberCategory ? _model.CategoryId : 0;
 
-	private async Task LoadCategories() {
-		_loading = true;
-		_errorMessage = null;
+                _model = new SilverJewelleryRequest { CategoryId = categoryId, Purity = 92m };
 
-		try {
-			_categories =
-				await Http.GetFromJsonAsync<List<CategoryDto>>(
-					"item-categories?metal=2")
-				?? new List<CategoryDto>();
-		}
-		catch {
-			_errorMessage = "Unable to load categories.";
-		}
-		finally {
-			_loading = false;
-		}
-	}
+                CreateEditContext();
+                _showSuccessDialog = true;
 
-	private async Task Save()
-	{
-		_saving = true;
-		_errorMessage = null;
-		_showErrorDialog = false;
+                await JS.InvokeVoidAsync("scrollToTop");
+            }
+            else
+            {
+                _errorMessage = await GetApiErrorMessage(response);
+                _showErrorDialog = true;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to connect to the server. Please check your connection.";
 
-		try
-		{
-			var response = await Http.PostAsJsonAsync(
-				"jewelry/silver",
-				_model
-			);
+            _showErrorDialog = true;
+        }
+        catch (TaskCanceledException)
+        {
+            _errorMessage = "The request timed out. Please try again.";
 
-			if (response.IsSuccessStatusCode)
-			{
-				var categoryId = _rememberCategory
-					? _model.CategoryId
-					: 0;
+            _showErrorDialog = true;
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Something went wrong: {ex.Message}";
+            _showErrorDialog = true;
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
 
-				_model = new SilverJewelleryRequest
-				{
-					CategoryId = categoryId,
-					Purity = 92m
-				};
+    private static async Task<string> GetApiErrorMessage(HttpResponseMessage response)
+    {
+        var content = await response.Content.ReadAsStringAsync();
 
-				CreateEditContext();
-				_showSuccessDialog = true;
+        if (!string.IsNullOrWhiteSpace(content))
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(content);
 
-				await JS.InvokeVoidAsync("scrollToTop");
-			}
-			else
-			{
-				_errorMessage = await GetApiErrorMessage(response);
-				_showErrorDialog = true;
-			}
-		}
-		catch (HttpRequestException)
-		{
-			_errorMessage =
-				"Unable to connect to the server. Please check your connection.";
+                var root = document.RootElement;
 
-			_showErrorDialog = true;
-		}
-		catch (TaskCanceledException)
-		{
-			_errorMessage =
-				"The request timed out. Please try again.";
+                if (root.TryGetProperty("message", out var message) &&
+                    message.ValueKind == JsonValueKind.String)
+                {
+                    return message.GetString()!;
+                }
 
-			_showErrorDialog = true;
-		}
-		catch (Exception ex)
-		{
-			_errorMessage = $"Something went wrong: {ex.Message}";
-			_showErrorDialog = true;
-		}
-		finally
-		{
-			_saving = false;
-		}
-	}
+                if (root.TryGetProperty("detail", out var detail) &&
+                    detail.ValueKind == JsonValueKind.String)
+                {
+                    return detail.GetString()!;
+                }
 
-	private static async Task<string> GetApiErrorMessage(
-	HttpResponseMessage response)
-	{
-		var content = await response.Content.ReadAsStringAsync();
+                if (root.TryGetProperty("title", out var title) &&
+                    title.ValueKind == JsonValueKind.String)
+                {
+                    return title.GetString()!;
+                }
+            }
+            catch (JsonException)
+            {
+                return content;
+            }
+        }
 
-		if (!string.IsNullOrWhiteSpace(content))
-		{
-			try
-			{
-				using var document = JsonDocument.Parse(content);
+        return $"Unable to save jewellery. Server returned {(int)response.StatusCode} ({response.ReasonPhrase}).";
+    }
 
-				var root = document.RootElement;
+    private void CloseSuccessDialog()
+    {
+        _showSuccessDialog = false;
+    }
 
-				if (root.TryGetProperty("message", out var message) &&
-					message.ValueKind == JsonValueKind.String)
-				{
-					return message.GetString()!;
-				}
+    public class SilverJewelleryRequest
+    {
+        public int CategoryId { get; set; }
 
-				if (root.TryGetProperty("detail", out var detail) &&
-					detail.ValueKind == JsonValueKind.String)
-				{
-					return detail.GetString()!;
-				}
+        public decimal? WeightInGrams { get; set; }
 
-				if (root.TryGetProperty("title", out var title) &&
-					title.ValueKind == JsonValueKind.String)
-				{
-					return title.GetString()!;
-				}
-			}
-			catch (JsonException)
-			{
-				return content;
-			}
-		}
+        public decimal? SilverMakingChargePerGram { get; set; }
 
-		return $"Unable to save jewellery. Server returned {(int)response.StatusCode} ({response.ReasonPhrase}).";
-	}
+        public decimal Purity { get; set; }
 
-	private void CloseSuccessDialog() {
-		_showSuccessDialog = false;
-	}
+        public string? WorkerName { get; set; }
+    }
 
-	public class SilverJewelleryRequest {
-		public int CategoryId { get; set; }
+    public class CategoryDto
+    {
+        public int Id { get; set; }
 
-		public decimal? WeightInGrams { get; set; }
+        public string Name { get; set; } = string.Empty;
+    }
 
-		public decimal? SilverMakingChargePerGram { get; set; }
-
-		public decimal Purity { get; set; }
-
-		public string? WorkerName { get; set; }
-	}
-
-	public class CategoryDto {
-		public int Id { get; set; }
-
-		public string Name { get; set; } = string.Empty;
-	}
-
-	public class ApiError {
-		public string? Message { get; set; }
-	}
+    public class ApiError
+    {
+        public string? Message { get; set; }
+    }
 }

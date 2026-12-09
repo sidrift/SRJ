@@ -10,13 +10,13 @@
 	margin-bottom: 25px;
 }
 
-.dashboard-header h2 {
-	font-weight: 700;
-}
+	.dashboard-header h2 {
+		font-weight: 700;
+	}
 
-.dashboard-header p {
-	color: #777;
-}
+	.dashboard-header p {
+		color: #777;
+	}
 
 .dashboard-date {
 	display: inline-flex;
@@ -42,21 +42,21 @@
 	font-weight: 700;
 }
 
-.dashboard-section-title.gold {
-	color: #8a6d00;
-}
+	.dashboard-section-title.gold {
+		color: #8a6d00;
+	}
 
-.dashboard-section-title.gold i {
-	color: #d4af37;
-}
+		.dashboard-section-title.gold i {
+			color: #d4af37;
+		}
 
-.dashboard-section-title.silver {
-	color: #495057;
-}
+	.dashboard-section-title.silver {
+		color: #495057;
+	}
 
-.dashboard-section-title.silver i {
-	color: #adb5bd;
-}
+		.dashboard-section-title.silver i {
+			color: #adb5bd;
+		}
 
 /* Grid */
 .dashboard-grid {
@@ -74,29 +74,29 @@
 	transition: .2s;
 }
 
-.dashboard-rate-card:hover {
-	transform: translateY(-4px);
-}
+	.dashboard-rate-card:hover {
+		transform: translateY(-4px);
+	}
 
-/* Gold */
-.dashboard-rate-card.gold {
-	border: 1px solid #ead98c;
-}
+	/* Gold */
+	.dashboard-rate-card.gold {
+		border: 1px solid #ead98c;
+	}
 
-.dashboard-rate-card.gold .dashboard-rate-header {
-	background: linear-gradient(135deg, #d4af37, #f7e27d);
-	color: #3b2700;
-}
+		.dashboard-rate-card.gold .dashboard-rate-header {
+			background: linear-gradient(135deg, #d4af37, #f7e27d);
+			color: #3b2700;
+		}
 
-/* Silver */
-.dashboard-rate-card.silver {
-	border: 1px solid #d9dde2;
-}
+	/* Silver */
+	.dashboard-rate-card.silver {
+		border: 1px solid #d9dde2;
+	}
 
-.dashboard-rate-card.silver .dashboard-rate-header {
-	background: linear-gradient(135deg, #cfd4da, #f8f9fa);
-	color: #495057;
-}
+		.dashboard-rate-card.silver .dashboard-rate-header {
+			background: linear-gradient(135deg, #cfd4da, #f8f9fa);
+			color: #495057;
+		}
 
 .dashboard-rate-header {
 	padding: 15px 20px;
@@ -114,17 +114,17 @@
 	border-bottom: 1px solid #eee;
 }
 
-.dashboard-price-item:last-child {
-	border-bottom: none;
-}
+	.dashboard-price-item:last-child {
+		border-bottom: none;
+	}
 
-.dashboard-price-item span {
-	color: #777;
-}
+	.dashboard-price-item span {
+		color: #777;
+	}
 
-.dashboard-price-item strong {
-	font-size: 1.15rem;
-}
+	.dashboard-price-item strong {
+		font-size: 1.15rem;
+	}
 
 @media (max-width: 768px) {
 	.dashboard-container {
@@ -140,7 +140,6 @@
 	.dashboard-grid {
 		grid-template-columns: 1fr;
 	}
-
 }
 
 .dashboard-date-picker {
@@ -172,9 +171,9 @@
 	font-weight: 600;
 }
 
-.historical-warning i {
-	margin-right: 8px;
-}
+	.historical-warning i {
+		margin-right: 8px;
+	}
 
 .dashboard-warning {
 	margin-bottom: 20px;

@@ -1,12 +1,12 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using srj.Application.Dtos.Request.Authentication;
 using srj.Application.Dtos.Response.Authentication;
 using srj.Application.Interface.Services.Authentication;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 namespace srj.Infrastructure.Identity;
 
@@ -16,11 +16,7 @@ public class AuthenticationService : IAuthenticationService
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public AuthenticationService(
-        UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager,
-        IConfiguration configuration
-    )
+    public AuthenticationService(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IConfiguration configuration)
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -45,9 +41,7 @@ public class AuthenticationService : IAuthenticationService
         var result = await _userManager.CreateAsync(user, request.Password);
 
         if (!result.Succeeded)
-            throw new InvalidOperationException(
-                string.Join(Environment.NewLine, result.Errors.Select(x => x.Description))
-            );
+            throw new InvalidOperationException(string.Join(Environment.NewLine, result.Errors.Select(x => x.Description)));
     }
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request)
@@ -63,9 +57,7 @@ public class AuthenticationService : IAuthenticationService
             throw new UnauthorizedAccessException("Invalid email or password.");
 
         if (!user.IsVerifiedAccess)
-            throw new UnauthorizedAccessException(
-                "Your account is awaiting administrator approval."
-            );
+            throw new UnauthorizedAccessException("Your account is awaiting administrator approval.");
 
         return GenerateJwt(user);
     }

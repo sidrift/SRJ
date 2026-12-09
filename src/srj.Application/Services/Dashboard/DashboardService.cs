@@ -11,11 +11,7 @@ public class DashboardService : IDashboardService
     private readonly IGoldRateRepository _goldRateRepository;
     private readonly ISilverRateRepository _silverRateRepository;
 
-    public DashboardService(
-        IGoldRateRepository goldRateRepository,
-        ISilverRateRepository silverRateRepository,
-        IIndiaDateTimeService dateTimeService
-    )
+    public DashboardService(IGoldRateRepository goldRateRepository, ISilverRateRepository silverRateRepository, IIndiaDateTimeService dateTimeService)
     {
         _goldRateRepository = goldRateRepository;
         _silverRateRepository = silverRateRepository;
@@ -32,27 +28,21 @@ public class DashboardService : IDashboardService
         {
             PriceDate = date,
 
-            Gold =
-                goldRate == null
-                    ? null
-                    : new GoldDashboardRate
-                    {
-                        SellPrice24KImp = goldRate.SellPrice24KImp,
-                        BuyPrice24KImp = goldRate.BuyPrice24KImp,
+            Gold = goldRate == null ? null : new GoldDashboardRate
+            {
+                SellPrice24K = goldRate.SellPrice24KImp,
+                BuyPrice24K = goldRate.BuyPrice24KImp,
 
-                        SellPrice22K = goldRate.SellPrice22K,
-                        SellPrice20K = goldRate.SellPrice20K,
-                        SellPrice18K = goldRate.SellPrice18K,
-                    },
+                SellPrice22K = goldRate.SellPrice22K,
+                SellPrice20K = goldRate.SellPrice20K,
+                SellPrice18K = goldRate.SellPrice18K,
+            },
 
-            Silver =
-                silverRate == null
-                    ? null
-                    : new SilverDashboardRate
-                    {
-                        SellPriceSilly = silverRate.SellPriceSilly,
-                        BuyPriceSilly = silverRate.BuyPriceSilly,
-                    },
+            Silver = silverRate == null ? null : new SilverDashboardRate
+            {
+                SellPriceSilly = silverRate.SellPriceSilly,
+                BuyPriceSilly = silverRate.BuyPriceSilly,
+            },
         };
     }
 }

@@ -15,21 +15,11 @@ public sealed class BackgroundWorker : BackgroundService
     private readonly IConfiguration _configuration;
     private readonly ILogger<BackgroundWorker> _logger;
     private readonly IPrinterStatusService _printerStatusService;
-
-    private static readonly TimeSpan RecoveryScanInterval =
-        TimeSpan.FromSeconds(30);
-
-    private static readonly TimeSpan ProcessingTimeout =
-        TimeSpan.FromMinutes(5);
-
-    private static readonly TimeSpan StatusInterval =
-        TimeSpan.FromSeconds(15);
-
-    private static readonly TimeSpan DeletionLease =
-        TimeSpan.FromMinutes(5);
-
+    private static readonly TimeSpan RecoveryScanInterval = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan ProcessingTimeout = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan StatusInterval = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan DeletionLease = TimeSpan.FromMinutes(5);
     private readonly SemaphoreSlim _scanLock = new(1, 1);
-
     private HubConnection? _connection;
 
     public BackgroundWorker(
@@ -44,8 +34,7 @@ public sealed class BackgroundWorker : BackgroundService
         _printerStatusService = printerStatusService;
     }
 
-    protected override async Task ExecuteAsync(
-        CancellationToken stoppingToken)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var lastRecoveryScan = DateTimeOffset.MinValue;
         var lastStatusReport = DateTimeOffset.MinValue;
@@ -55,41 +44,32 @@ public sealed class BackgroundWorker : BackgroundService
 
         if (string.IsNullOrWhiteSpace(hubUrl))
         {
-            throw new InvalidOperationException(
-                "SignalR:HubUrl configuration is missing.");
+            throw new InvalidOperationException("SignalR:HubUrl configuration is missing.");
         }
 
         if (string.IsNullOrWhiteSpace(apiKey))
         {
-            throw new InvalidOperationException(
-                "PrintAgent:ApiKey configuration is missing.");
+            throw new InvalidOperationException("PrintAgent:ApiKey configuration is missing.");
         }
 
         _connection = new HubConnectionBuilder()
             .WithUrl(hubUrl, options =>
             {
-                options.Headers.Add(
-                    "X-Print-Agent-Key",
-                    apiKey);
-            })
-            .WithAutomaticReconnect()
-            .Build();
+                options.Headers.Add("X-Print-Agent-Key", apiKey);
+            }).WithAutomaticReconnect().Build();
 
         // Handle new print-job notifications.
         _connection.On<Guid>(
             "PrintJobAvailable",
             async printJobId =>
             {
-                await ProcessJobAsync(
-                    printJobId,
-                    stoppingToken);
+                await ProcessJobAsync(printJobId, stoppingToken);
             });
 
         // Handle automatic SignalR reconnections.
         _connection.Reconnected += async _ =>
         {
-            _logger.LogInformation(
-                "Reconnected to PrintJobHub.");
+            _logger.LogInformation("Reconnected to PrintJobHub.");
 
             await ReportPrinterStatusAsync(stoppingToken);
 
@@ -112,8 +92,7 @@ public sealed class BackgroundWorker : BackgroundService
                 {
                     await ScanPendingJobsAsync(stoppingToken);
 
-                    await ScanPendingBarcodeDeletionsAsync(
-                        stoppingToken);
+                    await ScanPendingBarcodeDeletionsAsync(stoppingToken);
 
                     lastRecoveryScan = DateTimeOffset.UtcNow;
                 }
@@ -123,8 +102,7 @@ public sealed class BackgroundWorker : BackgroundService
                 {
                     await _connection.StartAsync(stoppingToken);
 
-                    _logger.LogInformation(
-                        "Connected to PrintJobHub.");
+                    _logger.LogInformation("Connected to PrintJobHub.");
 
                     await ReportPrinterStatusAsync(stoppingToken);
 
@@ -147,36 +125,27 @@ public sealed class BackgroundWorker : BackgroundService
                     }
                 }
 
-                await Task.Delay(
-                    TimeSpan.FromSeconds(5),
-                    stoppingToken);
+                await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             }
-            catch (OperationCanceledException)
-                when (stoppingToken.IsCancellationRequested)
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 break;
             }
             catch (Exception ex)
             {
-                _logger.LogError(
-                    ex,
-                    "PrintAgent background worker error. Retrying...");
+                _logger.LogError(ex, "PrintAgent background worker error. Retrying...");
 
-                await Task.Delay(
-                    TimeSpan.FromSeconds(5),
-                    stoppingToken);
+                await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             }
         }
     }
 
-    private async Task ReportPrinterStatusAsync(
-        CancellationToken cancellationToken)
+    private async Task ReportPrinterStatusAsync(CancellationToken cancellationToken)
     {
         if (_connection?.State != HubConnectionState.Connected)
             return;
 
-        var result = await _printerStatusService.CheckAsync(
-            cancellationToken);
+        var result = await _printerStatusService.CheckAsync(cancellationToken);
 
         await _connection.InvokeAsync(
             "ReportPrinterStatus",
@@ -187,43 +156,30 @@ public sealed class BackgroundWorker : BackgroundService
             result.RawStatus,
             cancellationToken);
 
-        _logger.LogInformation(
-            "Printer status reported. Ready: {IsReady}, Status: {Status}",
-            result.IsReady,
-            result.Status);
+        _logger.LogInformation("Printer status reported. Ready: {IsReady}, Status: {Status}", result.IsReady, result.Status);
     }
 
-    private async Task ProcessJobAsync(
-        Guid printJobId,
-        CancellationToken cancellationToken)
+    private async Task ProcessJobAsync(Guid printJobId, CancellationToken cancellationToken)
     {
         try
         {
             using var scope = _scopeFactory.CreateScope();
 
-            var processor = scope.ServiceProvider
-                .GetRequiredService<PrintJobProcessor>();
+            var processor = scope.ServiceProvider.GetRequiredService<PrintJobProcessor>();
 
-            await processor.ProcessAsync(
-                printJobId,
-                cancellationToken);
+            await processor.ProcessAsync(printJobId, cancellationToken);
         }
-        catch (OperationCanceledException)
-            when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // Normal shutdown.
         }
         catch (Exception ex)
         {
-            _logger.LogError(
-                ex,
-                "Failed to process print job {JobId}",
-                printJobId);
+            _logger.LogError(ex, "Failed to process print job {JobId}", printJobId);
         }
     }
 
-    private async Task ScanPendingJobsAsync(
-        CancellationToken cancellationToken)
+    private async Task ScanPendingJobsAsync(CancellationToken cancellationToken)
     {
         if (_connection?.State != HubConnectionState.Connected)
             return;
@@ -236,8 +192,7 @@ public sealed class BackgroundWorker : BackgroundService
         {
             using var scope = _scopeFactory.CreateScope();
 
-            var db = scope.ServiceProvider
-                .GetRequiredService<JewelryDbContext>();
+            var db = scope.ServiceProvider.GetRequiredService<JewelryDbContext>();
 
             var now = DateTime.UtcNow;
             var staleBefore = now - ProcessingTimeout;
@@ -245,17 +200,9 @@ public sealed class BackgroundWorker : BackgroundService
             var pendingJobIds = await db.PrintJobs
                 .AsNoTracking()
                 .Where(x =>
-                    x.Status == "Pending" ||
-
-                    (x.Status == "Failed" &&
-                     x.RetryCount < 3 &&
-                     (x.NextAttemptAt == null ||
-                      x.NextAttemptAt <= now)) ||
-
-                    (x.Status == "Processing" &&
-                     x.RetryCount < 3 &&
-                     x.StartedAt != null &&
-                     x.StartedAt <= staleBefore)
+                    x.Status == "Pending"
+                    || (x.Status == "Failed" && x.RetryCount < 3 && (x.NextAttemptAt == null || x.NextAttemptAt <= now))
+                    || (x.Status == "Processing" && x.RetryCount < 3 && x.StartedAt != null && x.StartedAt <= staleBefore)
                 )
                 .OrderBy(x => x.CreatedAt)
                 .Select(x => x.Id)
@@ -264,29 +211,22 @@ public sealed class BackgroundWorker : BackgroundService
             if (pendingJobIds.Count == 0)
                 return;
 
-            _logger.LogInformation(
-                "Recovery scan found {Count} eligible print jobs.",
-                pendingJobIds.Count);
+            _logger.LogInformation("Recovery scan found {Count} eligible print jobs.", pendingJobIds.Count);
 
             foreach (var printJobId in pendingJobIds)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                await ProcessJobAsync(
-                    printJobId,
-                    cancellationToken);
+                await ProcessJobAsync(printJobId, cancellationToken);
             }
         }
-        catch (OperationCanceledException)
-            when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // Normal shutdown.
         }
         catch (Exception ex)
         {
-            _logger.LogError(
-                ex,
-                "Failed to scan pending print jobs.");
+            _logger.LogError(ex, "Failed to scan pending print jobs.");
         }
         finally
         {
@@ -294,8 +234,7 @@ public sealed class BackgroundWorker : BackgroundService
         }
     }
 
-    private async Task ScanPendingBarcodeDeletionsAsync(
-        CancellationToken cancellationToken)
+    private async Task ScanPendingBarcodeDeletionsAsync(CancellationToken cancellationToken)
     {
         // Use the same lock as the print-job recovery scan.
         if (!await _scanLock.WaitAsync(0, cancellationToken))
@@ -305,11 +244,9 @@ public sealed class BackgroundWorker : BackgroundService
         {
             using var scope = _scopeFactory.CreateScope();
 
-            var db = scope.ServiceProvider
-                .GetRequiredService<JewelryDbContext>();
+            var db = scope.ServiceProvider.GetRequiredService<JewelryDbContext>();
 
-            var fileStorage = scope.ServiceProvider
-                .GetRequiredService<IFileStorageService>();
+            var fileStorage = scope.ServiceProvider.GetRequiredService<IFileStorageService>();
 
             var now = DateTime.UtcNow;
 
@@ -326,9 +263,7 @@ public sealed class BackgroundWorker : BackgroundService
             if (messages.Count == 0)
                 return;
 
-            _logger.LogInformation(
-                "Found {Count} pending barcode deletion requests.",
-                messages.Count);
+            _logger.LogInformation("Found {Count} pending barcode deletion requests.", messages.Count);
 
             foreach (var message in messages)
             {
@@ -336,20 +271,16 @@ public sealed class BackgroundWorker : BackgroundService
 
                 try
                 {
-                    var request =
-                        JsonSerializer.Deserialize<BarcodeDeleteRequested>(
-                            message.Payload);
+                    var request = JsonSerializer.Deserialize<BarcodeDeleteRequested>(message.Payload);
 
                     if (request == null ||
                         string.IsNullOrWhiteSpace(request.BlobPath))
                     {
-                        throw new InvalidOperationException(
-                            "Invalid BarcodeDeleteRequested payload.");
+                        throw new InvalidOperationException("Invalid BarcodeDeleteRequested payload.");
                     }
 
                     // Lease the message before attempting deletion.
-                    message.NextAttemptAt =
-                        DateTime.UtcNow.Add(DeletionLease);
+                    message.NextAttemptAt = DateTime.UtcNow.Add(DeletionLease);
 
                     await db.SaveChangesAsync(cancellationToken);
 
@@ -363,13 +294,9 @@ public sealed class BackgroundWorker : BackgroundService
 
                     await db.SaveChangesAsync(cancellationToken);
 
-                    _logger.LogInformation(
-                        "Successfully deleted barcode blob {BlobPath}. Message: {MessageId}",
-                        request.BlobPath,
-                        message.Id);
+                    _logger.LogInformation("Successfully deleted barcode blob {BlobPath}. Message: {MessageId}", request.BlobPath, message.Id);
                 }
-                catch (OperationCanceledException)
-                    when (cancellationToken.IsCancellationRequested)
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
                     throw;
                 }
@@ -378,33 +305,23 @@ public sealed class BackgroundWorker : BackgroundService
                     message.RetryCount++;
                     message.ErrorMessage = ex.Message;
 
-                    var retrySeconds = Math.Min(
-                        300,
-                        Math.Pow(2, Math.Min(message.RetryCount, 8)));
+                    var retrySeconds = Math.Min(300, Math.Pow(2, Math.Min(message.RetryCount, 8)));
 
-                    message.NextAttemptAt =
-                        DateTime.UtcNow.AddSeconds(retrySeconds);
+                    message.NextAttemptAt = DateTime.UtcNow.AddSeconds(retrySeconds);
 
                     await db.SaveChangesAsync(cancellationToken);
 
-                    _logger.LogError(
-                        ex,
-                        "Failed to delete barcode for message {MessageId}. Retry count: {RetryCount}",
-                        message.Id,
-                        message.RetryCount);
+                    _logger.LogError(ex, "Failed to delete barcode for message {MessageId}. Retry count: {RetryCount}", message.Id, message.RetryCount);
                 }
             }
         }
-        catch (OperationCanceledException)
-            when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // Normal shutdown.
         }
         catch (Exception ex)
         {
-            _logger.LogError(
-                ex,
-                "Failed to scan pending barcode deletion requests.");
+            _logger.LogError(ex, "Failed to scan pending barcode deletion requests.");
         }
         finally
         {
@@ -412,8 +329,7 @@ public sealed class BackgroundWorker : BackgroundService
         }
     }
 
-    public override async Task StopAsync(
-        CancellationToken cancellationToken)
+    public override async Task StopAsync(CancellationToken cancellationToken)
     {
         if (_connection != null)
         {

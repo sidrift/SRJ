@@ -6,15 +6,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 #region Services
 
-builder.Services
-    .AddRazorComponents()
-    .AddInteractiveServerComponents();
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
-builder.Services.ConfigureHttpJsonOptions(options =>
-{
-    options.SerializerOptions.PropertyNameCaseInsensitive = true;
-
-});
+builder.Services.ConfigureHttpJsonOptions(options => { options.SerializerOptions.PropertyNameCaseInsensitive = true; });
 
 builder.Services.AddSingleton<TokenService>();
 
@@ -27,9 +21,7 @@ builder.Services.AddHttpClient("Api", client =>
     })
     .AddHttpMessageHandler<JwtHttpHandler>();
 
-builder.Services.AddScoped(sp =>
-    sp.GetRequiredService<IHttpClientFactory>()
-        .CreateClient("Api"));
+builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("Api"));
 
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 
@@ -51,8 +43,7 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 #endregion
 

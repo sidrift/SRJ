@@ -11,15 +11,15 @@
 	margin-bottom: 24px;
 }
 
-.inventory-header h2 {
-	margin: 0;
-	color: #c69214;
-	font-weight: 700;
-}
+	.inventory-header h2 {
+		margin: 0;
+		color: #c69214;
+		font-weight: 700;
+	}
 
-.inventory-header h2 i {
-	margin-right: 10px;
-}
+		.inventory-header h2 i {
+			margin-right: 10px;
+		}
 
 .inventory-card {
 	background: #fff;
@@ -29,14 +29,14 @@
 	margin-bottom: 24px;
 }
 
-.inventory-card h5 {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	margin-bottom: 24px;
-	color: #c69214;
-	font-weight: 600;
-}
+	.inventory-card h5 {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-bottom: 24px;
+		color: #c69214;
+		font-weight: 600;
+	}
 
 .filter-grid {
 	display: grid;
@@ -49,11 +49,11 @@
 	flex-direction: column;
 }
 
-.filter-field label {
-	font-weight: 600;
-	margin-bottom: 8px;
-	color: #555;
-}
+	.filter-field label {
+		font-weight: 600;
+		margin-bottom: 8px;
+		color: #555;
+	}
 
 .form-control,
 .form-select {
@@ -93,19 +93,19 @@
 	color: white;
 }
 
-.search-btn:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 8px 18px rgba(198, 146, 20, 0.25);
-}
+	.search-btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 18px rgba(198, 146, 20, 0.25);
+	}
 
 .clear-btn {
 	background: #f4f4f4;
 	border: 1px solid #ddd;
 }
 
-.clear-btn:hover {
-	background: #ececec;
-}
+	.clear-btn:hover {
+		background: #ececec;
+	}
 
 .table-header {
 	display: flex;
@@ -124,22 +124,22 @@
 	margin-bottom: 0;
 }
 
-.inventory-table thead th {
-	background: #faf7ef;
-	color: #8c6b00;
-	font-weight: 700;
-	border-bottom: 2px solid #eddba5;
-	white-space: nowrap;
-}
+	.inventory-table thead th {
+		background: #faf7ef;
+		color: #8c6b00;
+		font-weight: 700;
+		border-bottom: 2px solid #eddba5;
+		white-space: nowrap;
+	}
 
-.inventory-table tbody tr:hover {
-	background: #fffdf6;
-}
+	.inventory-table tbody tr:hover {
+		background: #fffdf6;
+	}
 
-.inventory-table td,
-.inventory-table th {
-	vertical-align: middle;
-}
+	.inventory-table td,
+	.inventory-table th {
+		vertical-align: middle;
+	}
 
 .metal-badge {
 	display: inline-flex;
@@ -152,15 +152,15 @@
 	font-weight: 600;
 }
 
-.metal-badge.gold {
-	background: #fff4cf;
-	color: #9f7700;
-}
+	.metal-badge.gold {
+		background: #fff4cf;
+		color: #9f7700;
+	}
 
-.metal-badge.silver {
-	background: #edf1f4;
-	color: #59656f;
-}
+	.metal-badge.silver {
+		background: #edf1f4;
+		color: #59656f;
+	}
 
 .stone {
 	display: inline-flex;
@@ -169,32 +169,30 @@
 	font-weight: 600;
 }
 
-.stone.yes {
-	color: #198754;
-}
+	.stone.yes {
+		color: #198754;
+	}
 
-.stone.no {
-	color: #6c757d;
-}
+	.stone.no {
+		color: #6c757d;
+	}
 
 .empty-state {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-
 	width: 100%;
 	min-height: 320px;
-
 	text-align: center;
 	color: #6c757d;
 }
 
-.empty-state i {
-	font-size: 60px;
-	color: #c69214;
-	margin-bottom: 16px;
-}
+	.empty-state i {
+		font-size: 60px;
+		color: #c69214;
+		margin-bottom: 16px;
+	}
 
 .pagination-bar {
 	display: flex;
@@ -211,14 +209,14 @@
 	min-width: 130px;
 }
 
-.page-btn:hover:not(:disabled) {
-	transform: translateY(-2px);
-}
+	.page-btn:hover:not(:disabled) {
+		transform: translateY(-2px);
+	}
 
-.page-btn:disabled {
-	opacity: 0.45;
-	cursor: not-allowed;
-}
+	.page-btn:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
 
 @media (max-width: 992px) {
 	.filter-grid {
@@ -303,10 +301,10 @@
 	transition: all 0.2s ease;
 }
 
-.sku-copy-btn:hover {
-	background: rgba(212, 175, 55, 0.15);
-	color: #d4af37;
-}
+	.sku-copy-btn:hover {
+		background: rgba(212, 175, 55, 0.15);
+		color: #d4af37;
+	}
 
 .sku-copied-tooltip {
 	position: absolute;
@@ -325,21 +323,22 @@
 	pointer-events: none;
 }
 
-.sku-copied-tooltip::after {
-	content: "";
-	position: absolute;
-	top: 100%;
-	left: 50%;
-	transform: translateX(-50%);
-	border: 5px solid transparent;
-	border-top-color: #198754;
-}
+	.sku-copied-tooltip::after {
+		content: "";
+		position: absolute;
+		top: 100%;
+		left: 50%;
+		transform: translateX(-50%);
+		border: 5px solid transparent;
+		border-top-color: #198754;
+	}
 
 @keyframes copiedFadeIn {
 	from {
 		opacity: 0;
 		transform: translate(-50%, 4px);
 	}
+
 	to {
 		opacity: 1;
 		transform: translate(-50%, 0);

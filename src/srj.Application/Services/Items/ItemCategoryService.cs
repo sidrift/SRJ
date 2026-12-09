@@ -10,8 +10,7 @@ public class ItemCategoryService : IItemCategoryService
     private readonly IItemCategoryRepository _categoryRepository;
     private readonly IJewelryItemRepository _itemRepository;
 
-    public ItemCategoryService(IItemCategoryRepository categoryRepository,
-        IJewelryItemRepository itemRepository)
+    public ItemCategoryService(IItemCategoryRepository categoryRepository, IJewelryItemRepository itemRepository)
     {
         _categoryRepository = categoryRepository;
         _itemRepository = itemRepository;
@@ -55,10 +54,8 @@ public class ItemCategoryService : IItemCategoryService
         var hasJewelryItems = await _itemRepository.HasItemsByCategoryIdAsync(id);
 
         if (hasJewelryItems)
-            throw new InvalidOperationException(
-                "Cannot delete category because jewellery items exist under this category.");
+            throw new InvalidOperationException("Cannot delete category because jewellery items exist under this category.");
 
         await _categoryRepository.DeleteAsync(id);
     }
-
 }

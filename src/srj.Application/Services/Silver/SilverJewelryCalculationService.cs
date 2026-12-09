@@ -12,11 +12,7 @@ public class SilverJewelryCalculationService : ISilverJewelryCalculationService
     private readonly IJewelryItemRepository _jewelryRepository;
     private readonly ISilverRateRepository _silverRateRepository;
 
-    public SilverJewelryCalculationService(
-        IJewelryItemRepository jewelryRepository,
-        ISilverRateRepository silverRateRepository,
-        IIndiaDateTimeService dateTimeService
-    )
+    public SilverJewelryCalculationService(IJewelryItemRepository jewelryRepository, ISilverRateRepository silverRateRepository, IIndiaDateTimeService dateTimeService)
     {
         _jewelryRepository = jewelryRepository;
         _silverRateRepository = silverRateRepository;
@@ -56,21 +52,13 @@ public class SilverJewelryCalculationService : ISilverJewelryCalculationService
         return new SilverPriceCalculationResponse
         {
             Sku = item.Sku,
-
             WeightInGrams = item.WeightInGrams,
-
             SilverRatePerGram = silverRatePerGram,
-
             MakingChargePerGram = makingChargePerGram,
-
             FinalRatePerGram = finalRatePerGram,
-
             TotalAmountExcludingGst = totalAmountExcludingGst,
-
             EstimateGstAmount = gstAmount,
-
             TotalAmountIncludingGst = totalAmountIncludingGst,
-
             PurityInPercentage = item.PurityInPercentage,
         };
     }

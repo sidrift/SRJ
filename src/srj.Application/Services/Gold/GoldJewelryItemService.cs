@@ -11,14 +11,7 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 {
     private readonly IPrinterAvailabilityService _printerAvailabilityService;
 
-    public GoldJewelryItemService(
-        IJewelryItemRepository repository,
-        IItemCategoryRepository categoryRepository,
-        ISkuGenerator skuGenerator,
-        IOutboxNotifier outboxNotifier,
-        IPrinterAvailabilityService printerAvailabilityService
-
-    )
+    public GoldJewelryItemService(IJewelryItemRepository repository, IItemCategoryRepository categoryRepository, ISkuGenerator skuGenerator, IOutboxNotifier outboxNotifier, IPrinterAvailabilityService printerAvailabilityService)
         : base(repository, categoryRepository, skuGenerator, outboxNotifier)
     {
         _printerAvailabilityService = printerAvailabilityService;
@@ -49,8 +42,7 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
             request.WeightInGrams,
             request.MakingChargeType,
             request.MakingChargePercentage,
-            request.MakingChargeWeight
-        );
+            request.MakingChargeWeight);
 
         var item = new JewelryItem
         {
@@ -58,23 +50,15 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
             CategoryId = category.Id,
             Sku = sku,
             WeightInGrams = request.WeightInGrams,
-
             HasStones = request.HasStones,
             StoneWeight = request.StoneWeight,
             StoneType = request.StoneType,
             StonePrice = request.StonePrice,
-
             PurityInPercentage = request.Purity,
             MakingChargeType = request.MakingChargeType,
-
-            MakingChargePercentage =
-                request.MakingChargeType == MakingChargeType.Percentage
-                    ? request.MakingChargePercentage
-                    : null,
-
+            MakingChargePercentage = request.MakingChargeType == MakingChargeType.Percentage ? request.MakingChargePercentage : null,
             MakingChargeWeight = makingChargeWeight,
             HallMarkCharge = request.HallMarkCharge,
-
             BarcodeFilePath = null,
             CreatedAt = DateTime.UtcNow,
             IsSold = false,
@@ -84,7 +68,6 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
         await Repository.CreateWithPrintJobAsync(item);
 
-        // Notify after the transaction commits.
         OutboxNotifier.Notify();
 
         return item;
@@ -116,25 +99,17 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
             request.WeightInGrams,
             request.MakingChargeType,
             request.MakingChargePercentage,
-            request.MakingChargeWeight
-        );
+            request.MakingChargeWeight);
 
         item.CategoryId = category.Id;
         item.WeightInGrams = request.WeightInGrams;
-
         item.HasStones = request.HasStones;
         item.StoneWeight = request.StoneWeight;
         item.StoneType = request.StoneType;
         item.StonePrice = request.StonePrice;
-
         item.PurityInPercentage = request.Purity;
         item.MakingChargeType = request.MakingChargeType;
-
-        item.MakingChargePercentage =
-            request.MakingChargeType == MakingChargeType.Percentage
-                ? request.MakingChargePercentage
-                : null;
-
+        item.MakingChargePercentage = request.MakingChargeType == MakingChargeType.Percentage ? request.MakingChargePercentage : null;
         item.MakingChargeWeight = makingChargeWeight;
         item.HallMarkCharge = request.HallMarkCharge;
 
@@ -154,7 +129,6 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
         if (weightChanged)
         {
             EnsurePrinterIsReady();
-
             item.BarcodeFilePath = null;
             await Repository.UpdateWithPrintJobAsync(item);
             OutboxNotifier.Notify();
@@ -170,33 +144,20 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
     private static void ValidatePurity(decimal purity)
     {
         if (purity <= 0 || purity > 100)
-            throw new ArgumentOutOfRangeException(
-                nameof(purity),
-                "Purity must be greater than 0 and cannot exceed 100."
-            );
+            throw new ArgumentOutOfRangeException(nameof(purity), "Purity must be greater than 0 and cannot exceed 100.");
     }
 
-    private static decimal CalculateMakingChargeWeight(
-        decimal weightInGrams,
-        MakingChargeType makingChargeType,
-        decimal? makingChargePercentage,
-        decimal? makingChargeWeight
-    )
+    private static decimal CalculateMakingChargeWeight(decimal weightInGrams, MakingChargeType makingChargeType, decimal? makingChargePercentage, decimal? makingChargeWeight)
     {
         return makingChargeType switch
         {
-            MakingChargeType.Percentage when makingChargePercentage.HasValue => weightInGrams
-                * (makingChargePercentage.Value / 100m),
+            MakingChargeType.Percentage when makingChargePercentage.HasValue => weightInGrams * (makingChargePercentage.Value / 100m),
 
             MakingChargeType.Weight when makingChargeWeight.HasValue => makingChargeWeight.Value,
 
-            MakingChargeType.Percentage => throw new ArgumentException(
-                "Making charge percentage is required."
-            ),
+            MakingChargeType.Percentage => throw new ArgumentException("Making charge percentage is required."),
 
-            MakingChargeType.Weight => throw new ArgumentException(
-                "Making charge weight is required."
-            ),
+            MakingChargeType.Weight => throw new ArgumentException("Making charge weight is required."),
 
             _ => throw new InvalidOperationException("Invalid making charge type."),
         };
@@ -214,7 +175,6 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
         var printJobId = await Repository.CreateReprintJobAsync(item);
 
-        // Notify PrintAgent after the database operation.
         OutboxNotifier.Notify();
 
         return printJobId;
@@ -226,9 +186,7 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
         if (reason is not null)
         {
-            throw new InvalidOperationException(
-                $"Cannot add or edit jewellery while the printer is unavailable. {reason}"
-            );
+            throw new InvalidOperationException($"Cannot add or edit jewellery while the printer is unavailable. {reason}");
         }
     }
 }

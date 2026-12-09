@@ -4,6 +4,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Dtos\Response\Jewellery\**" />
+    <EmbeddedResource Remove="Dtos\Response\Jewellery\**" />
+    <None Remove="Dtos\Response\Jewellery\**" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\srj.Domain\srj.Domain.csproj" />
@@ -14,9 +19,5 @@
     <PackageReference Include="BarcodeLib" Version="3.1.5" />
     <PackageReference Include="SkiaSharp" Version="4.150.1" />
     <PackageReference Include="ZXing.Net" Version="0.16.11" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Dtos\Response\Jewellery\" />
   </ItemGroup>
 </Project>

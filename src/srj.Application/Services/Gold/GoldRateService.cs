@@ -11,8 +11,7 @@ public class GoldRateService : IGoldRateService
     private readonly IIndiaDateTimeService _indiaDateTime;
     private readonly IGoldRateRepository _repo;
 
-    public GoldRateService(IGoldRateRepository repo,
-        IIndiaDateTimeService indiaDateTime)
+    public GoldRateService(IGoldRateRepository repo, IIndiaDateTimeService indiaDateTime)
     {
         _repo = repo;
         _indiaDateTime = indiaDateTime;
@@ -23,15 +22,11 @@ public class GoldRateService : IGoldRateService
         var goldPrice = new GoldPrice
         {
             PriceDate = _indiaDateTime.Today,
-
             SellPrice24KImp = request.SellPrice24KImp,
             BuyPrice24KImp = request.BuyPrice24KImp,
-
-            // Auto-calculated
             SellPrice22K = Math.Round(request.SellPrice24KImp * 0.92m, 2),
             SellPrice20K = Math.Round(request.SellPrice24KImp * 0.833m, 2),
             SellPrice18K = Math.Round(request.SellPrice24KImp * 0.750m, 2),
-
             UpdatedAt = DateTime.UtcNow
         };
 

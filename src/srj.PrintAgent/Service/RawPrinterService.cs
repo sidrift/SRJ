@@ -1,8 +1,8 @@
+using SkiaSharp;
+using srj.PrintAgent.Interface;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
-using SkiaSharp;
-using srj.PrintAgent.Interface;
 
 namespace srj.PrintAgent.Service;
 
@@ -18,42 +18,25 @@ public class RawPrinterService : IRawPrinterService
     public void PrintImage(byte[] pngBytes)
     {
         if (!OperatingSystem.IsWindows())
-            throw new PlatformNotSupportedException(
-                "Raw printing through winspool.drv is supported only on Windows."
-            );
+            throw new PlatformNotSupportedException("Raw printing through winspool.drv is supported only on Windows.");
 
         if (pngBytes == null || pngBytes.Length == 0)
-            throw new ArgumentException(
-                "Barcode image is empty.",
-                nameof(pngBytes)
-            );
+            throw new ArgumentException("Barcode image is empty.", nameof(pngBytes));
 
-        var printerName =
-            _configuration["Printer:PrinterName"]
-            ?? "ZDesigner GC420t";
+        var printerName = _configuration["Printer:PrinterName"] ?? "ZDesigner GC420t";
 
         // =========================================
         // 1. PHYSICAL LABEL DIMENSIONS
         // 100mm x 20mm @ 203 DPI
         // =========================================
 
-        var widthMm = _configuration.GetValue<int>(
-            "Printer:WidthMm",
-            100
-        );
+        var widthMm = _configuration.GetValue<int>("Printer:WidthMm", 100);
 
-        var heightMm = _configuration.GetValue<int>(
-            "Printer:HeightMm",
-            20
-        );
+        var heightMm = _configuration.GetValue<int>("Printer:HeightMm", 20);
 
-        if (widthMm <= 0 || heightMm <= 0)
-            throw new InvalidOperationException(
-                "Printer dimensions must be positive."
-            );
+        if (widthMm <= 0 || heightMm <= 0) throw new InvalidOperationException("Printer dimensions must be positive.");
 
         const int dotsPerMm = 8;
-
         var widthDots = widthMm * dotsPerMm;
         var heightDots = heightMm * dotsPerMm;
 
@@ -64,22 +47,13 @@ public class RawPrinterService : IRawPrinterService
         using var sourceBitmap = SKBitmap.Decode(pngBytes);
 
         if (sourceBitmap == null)
-            throw new InvalidOperationException(
-                "Could not decode barcode PNG."
-            );
+            throw new InvalidOperationException("Could not decode barcode PNG.");
 
         // =========================================
         // 3. CREATE FULL LABEL BITMAP
         // =========================================
 
-        using var labelBitmap = new SKBitmap(
-            new SKImageInfo(
-                widthDots,
-                heightDots,
-                SKColorType.Rgba8888,
-                SKAlphaType.Premul
-            )
-        );
+        using var labelBitmap = new SKBitmap(new SKImageInfo(widthDots, heightDots, SKColorType.Rgba8888, SKAlphaType.Premul));
 
         using (var canvas = new SKCanvas(labelBitmap))
         {
@@ -92,52 +66,29 @@ public class RawPrinterService : IRawPrinterService
             const float horizontalMargin = 16f;
             const float verticalMargin = 3f;
 
-            var availableWidth =
-                widthDots - (horizontalMargin * 2);
+            var availableWidth = widthDots - (horizontalMargin * 2);
 
-            var availableHeight =
-                heightDots - (verticalMargin * 2);
+            var availableHeight = heightDots - (verticalMargin * 2);
 
             // =====================================
             // FIT IMAGE WITHOUT DISTORTION
             // =====================================
 
-            var scale = Math.Min(
-                availableWidth / sourceBitmap.Width,
-                availableHeight / sourceBitmap.Height
-            );
+            var scale = Math.Min(availableWidth / sourceBitmap.Width, availableHeight / sourceBitmap.Height);
 
-            var destinationWidth =
-                sourceBitmap.Width * scale;
+            var destinationWidth = sourceBitmap.Width * scale;
 
-            var destinationHeight =
-                sourceBitmap.Height * scale;
+            var destinationHeight = sourceBitmap.Height * scale;
 
-            var destinationX =
-                (widthDots - destinationWidth) / 2f;
+            var destinationX = (widthDots - destinationWidth) / 2f;
 
-            var destinationY =
-                (heightDots - destinationHeight) / 2f;
+            var destinationY = (heightDots - destinationHeight) / 2f;
 
-            var destination = SKRect.Create(
-                destinationX,
-                destinationY,
-                destinationWidth,
-                destinationHeight
-            );
+            var destination = SKRect.Create(destinationX, destinationY, destinationWidth, destinationHeight);
 
-            using var sourceImage = SKImage.FromBitmap(
-                sourceBitmap
-            );
+            using var sourceImage = SKImage.FromBitmap(sourceBitmap);
 
-            canvas.DrawImage(
-                sourceImage,
-                destination,
-                new SKSamplingOptions(
-                    SKFilterMode.Nearest,
-                    SKMipmapMode.None
-                )
-            );
+            canvas.DrawImage(sourceImage, destination, new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
 
             canvas.Flush();
         }
@@ -151,15 +102,10 @@ public class RawPrinterService : IRawPrinterService
 
         var hex = new StringBuilder(totalBytes * 2);
 
-        var threshold = _configuration.GetValue<int>(
-            "Printer:ImageThreshold",
-            128
-        );
+        var threshold = _configuration.GetValue<int>("Printer:ImageThreshold", 128);
 
         if (threshold < 0 || threshold > 255)
-            throw new InvalidOperationException(
-                "Image threshold must be between 0 and 255."
-            );
+            throw new InvalidOperationException("Image threshold must be between 0 and 255.");
 
         for (var y = 0; y < heightDots; y++)
         {
@@ -177,9 +123,7 @@ public class RawPrinterService : IRawPrinterService
                     var pixel = labelBitmap.GetPixel(x, y);
 
                     var grayscale =
-                        (pixel.Red * 299 +
-                         pixel.Green * 587 +
-                         pixel.Blue * 114) / 1000;
+                        (pixel.Red * 299 + pixel.Green * 587 + pixel.Blue * 114) / 1000;
 
                     if (grayscale < threshold)
                         value |= (byte)(0x80 >> bit);
@@ -193,20 +137,11 @@ public class RawPrinterService : IRawPrinterService
         // 5. PRINTER SETTINGS
         // =========================================
 
-        var darkness = _configuration.GetValue<int>(
-            "Printer:Darkness",
-            15
-        );
+        var darkness = _configuration.GetValue<int>("Printer:Darkness", 15);
 
-        var speed = _configuration.GetValue<int>(
-            "Printer:PrintSpeed",
-            3
-        );
+        var speed = _configuration.GetValue<int>("Printer:PrintSpeed", 3);
 
-        var labelTopOffset = _configuration.GetValue<int>(
-            "Printer:LabelTopOffsetDots",
-            0
-        );
+        var labelTopOffset = _configuration.GetValue<int>("Printer:LabelTopOffsetDots", 0);
 
         // =========================================
         // 6. GENERATE ZPL
@@ -241,15 +176,9 @@ public class RawPrinterService : IRawPrinterService
         string printerName,
         string data)
     {
-        if (!OpenPrinter(
-                printerName,
-                out var printerHandle,
-                IntPtr.Zero))
+        if (!OpenPrinter(printerName, out var printerHandle, IntPtr.Zero))
         {
-            throw new Win32Exception(
-                Marshal.GetLastWin32Error(),
-                $"Could not open printer: {printerName}"
-            );
+            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Could not open printer: {printerName}");
         }
 
         try
@@ -261,46 +190,27 @@ public class RawPrinterService : IRawPrinterService
                 pOutputFile = null
             };
 
-            var jobId = StartDocPrinter(
-                printerHandle,
-                1,
-                ref document
-            );
+            var jobId = StartDocPrinter(printerHandle, 1, ref document);
 
             if (jobId == 0)
-                throw new Win32Exception(
-                    Marshal.GetLastWin32Error(),
-                    "Could not start printer document."
-                );
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not start printer document.");
 
             try
             {
                 if (!StartPagePrinter(printerHandle))
-                    throw new Win32Exception(
-                        Marshal.GetLastWin32Error(),
-                        "Could not start printer page."
-                    );
+                    throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not start printer page.");
 
                 try
                 {
                     var bytes = Encoding.ASCII.GetBytes(data);
 
-                    if (!WritePrinter(
-                            printerHandle,
-                            bytes,
-                            bytes.Length,
-                            out var bytesWritten))
+                    if (!WritePrinter(printerHandle, bytes, bytes.Length, out var bytesWritten))
                     {
-                        throw new Win32Exception(
-                            Marshal.GetLastWin32Error(),
-                            "Could not send data to printer."
-                        );
+                        throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not send data to printer.");
                     }
 
                     if (bytesWritten != bytes.Length)
-                        throw new InvalidOperationException(
-                            "Only part of the print data was sent."
-                        );
+                        throw new InvalidOperationException("Only part of the print data was sent.");
                 }
                 finally
                 {
@@ -322,10 +232,7 @@ public class RawPrinterService : IRawPrinterService
     // WINDOWS PRINTER INTEROP
     // =============================================
 
-    [StructLayout(
-        LayoutKind.Sequential,
-        CharSet = CharSet.Unicode
-    )]
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct DOC_INFO_1
     {
         [MarshalAs(UnmanagedType.LPWStr)]
@@ -338,89 +245,38 @@ public class RawPrinterService : IRawPrinterService
         public string pDataType;
     }
 
-    [DllImport(
-        "winspool.drv",
-        SetLastError = true,
-        CharSet = CharSet.Unicode
-    )]
-    private static extern bool OpenPrinter(
-        string printerName,
-        out IntPtr printerHandle,
-        IntPtr defaults
-    );
+    [DllImport("winspool.drv", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool OpenPrinter(string printerName, out IntPtr printerHandle, IntPtr defaults);
 
-    [DllImport(
-        "winspool.drv",
-        SetLastError = true
-    )]
-    private static extern bool ClosePrinter(
-        IntPtr printerHandle
-    );
+    [DllImport("winspool.drv", SetLastError = true)]
+    private static extern bool ClosePrinter(IntPtr printerHandle);
 
-    [DllImport(
-        "winspool.drv",
-        SetLastError = true,
-        CharSet = CharSet.Unicode
-    )]
-    private static extern int StartDocPrinter(
-        IntPtr printerHandle,
-        int level,
-        ref DOC_INFO_1 documentInfo
-    );
+    [DllImport("winspool.drv", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern int StartDocPrinter(IntPtr printerHandle, int level, ref DOC_INFO_1 documentInfo);
 
-    [DllImport(
-        "winspool.drv",
-        SetLastError = true
-    )]
-    private static extern bool EndDocPrinter(
-        IntPtr printerHandle
-    );
+    [DllImport("winspool.drv", SetLastError = true)]
+    private static extern bool EndDocPrinter(IntPtr printerHandle);
 
-    [DllImport(
-        "winspool.drv",
-        SetLastError = true
-    )]
-    private static extern bool StartPagePrinter(
-        IntPtr printerHandle
-    );
+    [DllImport("winspool.drv", SetLastError = true)]
+    private static extern bool StartPagePrinter(IntPtr printerHandle);
 
-    [DllImport(
-        "winspool.drv",
-        SetLastError = true
-    )]
-    private static extern bool EndPagePrinter(
-        IntPtr printerHandle
-    );
+    [DllImport("winspool.drv", SetLastError = true)]
+    private static extern bool EndPagePrinter(IntPtr printerHandle);
 
-    [DllImport(
-        "winspool.drv",
-        SetLastError = true
-    )]
-    private static extern bool WritePrinter(
-        IntPtr printerHandle,
-        byte[] data,
-        int count,
-        out int written
-    );
+    [DllImport("winspool.drv", SetLastError = true)]
+    private static extern bool WritePrinter(IntPtr printerHandle, byte[] data, int count, out int written);
 
     // =============================================
     // ASYNC PRINTING
     // =============================================
 
-    public Task PrintAsync(
-        byte[] imageBytes,
-        CancellationToken cancellationToken)
+    public Task PrintAsync(byte[] imageBytes, CancellationToken cancellationToken)
     {
         if (!OperatingSystem.IsWindows())
-            throw new PlatformNotSupportedException(
-                "Raw printing through winspool.drv is supported only on Windows."
-            );
+            throw new PlatformNotSupportedException("Raw printing through winspool.drv is supported only on Windows.");
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        return Task.Run(
-            () => PrintImage(imageBytes),
-            cancellationToken
-        );
+        return Task.Run(() => PrintImage(imageBytes), cancellationToken);
     }
 }

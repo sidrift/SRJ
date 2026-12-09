@@ -11,9 +11,7 @@ public class DashboardController : ControllerBase
     private readonly IDashboardService _dashboardService;
     private readonly IIndiaDateTimeService _dateTimeService;
 
-    public DashboardController(
-        IDashboardService dashboardService,
-        IIndiaDateTimeService dateTimeService)
+    public DashboardController(IDashboardService dashboardService, IIndiaDateTimeService dateTimeService)
     {
         _dashboardService = dashboardService;
         _dateTimeService = dateTimeService;

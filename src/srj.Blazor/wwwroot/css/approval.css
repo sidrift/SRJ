@@ -11,25 +11,11 @@
 .auth-container {
 	min-height: 100vh;
 	width: 100%;
-
 	display: flex;
 	align-items: center;
 	justify-content: center;
-
 	padding: 30px 20px;
-
-	background: radial-gradient(
-			circle at 50% 35%,
-			rgba(120, 83, 25, 0.16),
-			transparent 55%
-	),
-	linear-gradient(
-			135deg,
-			#0b0906 0%,
-			#171109 50%,
-			#0b0906 100%
-	);
-
+	background: radial-gradient(circle at 50% 35%, rgba(120, 83, 25, 0.16), transparent 55%), linear-gradient(135deg, #0b0906 0%, #171109 50%, #0b0906 100%);
 	font-family: "Montserrat", sans-serif;
 	color: #eee5d5;
 }
@@ -39,21 +25,11 @@
 .auth-card {
 	width: 100%;
 	max-width: 470px;
-
 	padding: 45px 42px 30px;
-
-	background: linear-gradient(
-			145deg,
-			rgba(36, 27, 15, 0.98),
-			rgba(19, 15, 10, 0.99)
-	);
-
+	background: linear-gradient(145deg, rgba(36, 27, 15, 0.98), rgba(19, 15, 10, 0.99));
 	border: 1px solid rgba(197, 160, 91, 0.35);
 	border-radius: 12px;
-
-	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55),
-	0 0 35px rgba(197, 160, 91, 0.06);
-
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 35px rgba(197, 160, 91, 0.06);
 	position: relative;
 	overflow: hidden;
 }
@@ -67,21 +43,11 @@
 .auth-card::before {
 	content: "";
 	position: absolute;
-
 	top: 0;
 	left: 0;
-
 	width: 100%;
 	height: 3px;
-
-	background: linear-gradient(
-			90deg,
-			transparent,
-			#a77b32,
-			#e5c77d,
-			#a77b32,
-			transparent
-	);
+	background: linear-gradient(90deg, transparent, #a77b32, #e5c77d, #a77b32, transparent);
 }
 
 /* =========================================
@@ -98,35 +64,24 @@
 	font-size: 2.7rem;
 	font-weight: 600;
 	letter-spacing: 9px;
-
 	color: #e4c47d;
-
 	text-shadow: 0 2px 12px rgba(197, 160, 91, 0.2);
 }
 
 .auth-brand-subtitle {
 	margin-top: 5px;
-
 	font-family: "Montserrat", sans-serif;
 	font-size: 0.7rem;
 	font-weight: 500;
 	letter-spacing: 4px;
-
 	color: #c5a05b;
 }
 
 .auth-brand-divider {
 	width: 75px;
 	height: 1px;
-
 	margin: 20px auto 0;
-
-	background: linear-gradient(
-			90deg,
-			transparent,
-			#c5a05b,
-			transparent
-	);
+	background: linear-gradient(90deg, transparent, #c5a05b, transparent);
 }
 
 /* =========================================
@@ -136,26 +91,20 @@
 .pending-icon {
 	width: 82px;
 	height: 82px;
-
 	margin: 0 auto 25px;
-
 	display: flex;
 	align-items: center;
 	justify-content: center;
-
 	border-radius: 50%;
-
 	background: rgba(197, 160, 91, 0.09);
 	border: 1px solid rgba(197, 160, 91, 0.4);
-
-	box-shadow: 0 0 25px rgba(197, 160, 91, 0.08),
-	inset 0 0 18px rgba(197, 160, 91, 0.04);
+	box-shadow: 0 0 25px rgba(197, 160, 91, 0.08), inset 0 0 18px rgba(197, 160, 91, 0.04);
 }
 
-.pending-icon i {
-	font-size: 2.2rem;
-	color: #dfbd73;
-}
+	.pending-icon i {
+		font-size: 2.2rem;
+		color: #dfbd73;
+	}
 
 /* =========================================
    HEADING
@@ -166,24 +115,21 @@
 	margin-bottom: 25px;
 }
 
-.auth-heading h2 {
-	margin: 0 0 10px;
+	.auth-heading h2 {
+		margin: 0 0 10px;
+		font-family: "Cinzel", serif;
+		font-size: 1.35rem;
+		font-weight: 600;
+		color: #e5c77d;
+		letter-spacing: 0.5px;
+	}
 
-	font-family: "Cinzel", serif;
-	font-size: 1.35rem;
-	font-weight: 600;
-
-	color: #e5c77d;
-	letter-spacing: 0.5px;
-}
-
-.auth-heading p {
-	margin: 0;
-
-	color: #b9aa91;
-	font-size: 0.82rem;
-	line-height: 1.6;
-}
+	.auth-heading p {
+		margin: 0;
+		color: #b9aa91;
+		font-size: 0.82rem;
+		line-height: 1.6;
+	}
 
 /* =========================================
    APPROVAL MESSAGE
@@ -191,22 +137,20 @@
 
 .pending-message {
 	text-align: center;
-
 	color: #b9aa91;
-
 	font-size: 0.84rem;
 	font-weight: 400;
 	line-height: 1.9;
 }
 
-.pending-message p {
-	margin: 0 0 17px;
-}
+	.pending-message p {
+		margin: 0 0 17px;
+	}
 
-.pending-message strong {
-	color: #e0c17c;
-	font-weight: 600;
-}
+	.pending-message strong {
+		color: #e0c17c;
+		font-weight: 600;
+	}
 
 /* =========================================
    APPROVAL STATUS
@@ -217,17 +161,12 @@
 	align-items: center;
 	justify-content: center;
 	gap: 10px;
-
 	margin-top: 27px;
 	padding: 14px;
-
 	border-radius: 6px;
-
 	background: rgba(197, 160, 91, 0.08);
 	border: 1px solid rgba(197, 160, 91, 0.3);
-
 	color: #dfbd73;
-
 	font-size: 0.76rem;
 	font-weight: 600;
 	letter-spacing: 1.5px;
@@ -238,11 +177,8 @@
 	width: 8px;
 	height: 8px;
 	flex-shrink: 0;
-
 	border-radius: 50%;
-
 	background: #d5a94e;
-
 	box-shadow: 0 0 8px rgba(213, 169, 78, 0.6);
 }
 
@@ -255,34 +191,27 @@
 	text-align: center;
 }
 
-.auth-footer a {
-	color: #dfbd73;
+	.auth-footer a {
+		color: #dfbd73;
+		font-size: 0.82rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition: color 0.2s ease;
+	}
 
-	font-size: 0.82rem;
-	font-weight: 500;
-
-	text-decoration: none;
-
-	transition: color 0.2s ease;
-}
-
-.auth-footer a:hover {
-	color: #f3d99c;
-	text-decoration: underline;
-}
+		.auth-footer a:hover {
+			color: #f3d99c;
+			text-decoration: underline;
+		}
 
 /* Bottom Brand Text */
 
 .auth-bottom-text {
 	margin-top: 30px;
 	padding-top: 18px;
-
 	text-align: center;
-
 	border-top: 1px solid rgba(197, 160, 91, 0.15);
-
 	color: rgba(197, 160, 91, 0.45);
-
 	font-family: "Cinzel", serif;
 	font-size: 0.62rem;
 	font-weight: 500;
@@ -317,9 +246,9 @@
 		height: 72px;
 	}
 
-	.pending-icon i {
-		font-size: 1.9rem;
-	}
+		.pending-icon i {
+			font-size: 1.9rem;
+		}
 
 	.auth-heading h2 {
 		font-size: 1.15rem;

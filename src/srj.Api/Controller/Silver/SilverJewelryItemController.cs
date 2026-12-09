@@ -14,10 +14,7 @@ public class SilverJewelryItemController : ControllerBase
     private readonly ISilverJewelryItemService _itemService;
     private readonly ILogger<SilverJewelryItemController> _logger;
 
-    public SilverJewelryItemController(
-        ISilverJewelryItemService itemService,
-        ILogger<SilverJewelryItemController> logger
-    )
+    public SilverJewelryItemController(ISilverJewelryItemService itemService, ILogger<SilverJewelryItemController> logger)
     {
         _itemService = itemService;
         _logger = logger;
@@ -42,9 +39,7 @@ public class SilverJewelryItemController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<SilverJewelryDetailsResponse>> Create(
-        CreateSilverJewelryRequest request
-    )
+    public async Task<ActionResult<SilverJewelryDetailsResponse>> Create(CreateSilverJewelryRequest request)
     {
         try
         {
@@ -69,9 +64,7 @@ public class SilverJewelryItemController : ControllerBase
     }
 
     [HttpPut]
-    public async Task<ActionResult<SilverJewelryDetailsResponse>> Update(
-        UpdateSilverJewelryRequest request
-    )
+    public async Task<ActionResult<SilverJewelryDetailsResponse>> Update(UpdateSilverJewelryRequest request)
     {
         try
         {

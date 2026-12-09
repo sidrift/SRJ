@@ -1,5 +1,4 @@
-﻿
-using srj.PrintAgent.Interface;
+﻿using srj.PrintAgent.Interface;
 using srj.PrintAgent.Model;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -12,75 +11,50 @@ public sealed class PrinterStatusService : IPrinterStatusService
     private const string DefaultPrinterName = "ZDesigner GC420t";
     private const string ZebraUsbInstancePrefix = @"USB\VID_0A5F&PID_00D3";
     private static readonly TimeSpan UsbDetectionTimeout = TimeSpan.FromSeconds(5);
-
     private readonly IConfiguration _configuration;
     private readonly ILogger<PrinterStatusService> _logger;
 
-    public PrinterStatusService(
-        IConfiguration configuration,
-        ILogger<PrinterStatusService> logger)
+    public PrinterStatusService(IConfiguration configuration, ILogger<PrinterStatusService> logger)
     {
         _configuration = configuration;
         _logger = logger;
     }
 
-    public async Task<PrinterStatusResult> CheckAsync(
-        CancellationToken cancellationToken = default)
+    public async Task<PrinterStatusResult> CheckAsync(CancellationToken cancellationToken = default)
     {
-        var printerName =
-            _configuration["Printer:PrinterName"]
-            ?? DefaultPrinterName;
+        var printerName = _configuration["Printer:PrinterName"] ?? DefaultPrinterName;
 
         if (!OperatingSystem.IsWindows())
         {
-            return CreateUnavailableResult(
-                printerName,
-                "Unsupported",
-                "Printer monitoring is supported only on Windows."
-            );
+            return CreateUnavailableResult(printerName, "Unsupported", "Printer monitoring is supported only on Windows.");
         }
 
         try
         {
             // 1. Check physical Zebra USB connection.
-            var usbConnected = await IsZebraUsbConnectedAsync(
-                cancellationToken
-            );
+            var usbConnected = await IsZebraUsbConnectedAsync(cancellationToken);
 
             if (!usbConnected)
             {
-                return CreateUnavailableResult(
-                    printerName,
-                    "USB Disconnected",
-                    "The Zebra GC420t USB device was not detected."
-                );
+                return CreateUnavailableResult(printerName, "USB Disconnected", "The Zebra GC420t USB device was not detected.");
             }
 
             // 2. Check Windows printer queue.
             return CheckPrinterQueue(printerName);
         }
-        catch (OperationCanceledException)
-            when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw;
         }
         catch (Exception ex)
         {
-            _logger.LogError(
-                ex,
-                "Failed to check printer availability."
-            );
+            _logger.LogError(ex, "Failed to check printer availability.");
 
-            return CreateUnavailableResult(
-                printerName,
-                "Check Failed",
-                ex.Message
-            );
+            return CreateUnavailableResult(printerName, "Check Failed", ex.Message);
         }
     }
 
-    private async Task<bool> IsZebraUsbConnectedAsync(
-        CancellationToken cancellationToken)
+    private async Task<bool> IsZebraUsbConnectedAsync(CancellationToken cancellationToken)
     {
         var startInfo = new ProcessStartInfo
         {
@@ -106,8 +80,7 @@ public sealed class PrinterStatusService : IPrinterStatusService
             StartInfo = startInfo
         };
 
-        using var timeout = CancellationTokenSource
-            .CreateLinkedTokenSource(cancellationToken);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
         timeout.CancelAfter(UsbDetectionTimeout);
 
@@ -115,9 +88,7 @@ public sealed class PrinterStatusService : IPrinterStatusService
         {
             if (!process.Start())
             {
-                throw new InvalidOperationException(
-                    "Could not start PowerShell for USB detection."
-                );
+                throw new InvalidOperationException("Could not start PowerShell for USB detection.");
             }
 
             // Start reading both streams immediately to avoid deadlocks.
@@ -135,9 +106,7 @@ public sealed class PrinterStatusService : IPrinterStatusService
                 if (cancellationToken.IsCancellationRequested)
                     throw;
 
-                throw new TimeoutException(
-                    "Zebra USB detection exceeded five seconds."
-                );
+                throw new TimeoutException("Zebra USB detection exceeded five seconds.");
             }
 
             var output = await outputTask;
@@ -145,31 +114,18 @@ public sealed class PrinterStatusService : IPrinterStatusService
 
             if (process.ExitCode != 0)
             {
-                throw new InvalidOperationException(
-                    $"USB detection failed: {error}"
-                );
+                throw new InvalidOperationException($"USB detection failed: {error}");
             }
 
             var deviceStatus = output.Trim();
 
-            _logger.LogInformation(
-                "Zebra USB device detection result: {Status}",
-                string.IsNullOrWhiteSpace(deviceStatus)
-                    ? "Not detected"
-                    : deviceStatus
-            );
+            _logger.LogInformation("Zebra USB device detection result: {Status}", string.IsNullOrWhiteSpace(deviceStatus) ? "Not detected" : deviceStatus);
 
-            return deviceStatus.Equals(
-                "OK",
-                StringComparison.OrdinalIgnoreCase
-            );
+            return deviceStatus.Equals("OK", StringComparison.OrdinalIgnoreCase);
         }
         catch (Exception ex)
         {
-            _logger.LogError(
-                ex,
-                "Zebra USB device detection failed."
-            );
+            _logger.LogError(ex, "Zebra USB device detection failed.");
 
             throw;
         }
@@ -190,64 +146,36 @@ public sealed class PrinterStatusService : IPrinterStatusService
 
     private PrinterStatusResult CheckPrinterQueue(string printerName)
     {
-        if (!OpenPrinter(
-                printerName,
-                out var printerHandle,
-                IntPtr.Zero))
+        if (!OpenPrinter(printerName, out var printerHandle, IntPtr.Zero))
         {
             var error = Marshal.GetLastWin32Error();
 
-            return CreateUnavailableResult(
-                printerName,
-                "Unavailable",
-                new Win32Exception(error).Message
-            );
+            return CreateUnavailableResult(printerName, "Unavailable", new Win32Exception(error).Message);
         }
 
         try
         {
-            GetPrinter(
-                printerHandle,
-                2,
-                IntPtr.Zero,
-                0,
-                out var requiredSize
-            );
+            GetPrinter(printerHandle, 2, IntPtr.Zero, 0, out var requiredSize);
 
             if (requiredSize == 0)
             {
                 var error = Marshal.GetLastWin32Error();
 
-                return CreateUnavailableResult(
-                    printerName,
-                    "Error",
-                    new Win32Exception(error).Message
-                );
+                return CreateUnavailableResult(printerName, "Error", new Win32Exception(error).Message);
             }
 
             var buffer = Marshal.AllocHGlobal((int)requiredSize);
 
             try
             {
-                if (!GetPrinter(
-                        printerHandle,
-                        2,
-                        buffer,
-                        requiredSize,
-                        out _))
+                if (!GetPrinter(printerHandle, 2, buffer, requiredSize, out _))
                 {
                     var error = Marshal.GetLastWin32Error();
 
-                    return CreateUnavailableResult(
-                        printerName,
-                        "Error",
-                        new Win32Exception(error).Message
-                    );
+                    return CreateUnavailableResult(printerName, "Error", new Win32Exception(error).Message);
                 }
 
-                var info = Marshal.PtrToStructure<PrinterInfo2>(
-                    buffer
-                );
+                var info = Marshal.PtrToStructure<PrinterInfo2>(buffer);
 
                 var status = (PrinterFlags)info.Status;
                 var issues = GetPrinterIssues(status);
@@ -255,17 +183,13 @@ public sealed class PrinterStatusService : IPrinterStatusService
 
                 return new PrinterStatusResult
                 {
-                    PrinterName =
-                        Marshal.PtrToStringUni(info.pPrinterName)
-                        ?? printerName,
+                    PrinterName = Marshal.PtrToStringUni(info.pPrinterName) ?? printerName,
 
                     IsReady = ready,
 
                     Status = ready ? "Ready" : "Error",
 
-                    Details = ready
-                        ? "USB device and Windows printer queue are available."
-                        : string.Join(", ", issues),
+                    Details = ready ? "USB device and Windows printer queue are available." : string.Join(", ", issues),
 
                     RawStatus = info.Status
                 };
@@ -281,10 +205,7 @@ public sealed class PrinterStatusService : IPrinterStatusService
         }
     }
 
-    private static PrinterStatusResult CreateUnavailableResult(
-        string printerName,
-        string status,
-        string details)
+    private static PrinterStatusResult CreateUnavailableResult(string printerName, string status, string details)
     {
         return new PrinterStatusResult
         {
@@ -379,7 +300,6 @@ public sealed class PrinterStatusService : IPrinterStatusService
         public IntPtr pDatatype;
         public IntPtr pParameters;
         public IntPtr pSecurityDescriptor;
-
         public uint Attributes;
         public uint Priority;
         public uint DefaultPriority;
@@ -390,26 +310,12 @@ public sealed class PrinterStatusService : IPrinterStatusService
         public uint AveragePPM;
     }
 
-    [DllImport(
-        "winspool.drv",
-        SetLastError = true,
-        CharSet = CharSet.Unicode)]
-    private static extern bool OpenPrinter(
-        string printerName,
-        out IntPtr printerHandle,
-        IntPtr defaults);
+    [DllImport("winspool.drv", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool OpenPrinter(string printerName, out IntPtr printerHandle, IntPtr defaults);
 
     [DllImport("winspool.drv", SetLastError = true)]
     private static extern bool ClosePrinter(IntPtr printerHandle);
 
-    [DllImport(
-        "winspool.drv",
-        SetLastError = true,
-        CharSet = CharSet.Unicode)]
-    private static extern bool GetPrinter(
-        IntPtr printerHandle,
-        uint level,
-        IntPtr printer,
-        uint bufferSize,
-        out uint needed);
+    [DllImport("winspool.drv", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool GetPrinter(IntPtr printerHandle, uint level, IntPtr printer, uint bufferSize, out uint needed);
 }

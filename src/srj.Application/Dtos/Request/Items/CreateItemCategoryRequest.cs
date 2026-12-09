@@ -1,11 +1,13 @@
-using System.ComponentModel.DataAnnotations;
 using srj.Domain.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace srj.Application.Dtos.Request.Items;
 
 public class CreateItemCategoryRequest
 {
-    [Required] public string Name { get; set; } = string.Empty;
+    [Required]
+    public string Name { get; set; } = string.Empty;
 
-    [EnumDataType(typeof(Metal))] public Metal Metal { get; set; }
+    [EnumDataType(typeof(Metal))]
+    public Metal Metal { get; set; }
 }

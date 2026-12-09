@@ -8,9 +8,8 @@ using srj.PrintAgent.Worker;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-var connectionString =
-    builder.Configuration.GetConnectionString("JewelryDatabase")
-    ?? throw new InvalidOperationException("JewelryDatabase connection string is missing.");
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("DefaultConnection connection string is missing.");
 
 var blobConnectionString = builder.Configuration["AzureStorage:ConnectionString"];
 

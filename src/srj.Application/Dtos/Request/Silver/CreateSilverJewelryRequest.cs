@@ -9,12 +9,7 @@ public class CreateSilverJewelryRequest
     public long CategoryId { get; set; }
 
     [Required]
-    [Range(
-        typeof(decimal),
-        "0.001",
-        "10000",
-        ErrorMessage = "Weight must be between 0.001g and 10,000g."
-    )]
+    [Range(typeof(decimal), "0.001", "10000", ErrorMessage = "Weight must be between 0.001g and 10,000g.")]
     public decimal WeightInGrams { get; set; }
 
     /// <summary>

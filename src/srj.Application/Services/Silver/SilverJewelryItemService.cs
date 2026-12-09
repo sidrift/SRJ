@@ -11,18 +11,11 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
 {
     private readonly IPrinterAvailabilityService _printerAvailabilityService;
 
-    public SilverJewelryItemService(
-     IJewelryItemRepository repository,
-     IItemCategoryRepository categoryRepository,
-     ISkuGenerator skuGenerator,
-     IOutboxNotifier outboxNotifier,
-     IPrinterAvailabilityService printerAvailabilityService
- )
+    public SilverJewelryItemService(IJewelryItemRepository repository, IItemCategoryRepository categoryRepository, ISkuGenerator skuGenerator, IOutboxNotifier outboxNotifier, IPrinterAvailabilityService printerAvailabilityService)
      : base(repository, categoryRepository, skuGenerator, outboxNotifier)
     {
         _printerAvailabilityService = printerAvailabilityService;
     }
-
     public async Task<JewelryItem> CreateAsync(CreateSilverJewelryRequest request)
     {
         EnsurePrinterIsReady();
@@ -43,15 +36,12 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
             CategoryId = category.Id,
             Sku = sku,
             WeightInGrams = request.WeightInGrams,
-
             PurityInPercentage = request.Purity,
             SilverMakingChargePerGram = request.SilverMakingChargePerGram,
-
             HasStones = false,
             StoneWeight = null,
             StoneType = null,
             StonePrice = null,
-
             BarcodeFilePath = null,
             CreatedAt = DateTime.UtcNow,
             IsSold = false,
@@ -85,7 +75,6 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
         item.WeightInGrams = request.WeightInGrams;
         item.PurityInPercentage = request.Purity;
         item.SilverMakingChargePerGram = request.SilverMakingChargePerGram;
-
         item.WorkerName = request.WorkerName;
         item.HasStones = false;
         item.StoneWeight = null;
@@ -106,7 +95,6 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
         if (weightChanged)
         {
             EnsurePrinterIsReady();
-
             item.BarcodeFilePath = null;
             await Repository.UpdateWithPrintJobAsync(item);
             OutboxNotifier.Notify();
@@ -122,10 +110,7 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
     private static void ValidatePurity(decimal purity)
     {
         if (purity <= 0 || purity > 100)
-            throw new ArgumentOutOfRangeException(
-                nameof(purity),
-                "Purity must be greater than 0 and cannot exceed 100."
-            );
+            throw new ArgumentOutOfRangeException(nameof(purity), "Purity must be greater than 0 and cannot exceed 100.");
     }
 
     public async Task<Guid> ReprintAsync(string sku)
@@ -140,7 +125,6 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
 
         var printJobId = await Repository.CreateReprintJobAsync(item);
 
-        // Notify PrintAgent after the database operation.
         OutboxNotifier.Notify();
 
         return printJobId;
@@ -152,9 +136,7 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
 
         if (reason is not null)
         {
-            throw new InvalidOperationException(
-                $"Cannot add or edit jewellery while the printer is unavailable. {reason}"
-            );
+            throw new InvalidOperationException($"Cannot add or edit jewellery while the printer is unavailable. {reason}");
         }
     }
 }

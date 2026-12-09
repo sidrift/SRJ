@@ -3,10 +3,8 @@ let scriptLoadingPromise = null;
 let cameraStream = null;
 let scannerControls = null;
 let drawHandle = null;
-
-let scanActive = false;   // true only while a scan session is live
-let scanSession = 0;      // increments on every start, invalidates stale callbacks
-
+let scanActive = false;   
+let scanSession = 0; 
 function loadZXing() {
     if (window.ZXing) {
         return Promise.resolve();

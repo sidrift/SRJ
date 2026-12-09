@@ -52,8 +52,13 @@
 					</i>
 					Select Date
 				</label>
-				<input type="date" class="form-control" value="@_selectedDate.ToString(" yyyy-MM-dd")" min="@_minDate.ToString(" yyyy-MM-dd")" max="@_today.ToString(" yyyy-MM-dd")" @onchange="DateChanged" />
-			</div>
+                <input type="date"
+                       class="form-control"
+                       value="@_selectedDate.ToString("yyyy-MM-dd")"
+                       min="@_minDate.ToString("yyyy-MM-dd")"
+                       max="@_today.ToString("yyyy-MM-dd")"
+                       @onchange="DateChanged" />
+            </div>
 		</div>
 		@if (IsHistorical)
 		{
@@ -80,7 +85,7 @@
 					Gold Rates
 				</h3>
 				<div class="dashboard-grid">
-					<RateCard Theme="gold" Title="24K Gold" Sell="@_rates.Gold.SellPrice24KImp" Buy="@_rates.Gold.BuyPrice24KImp" />
+					<RateCard Theme="gold" Title="24K Gold" Sell="@_rates.Gold.SellPrice24K" Buy="@_rates.Gold.BuyPrice24K" />
 					<RateCard Theme="gold" Title="22K Gold" Sell="@_rates.Gold.SellPrice22K" />
 					<RateCard Theme="gold" Title="20K Gold" Sell="@_rates.Gold.SellPrice20K" />
 					<RateCard Theme="gold" Title="18K Gold" Sell="@_rates.Gold.SellPrice18K" />
@@ -229,13 +234,9 @@
 
     public class GoldRate
     {
-        public decimal? SellPrice24KImp { get; set; }
+        public decimal? SellPrice24K { get; set; }
 
-        public decimal? BuyPrice24KImp { get; set; }
-
-        public decimal? SellPrice24KFt { get; set; }
-
-        public decimal? BuyPrice24KFt { get; set; }
+        public decimal? BuyPrice24K { get; set; }
 
         public decimal? SellPrice22K { get; set; }
 
@@ -249,9 +250,5 @@
         public decimal? SellPriceSilly { get; set; }
 
         public decimal? BuyPriceSilly { get; set; }
-
-        public decimal? SellPrice99 { get; set; }
-
-        public decimal? BuyPrice99 { get; set; }
     }
 }

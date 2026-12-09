@@ -198,8 +198,6 @@ async function configureCamera(stream) {
 
     try {
         const capabilities = track.getCapabilities();
-        const settings = track.getSettings();
-
         const constraints = {};
 
         // Enable continuous autofocus if supported.
@@ -207,17 +205,20 @@ async function configureCamera(stream) {
             constraints.focusMode = "continuous";
         }
 
-        // Set default zoom to 2x if supported.
+        // Set zoom to 3x if supported.
         if (capabilities.zoom) {
             const minZoom = capabilities.zoom.min ?? 1;
             const maxZoom = capabilities.zoom.max ?? 1;
 
-            const targetZoom = Math.min(
+            constraints.zoom = Math.min(
                 Math.max(3, minZoom),
                 maxZoom
             );
+        }
 
-            constraints.zoom = targetZoom;
+        // Turn on torch if supported.
+        if (capabilities.torch) {
+            constraints.torch = true;
         }
 
         if (Object.keys(constraints).length > 0) {

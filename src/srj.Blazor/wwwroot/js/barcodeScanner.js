@@ -273,12 +273,11 @@ function updateTorchButton() {
     if (!button) return;
 
     button.disabled = !torchSupported;
-
     button.classList.toggle("active", torchEnabled);
 
     button.innerHTML = torchEnabled
-        ? '<i class="bi bi-flashlight-fill"></i> Torch On'
-        : '<i class="bi bi-flashlight"></i> Torch Off';
+        ? '<i class="bi bi-lightning-charge-fill"></i><span>Torch On</span>'
+        : '<i class="bi bi-lightning-charge"></i><span>Torch Off</span>';
 }
 
 window.stopBarcodeScanner = function () {

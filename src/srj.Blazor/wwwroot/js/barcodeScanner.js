@@ -97,7 +97,12 @@ window.startBarcodeScanner = async function (dotnetRef) {
 
         const stream = await navigator.mediaDevices.getUserMedia({
             audio: false,
-            video: {facingMode: {ideal: "environment"}}
+            video: {
+                facingMode: { ideal: "environment" },
+                width: { ideal: 1920 },
+                height: { ideal: 1080 },
+                frameRate: { ideal: 30, max: 30 }
+            }
         });
 
         // User closed the scanner while permission/stream was pending.
@@ -180,7 +185,7 @@ window.startBarcodeScanner = async function (dotnetRef) {
 
         await video.play().catch(e => console.warn("play() failed:", e));
 
-        startCanvasPreview(video);
+       // startCanvasPreview(video);
     } catch (error) {
         console.error("Barcode scanner error:", error);
 
@@ -202,20 +207,30 @@ async function configureCamera(stream) {
         const capabilities = track.getCapabilities();
         const constraints = {};
 
-        // Continuous autofocus.
+        // Continuous autofocus
         if (capabilities.focusMode?.includes("continuous")) {
             constraints.focusMode = "continuous";
         }
 
-        // Zoom to 3x if supported.
+        // Continuous exposure
+        if (capabilities.exposureMode?.includes("continuous")) {
+            constraints.exposureMode = "continuous";
+        }
+
+        // Continuous white balance
+        if (capabilities.whiteBalanceMode?.includes("continuous")) {
+            constraints.whiteBalanceMode = "continuous";
+        }
+
         if (capabilities.zoom) {
             const minZoom = capabilities.zoom.min ?? 1;
             const maxZoom = capabilities.zoom.max ?? 1;
 
-            constraints.zoom = Math.min(
-                Math.max(3, minZoom),
-                maxZoom
-            );
+            const targetZoom = Math.min(2, maxZoom);
+
+            if (targetZoom >= minZoom) {
+                constraints.zoom = targetZoom;
+            }
         }
 
         torchSupported = !!capabilities.torch;
@@ -234,6 +249,7 @@ async function configureCamera(stream) {
     } catch (error) {
         torchSupported = false;
         torchEnabled = false;
+
         updateTorchButton();
 
         console.warn("Could not configure camera:", error);
@@ -283,10 +299,10 @@ function updateTorchButton() {
 window.stopBarcodeScanner = function () {
     scanActive = false;
 
-    if (drawHandle) {
-        cancelAnimationFrame(drawHandle);
-        drawHandle = null;
-    }
+    // if (drawHandle) {
+    //     cancelAnimationFrame(drawHandle);
+    //     drawHandle = null;
+    // }
 
     if (scannerControls) {
         try {

@@ -5,6 +5,8 @@ let scannerControls = null;
 let drawHandle = null;
 let scanActive = false;   
 let scanSession = 0; 
+let torchEnabled = false;
+let torchSupported = false;
 function loadZXing() {
     if (window.ZXing) {
         return Promise.resolve();
@@ -200,12 +202,12 @@ async function configureCamera(stream) {
         const capabilities = track.getCapabilities();
         const constraints = {};
 
-        // Enable continuous autofocus if supported.
+        // Continuous autofocus.
         if (capabilities.focusMode?.includes("continuous")) {
             constraints.focusMode = "continuous";
         }
 
-        // Set zoom to 3x if supported.
+        // Zoom to 3x if supported.
         if (capabilities.zoom) {
             const minZoom = capabilities.zoom.min ?? 1;
             const maxZoom = capabilities.zoom.max ?? 1;
@@ -216,10 +218,10 @@ async function configureCamera(stream) {
             );
         }
 
-        // Turn on torch if supported.
-        if (capabilities.torch) {
-            constraints.torch = true;
-        }
+        torchSupported = !!capabilities.torch;
+        torchEnabled = false;
+
+        updateTorchButton();
 
         if (Object.keys(constraints).length > 0) {
             await track.applyConstraints({
@@ -230,13 +232,56 @@ async function configureCamera(stream) {
         console.log("Camera configured:", track.getSettings());
 
     } catch (error) {
+        torchSupported = false;
+        torchEnabled = false;
+        updateTorchButton();
+
         console.warn("Could not configure camera:", error);
     }
 }
 
+window.toggleScannerTorch = async function () {
+    if (!cameraStream || !torchSupported) return;
+
+    const button = document.getElementById("torch-toggle");
+    const track = cameraStream.getVideoTracks()[0];
+
+    if (!track || button?.disabled) return;
+
+    if (button) button.disabled = true;
+
+    try {
+        const newState = !torchEnabled;
+
+        await track.applyConstraints({
+            advanced: [{ torch: newState }]
+        });
+
+        torchEnabled = newState;
+        updateTorchButton();
+
+    } catch (error) {
+        console.error("Unable to toggle torch:", error);
+    } finally {
+        if (button) button.disabled = !torchSupported;
+    }
+};
+
+function updateTorchButton() {
+    const button = document.getElementById("torch-toggle");
+
+    if (!button) return;
+
+    button.disabled = !torchSupported;
+
+    button.classList.toggle("active", torchEnabled);
+
+    button.innerHTML = torchEnabled
+        ? '<i class="bi bi-flashlight-fill"></i> Torch On'
+        : '<i class="bi bi-flashlight"></i> Torch Off';
+}
 
 window.stopBarcodeScanner = function () {
-    // Close the gate. Deliberately NOT re-opened here, only start does that.
     scanActive = false;
 
     if (drawHandle) {
@@ -247,8 +292,7 @@ window.stopBarcodeScanner = function () {
     if (scannerControls) {
         try {
             scannerControls.stop();
-        } catch { /* already stopped */
-        }
+        } catch { }
         scannerControls = null;
     }
 
@@ -256,6 +300,10 @@ window.stopBarcodeScanner = function () {
         cameraStream.getTracks().forEach(track => track.stop());
         cameraStream = null;
     }
+
+    torchEnabled = false;
+    torchSupported = false;
+    updateTorchButton();
 
     const video = document.getElementById("barcode-video");
     if (video) {
@@ -267,4 +315,19 @@ window.stopBarcodeScanner = function () {
     if (container) {
         container.classList.remove("active");
     }
+    attachTorchToggleButton();
 };
+
+function attachTorchToggleButton() {
+    const button = document.getElementById("torch-toggle");
+
+    if (!button || button.dataset.torchAttached === "true") {
+        return;
+    }
+
+    button.dataset.torchAttached = "true";
+
+    button.addEventListener("click", function () {
+        window.toggleScannerTorch();
+    });
+}

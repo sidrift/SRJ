@@ -272,7 +272,7 @@
                         <label>
                             Category
                         </label>
-                        <InputSelect class="form-select" @bind-Value="_selectedCategoryId" @bind-Value:after="NotifyChange" @bind-Value:after="CategoryChanged" disabled="@(!_isEditing)">
+                        <InputSelect class="form-select" @bind-Value="_selectedCategoryId" @bind-Value:after="CategoryChanged" disabled="@(!_isEditing)">
                             <option value="0">
                                 Select Category
                             </option>
@@ -633,8 +633,21 @@
 <div class="scanner-container" id="scanner-container">
     <canvas id="barcode-canvas"></canvas>
     <video id="barcode-video" autoplay playsinline muted></video>
-    <button type="button" class="cancel-btn" @onclick="StopScanner">Close Camera
-    </button>
+
+    <div class="scanner-actions">
+        <button type="button"
+                id="torch-toggle"
+                class="torch-btn">
+            <i class="bi bi-flashlight"></i>
+            Torch Off
+        </button>
+
+        <button type="button"
+                class="cancel-btn"
+                @onclick="StopScanner">
+            Close Camera
+        </button>
+    </div>
 </div>
 
 @code
@@ -1219,7 +1232,7 @@
 
     private async Task CategoryChanged()
     {
-        UpdateCanUpdate();
+        NotifyChange();
 
         await InvokeAsync(StateHasChanged);
     }

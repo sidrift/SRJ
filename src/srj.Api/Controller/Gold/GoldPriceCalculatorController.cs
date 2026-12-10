@@ -16,8 +16,7 @@ public class GoldPriceCalculatorController : ControllerBase
     }
 
     [HttpGet("{sku}")]
-    public async Task<ActionResult<GoldPriceCalculationResponse>> Calculate(
-        string sku)
+    public async Task<ActionResult<GoldPriceCalculationResponse>> Calculate(string sku)
     {
         try
         {

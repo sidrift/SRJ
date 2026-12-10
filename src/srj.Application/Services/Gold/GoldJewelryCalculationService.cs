@@ -35,7 +35,13 @@ public class GoldJewelryCalculationService : IGoldJewelryCalculationService
         if (goldPrice == null)
             throw new InvalidOperationException("Today's gold price is not available.");
 
-        var goldRatePerGram = Math.Round(goldPrice.SellPrice24KImp * (item.PurityInPercentage / 100m), 2);
+        var purityPercentage = item.PurityInPercentage;
+        if (purityPercentage == 91.60m)
+        {
+            purityPercentage = 92.0m;
+        }
+
+        var goldRatePerGram = Math.Round(goldPrice.SellPrice24KImp * (purityPercentage / 100m), 2);
 
         var netGoldWeight = item.WeightInGrams;
 

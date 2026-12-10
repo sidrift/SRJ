@@ -1,12 +1,21 @@
-let codeReader = null;
 let scriptLoadingPromise = null;
 let cameraStream = null;
-let scannerControls = null;
-let drawHandle = null;
-let scanActive = false;   
-let scanSession = 0; 
+let scanTimer = null;
+let scanActive = false;
+let scanSession = 0;
 let torchEnabled = false;
 let torchSupported = false;
+
+// Cached engine state
+let zxingReader = null;
+let nativeDetector = null;
+let nativeChecked = false;
+const roiCanvas = document.createElement("canvas");
+const roiCtx = roiCanvas.getContext("2d", { willReadFrequently: true });
+
+const SCAN_INTERVAL_MS = 50;   // pause between ZXing attempts
+const ROI_RATIO = 0.6;         // centre crop (fraction of the shorter side)
+
 function loadZXing() {
     if (window.ZXing) {
         return Promise.resolve();
@@ -28,29 +37,109 @@ function loadZXing() {
     return scriptLoadingPromise;
 }
 
-function startCanvasPreview(video) {
-    const canvas = document.getElementById("barcode-canvas");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+// Native BarcodeDetector (Chrome/Android) is much faster than ZXing-JS.
+async function getNativeDetector() {
+    if (nativeChecked) return nativeDetector;
+    nativeChecked = true;
 
-    const draw = () => {
-        if (!scanActive) {
-            drawHandle = null;
-            return;
-        }
-
-        if (video.videoWidth > 0) {
-            if (canvas.width !== video.videoWidth) {
-                canvas.width = video.videoWidth;
-                canvas.height = video.videoHeight;
+    try {
+        if ("BarcodeDetector" in window) {
+            const formats = await BarcodeDetector.getSupportedFormats();
+            if (formats.includes("data_matrix")) {
+                nativeDetector = new BarcodeDetector({ formats: ["data_matrix"] });
             }
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        }
+    } catch {
+        nativeDetector = null;
+    }
+
+    return nativeDetector;
+}
+
+function getZXingReader() {
+    if (!zxingReader) {
+        const hints = new Map();
+        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.DATA_MATRIX]);
+        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+
+        zxingReader = new ZXing.MultiFormatReader();
+        zxingReader.setHints(hints);
+    }
+    return zxingReader;
+}
+
+function onFound(text, session, dotnetRef) {
+    if (!scanActive || session !== scanSession) return;
+
+    scanActive = false;
+    console.log("Barcode detected:", text);
+    window.stopBarcodeScanner();
+    dotnetRef.invokeMethodAsync("BarcodeDetected", text);
+}
+
+function isCurrent(session) {
+    return scanActive && session === scanSession;
+}
+
+// ---- Engine 1: native BarcodeDetector -------------------------------------
+function startNativeLoop(video, detector, session, dotnetRef) {
+    const tick = async () => {
+        if (!isCurrent(session)) return;
+
+        try {
+            if (video.readyState >= 2) {
+                const codes = await detector.detect(video);
+                if (codes.length) {
+                    onFound(codes[0].rawValue, session, dotnetRef);
+                    return;
+                }
+            }
+        } catch { /* ignore frame errors */ }
+
+        if (isCurrent(session)) {
+            scanTimer = setTimeout(tick, SCAN_INTERVAL_MS);
+        }
+    };
+    tick();
+}
+
+// ---- Engine 2: ZXing on a cropped centre region ---------------------------
+function startZXingLoop(video, session, dotnetRef) {
+    const reader = getZXingReader();
+
+    const tick = () => {
+        if (!isCurrent(session)) return;
+
+        if (video.readyState >= 2 && video.videoWidth > 0) {
+            const side = Math.floor(Math.min(video.videoWidth, video.videoHeight) * ROI_RATIO);
+            const sx = Math.floor((video.videoWidth - side) / 2);
+            const sy = Math.floor((video.videoHeight - side) / 2);
+
+            if (roiCanvas.width !== side) {
+                roiCanvas.width = side;
+                roiCanvas.height = side;
+            }
+            roiCtx.drawImage(video, sx, sy, side, side, 0, 0, side, side);
+
+            try {
+                const source = new ZXing.HTMLCanvasElementLuminanceSource(roiCanvas);
+                const bitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(source));
+                const result = reader.decode(bitmap);
+                onFound(result.getText(), session, dotnetRef);
+                return;
+            } catch (err) {
+                // NotFoundException / ChecksumException / FormatException = no code in this frame
+                if (err && err.name && !/NotFound|Checksum|Format/i.test(err.name)) {
+                    console.error("Scanner error:", err);
+                }
+            }
         }
 
-        drawHandle = requestAnimationFrame(draw);
+        if (isCurrent(session)) {
+            scanTimer = setTimeout(tick, SCAN_INTERVAL_MS);
+        }
     };
-
-    draw();
+    tick();
 }
 
 // Attach directly to the browser's click event (keeps the user gesture for iOS).
@@ -85,7 +174,11 @@ window.startBarcodeScanner = async function (dotnetRef) {
         scanActive = true;
 
         container.classList.add("active");
-        await new Promise(requestAnimationFrame);
+
+        // Start loading the decoder + checking native support in parallel with the camera.
+        const zxingReady = loadZXing();
+        const detectorReady = getNativeDetector();
+        zxingReady.catch(() => { }); // surfaced below if actually needed
 
         video.muted = true;
         video.autoplay = true;
@@ -99,93 +192,41 @@ window.startBarcodeScanner = async function (dotnetRef) {
             audio: false,
             video: {
                 facingMode: { ideal: "environment" },
-                width: { ideal: 1920 },
-                height: { ideal: 1080 },
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
                 frameRate: { ideal: 30, max: 30 }
             }
         });
 
         // User closed the scanner while permission/stream was pending.
-        if (!scanActive || session !== scanSession) {
+        if (!isCurrent(session)) {
             stream.getTracks().forEach(t => t.stop());
             return;
         }
 
         cameraStream = stream;
 
-        // Configure zoom and autofocus.
-        await configureCamera(cameraStream);
-
-        await loadZXing();
-
-        if (!scanActive || session !== scanSession) {
-            return;
-        }
-
-        if (!codeReader) {
-            const hints = new Map();
-            hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
-                ZXing.BarcodeFormat.DATA_MATRIX
-            ]);
-            hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-
-            codeReader = new ZXing.BrowserMultiFormatReader(hints);
-        }
-
-        const onResult = (result, err, controls) => {
-            // Ignore anything from a stopped or older session.
-            if (!scanActive || session !== scanSession) {
-                try {
-                    controls?.stop();
-                } catch { /* already stopped */
-                }
-                return;
-            }
-
-            if (result) {
-                // Close the gate first so no further callback can get through.
-                scanActive = false;
-
-                console.log("Barcode detected:", result.text, result.format);
-
-                // Stop the decode loop using the controls ZXing gives us.
-                try {
-                    controls?.stop();
-                } catch { /* already stopped */
-                }
-
-                window.stopBarcodeScanner();
-
-                dotnetRef.invokeMethodAsync("BarcodeDetected", result.text);
-                return;
-            }
-
-            if (
-                err &&
-                !/not.*able to detect|no multiformat|notfoundexception/i.test(
-                    `${err.name ?? ""} ${err.message ?? ""}`
-                )
-            ) {
-                console.error("Scanner error:", err);
-            }
-        };
-
-        const controls = await codeReader.decodeFromStream(cameraStream, video, onResult);
-
-        // A barcode was found (or the scanner closed) before this await returned.
-        if (!scanActive || session !== scanSession) {
-            try {
-                controls?.stop();
-            } catch { /* already stopped */
-            }
-            return;
-        }
-
-        scannerControls = controls;
-
+        // Show the preview immediately.
+        video.srcObject = stream;
         await video.play().catch(e => console.warn("play() failed:", e));
 
-       // startCanvasPreview(video);
+        // Apply focus/zoom right away, before any other awaited work.
+        await configureCamera(stream);
+
+        if (!isCurrent(session)) return;
+
+        const detector = await detectorReady;
+        if (!isCurrent(session)) return;
+
+        if (detector) {
+            startNativeLoop(video, detector, session, dotnetRef);
+            return;
+        }
+
+        await zxingReady;
+        if (!isCurrent(session)) return;
+
+        startZXingLoop(video, session, dotnetRef);
     } catch (error) {
         console.error("Barcode scanner error:", error);
 
@@ -222,11 +263,11 @@ async function configureCamera(stream) {
             constraints.whiteBalanceMode = "continuous";
         }
 
+        // Moderate zoom: lets users hold the phone at a comfortable focus distance.
         if (capabilities.zoom) {
             const minZoom = capabilities.zoom.min ?? 1;
             const maxZoom = capabilities.zoom.max ?? 1;
-
-            const targetZoom = Math.min(2, maxZoom);
+            const targetZoom = Math.min(1.5, maxZoom);
 
             if (targetZoom >= minZoom) {
                 constraints.zoom = targetZoom;
@@ -299,16 +340,9 @@ function updateTorchButton() {
 window.stopBarcodeScanner = function () {
     scanActive = false;
 
-    // if (drawHandle) {
-    //     cancelAnimationFrame(drawHandle);
-    //     drawHandle = null;
-    // }
-
-    if (scannerControls) {
-        try {
-            scannerControls.stop();
-        } catch { }
-        scannerControls = null;
+    if (scanTimer) {
+        clearTimeout(scanTimer);
+        scanTimer = null;
     }
 
     if (cameraStream) {
@@ -346,3 +380,7 @@ function attachTorchToggleButton() {
         window.toggleScannerTorch();
     });
 }
+
+// Warm up: cache the ZXing script and check native support before the first scan.
+loadZXing().catch(() => { });
+getNativeDetector();

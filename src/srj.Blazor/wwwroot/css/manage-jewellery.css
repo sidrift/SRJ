@@ -883,3 +883,38 @@
 		cursor: not-allowed;
 		transform: none;
 	}
+
+.scanner-actions {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	width: 100%;
+	flex-wrap: wrap;
+}
+
+.torch-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 10px 20px;
+	min-width: 140px;
+	border: 1px solid #ffc107;
+	border-radius: 8px;
+	background: #343a40;
+	color: white;
+	font-weight: 600;
+	cursor: pointer;
+	transition: 0.2s ease;
+}
+
+	.torch-btn.active {
+		background: #ffc107;
+		color: #212529;
+	}
+
+	.torch-btn:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}

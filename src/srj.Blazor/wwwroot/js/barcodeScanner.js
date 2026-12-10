@@ -1,6 +1,7 @@
 let scriptLoadingPromise = null;
 let cameraStream = null;
 let scanTimer = null;
+let drawHandle = null;
 let scanActive = false;
 let scanSession = 0;
 let torchEnabled = false;
@@ -35,6 +36,28 @@ function loadZXing() {
     }
 
     return scriptLoadingPromise;
+}
+
+function startCanvasPreview(video) {
+    const canvas = document.getElementById("barcode-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let last = 0;
+
+    const draw = (now) => {
+        if (!scanActive) { drawHandle = null; return; }
+
+        if (now - last >= 33 && video.videoWidth > 0) {
+            last = now;
+            if (canvas.width !== video.videoWidth) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+            }
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        }
+        drawHandle = requestAnimationFrame(draw);
+    };
+    drawHandle = requestAnimationFrame(draw);
 }
 
 // Native BarcodeDetector (Chrome/Android) is much faster than ZXing-JS.
@@ -174,6 +197,9 @@ window.startBarcodeScanner = async function (dotnetRef) {
         scanActive = true;
 
         container.classList.add("active");
+        // Let the container become visible before attaching the stream (iOS won't render a hidden video).
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
 
         // Start loading the decoder + checking native support in parallel with the camera.
         const zxingReady = loadZXing();
@@ -208,7 +234,18 @@ window.startBarcodeScanner = async function (dotnetRef) {
 
         // Show the preview immediately.
         video.srcObject = stream;
+        video.playsInline = true;
         await video.play().catch(e => console.warn("play() failed:", e));
+        if (video.paused) {
+            // iOS sometimes needs a second attempt once metadata is ready.
+            if (video.readyState < 1) {
+                await new Promise(r => video.addEventListener("loadedmetadata", r, { once: true }));
+            }
+            await video.play().catch(e => console.warn("play() retry failed:", e));
+        }
+
+        // iOS: the <video> itself may not render, so mirror frames to the canvas (as before).
+        startCanvasPreview(video);
 
         // Apply focus/zoom right away, before any other awaited work.
         await configureCamera(stream);
@@ -343,6 +380,11 @@ window.stopBarcodeScanner = function () {
     if (scanTimer) {
         clearTimeout(scanTimer);
         scanTimer = null;
+    }
+
+    if (drawHandle) {
+        cancelAnimationFrame(drawHandle);
+        drawHandle = null;
     }
 
     if (cameraStream) {

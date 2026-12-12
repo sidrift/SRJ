@@ -879,7 +879,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
-	padding: 10px;
+	padding: 24px 10px 4px;   /* top = gradient room, bottom = how close to the edge */
 	background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
 }
 

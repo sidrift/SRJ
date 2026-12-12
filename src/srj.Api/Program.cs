@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -21,7 +22,6 @@ using srj.Application.Services.Silver;
 using srj.Infrastructure.DbContext;
 using srj.Infrastructure.Identity;
 using srj.Infrastructure.Repositories;
-using System.Text;
 using TheSRJProject.BackgroundServices;
 using TheSRJProject.Hubs;
 using TheSRJProject.Service;
@@ -77,7 +77,9 @@ builder.Services.AddSwaggerGen(options =>
 
 #region Database
 
-builder.Services.AddDbContext<JewelryDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<JewelryDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+);
 
 #endregion
 
@@ -159,7 +161,9 @@ builder.Services.AddScoped<IIndiaDateTimeService, IndiaDateTimeService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddSingleton<OutboxNotifier>();
 builder.Services.AddSingleton<PrintAgentStatusStore>();
-builder.Services.AddSingleton<IPrinterAvailabilityService>(sp => sp.GetRequiredService<PrintAgentStatusStore>());
+builder.Services.AddSingleton<IPrinterAvailabilityService>(sp =>
+    sp.GetRequiredService<PrintAgentStatusStore>()
+);
 builder.Services.AddSingleton<IOutboxNotifier>(sp => sp.GetRequiredService<OutboxNotifier>());
 builder.Services.AddHostedService<OutboxPublisherService>();
 
@@ -199,6 +203,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+app.MapGet("/health", () => Results.Ok(new { status = "Healthy", service = "SRJ API" }))
+    .AllowAnonymous();
 #endregion
-
 app.Run();

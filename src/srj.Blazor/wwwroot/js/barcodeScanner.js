@@ -31,6 +31,7 @@ let torchEnabled = false;
 let torchSupported = false;
 let focusSingleShot = false;
 let camState = {};
+let previewHandle = null;
 
 // ---- Loading / capability checks ---------------------------------------
 function loadZXing() {
@@ -320,6 +321,35 @@ function attachContainerTap(container) {
     });
 }
 
+function startCanvasPreview(video, session) {
+    const canvas = document.getElementById("barcode-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let n = 0;
+
+    const draw = () => {
+        if (!scanActive || session !== scanSession) {
+            previewHandle = null;
+            return;
+        }
+
+        if ((n++ & 1) === 0 && video.videoWidth > 0) {
+            const scale = Math.min(1, 640 / video.videoWidth);
+            const w = Math.round(video.videoWidth * scale);
+            const h = Math.round(video.videoHeight * scale);
+            if (canvas.width !== w) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+            ctx.drawImage(video, 0, 0, w, h);
+        }
+
+        previewHandle = requestAnimationFrame(draw);
+    };
+
+    draw();
+}
+
 // ---- Start / stop ------------------------------------------------------
 window.startBarcodeScanner = async function (dotnetRef) {
     const video = document.getElementById("barcode-video");
@@ -397,15 +427,17 @@ window.startBarcodeScanner = async function (dotnetRef) {
             dotnetRef.invokeMethodAsync("BarcodeDetected", text);
         };
 
-        showVideoDirectly(true);
+        const useNative = await nativePromise;
+
+        // Native path shows the <video>; iOS/ZXing path shows the canvas preview.
+        showVideoDirectly(useNative);
         video.srcObject = cameraStream;
         await video.play().catch(e => console.warn("play() failed:", e));
 
         if (!scanActive || session !== scanSession) return;
 
         // ---- Path 1: native BarcodeDetector ----
-        if (await nativePromise) {
-            if (!scanActive || session !== scanSession) return;
+        if (useNative) {
             startNativeLoop(video, session, onFound);
             return;
         }
@@ -415,6 +447,8 @@ window.startBarcodeScanner = async function (dotnetRef) {
         await loadZXing();
 
         if (!scanActive || session !== scanSession) return;
+
+        startCanvasPreview(video, session);
 
         if (startZXingLoop(video, session, onFound)) {
             return;
@@ -532,6 +566,11 @@ window.stopBarcodeScanner = function () {
     if (loopHandle) {
         cancelAnimationFrame(loopHandle);
         loopHandle = null;
+    }
+
+    if (previewHandle) {
+        cancelAnimationFrame(previewHandle);
+        previewHandle = null;
     }
 
     if (scannerControls) {

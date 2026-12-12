@@ -33,6 +33,10 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
             request.StonePrice = null;
         }
 
+        CalculateNetWeight(request.WeightInGrams, request.HasStones, request.StoneWeight, out var netWeight);
+
+        request.WeightInGrams = netWeight;
+
         var (category, sku) = await PrepareNewItemAsync(request.CategoryId);
 
         if (category.Metal != Metal.Gold)
@@ -93,7 +97,13 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
             request.StonePrice = null;
         }
 
-        var weightChanged = item.WeightInGrams != request.WeightInGrams;
+        CalculateNetWeight(request.WeightInGrams, request.HasStones, request.StoneWeight, out var netWeight);
+
+        request.WeightInGrams = netWeight;
+
+        var isWeightChanged = item.WeightInGrams != request.WeightInGrams;
+
+        var isStoneWeightChanged = item.HasStones != request.HasStones || (request.HasStones && request.StoneWeight != item.StoneWeight);
 
         var makingChargeWeight = CalculateMakingChargeWeight(
             request.WeightInGrams,
@@ -126,7 +136,7 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
         item.WorkerName = request.WorkerName;
 
-        if (weightChanged)
+        if (isWeightChanged || isStoneWeightChanged)
         {
             EnsurePrinterIsReady();
             item.BarcodeFilePath = null;
@@ -161,6 +171,22 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
 
             _ => throw new InvalidOperationException("Invalid making charge type."),
         };
+    }
+
+    private static void CalculateNetWeight(decimal grossWeight, bool hasStones, decimal? stoneWeight, out decimal netWeight)
+    {
+        netWeight = grossWeight;
+
+        if (!hasStones)
+            return;
+
+        if (!stoneWeight.HasValue || stoneWeight.Value <= 0)
+            throw new ArgumentException("Valid stone weight is required when stones are present.");
+
+        if (stoneWeight.Value >= grossWeight)
+            throw new ArgumentException("Stone weight must be less than gross weight.");
+
+        netWeight = grossWeight - stoneWeight.Value;
     }
 
     public async Task<Guid> ReprintAsync(string sku)

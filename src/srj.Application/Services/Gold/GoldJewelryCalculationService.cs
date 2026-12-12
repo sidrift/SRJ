@@ -43,14 +43,14 @@ public class GoldJewelryCalculationService : IGoldJewelryCalculationService
 
         var goldRatePerGram = Math.Round(goldPrice.SellPrice24KImp * (purityPercentage / 100m), 2);
 
-        var netGoldWeight = item.WeightInGrams;
+        var grossGoldWeight = item.WeightInGrams;
 
         if (item.HasStones)
-            netGoldWeight -= item.StoneWeight ?? 0m;
+            grossGoldWeight += item.StoneWeight ?? 0m;
 
         var makingChargeWeight = CalculateMakingChargeWeight(item, item.WeightInGrams);
 
-        var goldWeightIncludingMaking = netGoldWeight + makingChargeWeight;
+        var goldWeightIncludingMaking = item.WeightInGrams + makingChargeWeight;
 
         var goldAmount = Math.Round(goldWeightIncludingMaking * goldRatePerGram, 2);
 
@@ -67,11 +67,11 @@ public class GoldJewelryCalculationService : IGoldJewelryCalculationService
         return new GoldPriceCalculationResponse
         {
             Sku = item.Sku,
-            GrossWeight = item.WeightInGrams,
+            GrossWeight = grossGoldWeight,
             StoneWeight = item.StoneWeight ?? 0m,
-            NetGoldWeight = netGoldWeight,
+            NetGoldWeight = item.WeightInGrams,
             MakingChargeWeight = makingChargeWeight,
-            TotalChargeableGoldWeight = netGoldWeight + makingChargeWeight,
+            TotalChargeableGoldWeight = item.WeightInGrams + makingChargeWeight,
             GoldRatePerGram = goldRatePerGram,
             GoldAmount = goldAmount,
             StoneAmount = stoneAmount,

@@ -2,5 +2,5 @@ namespace srj.Application.Interface.Services;
 
 public interface IBarcodeService
 {
-    Task<string> GenerateBarcodeAsync(string sku, decimal weightInGrams);
+    Task<string> GenerateBarcodeAsync(string sku, decimal netWeightInGrams, bool hasStones, decimal? stoneWeightInGrams);
 }

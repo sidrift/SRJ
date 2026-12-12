@@ -14,13 +14,16 @@ public class BarcodeService : IBarcodeService
         _fileStorage = fileStorage;
     }
 
-    public async Task<string> GenerateBarcodeAsync(string sku, decimal weightInGrams)
+    public async Task<string> GenerateBarcodeAsync(string sku, decimal weightInGrams, bool hasStone, decimal? stoneWeightInGrams)
     {
         if (string.IsNullOrWhiteSpace(sku))
             throw new ArgumentException("SKU cannot be empty.", nameof(sku));
 
         if (weightInGrams <= 0)
             throw new ArgumentOutOfRangeException(nameof(weightInGrams), "Weight must be greater than zero.");
+
+        if (hasStone && stoneWeightInGrams is null)
+            throw new ArgumentException("Valid stone weight is required when the item has stones.", nameof(stoneWeightInGrams));
 
         // =========================================
         // 1. GENERATE DATA MATRIX
@@ -113,13 +116,18 @@ public class BarcodeService : IBarcodeService
         // 7. LEFT SECTION - BRAND
         // =========================================
 
-        canvas.DrawText("Shree Rama Jewels", 25f, 38f, SKTextAlign.Left, brandFont, textPaint);
+        canvas.DrawText("Shree Rama Jewels", 25f, hasStone ? 32f : 38f, SKTextAlign.Left, brandFont, textPaint);
 
         // =========================================
         // 8. LEFT SECTION - WEIGHT
         // =========================================
 
-        canvas.DrawText($"Weight: {weightInGrams:F3} gm", 25f, 78f, SKTextAlign.Left, weightFont, textPaint);
+        canvas.DrawText($"Net Wt. : {weightInGrams:F3} gm", 25f, hasStone ? 62f : 78f, SKTextAlign.Left, weightFont, textPaint);
+
+        if (hasStone)
+        {
+            canvas.DrawText($"Stone Wt. : {stoneWeightInGrams:F3} gm", 25f, 88f, SKTextAlign.Left, weightFont, textPaint);
+        }
 
         // =========================================
         // 9. RIGHT SECTION - DATA MATRIX

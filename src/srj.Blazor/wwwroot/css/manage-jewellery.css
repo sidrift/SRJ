@@ -808,49 +808,72 @@
 	text-align: center;
 	background: #fffdf8;
 }
+/* ============================
+   SCANNER
+============================ */
 
 .scanner-container {
-	position: fixed;
-	inset: 0;
-	z-index: 9999;
 	display: none;
-	flex-direction: column;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 16px;
-	padding: 80px 16px 20px;
-	background: rgba(0, 0, 0, 0.85);
 }
 
-	.scanner-container.active {
-		display: flex;
-	}
-
-/* Camera preview - fixed rectangle */
-#barcode-video {
+/* Boxed scanner, centred, dimmed page behind it */
+.scanner-container.active {
 	display: block;
-	width: 320px;
-	height: 240px;
-	max-width: calc(100vw - 32px);
-	object-fit: cover;
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 2000;
+	width: min(92vw, 420px);
+	aspect-ratio: 1 / 1;
+	max-height: 70vh;
 	background: #000;
 	border: 2px solid #d4af37;
-	border-radius: 12px;
-	transform: scaleX(-1);
-	flex: 0 0 auto;
+	border-radius: 16px;
+	overflow: hidden;
+	box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.6), 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
-/* Scanner buttons */
-.scanner-actions {
+/* Video and canvas fill the box and crop instead of stretching */
+.scanner-container #barcode-video,
+.scanner-container #barcode-canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	background: #000;
+}
+
+/* No mirroring: rear camera */
+.scanner-container #barcode-video {
+	z-index: 0;
+	transform: none;
+}
+
+.scanner-container #barcode-canvas {
+	z-index: 1;
+}
+
+/* Buttons overlaid at the bottom of the box */
+.scanner-container .scanner-actions {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 2;
 	display: flex;
-	flex-direction: column;
+	flex-direction: row;
 	align-items: center;
-	gap: 10px;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 10px;
+	background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
 }
 
 .scanner-container .cancel-btn {
-	width: 100%;
-	max-width: 200px;
+	padding: 10px 16px;
+	white-space: nowrap;
 }
 
 .torch-btn {
@@ -858,8 +881,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
-	padding: 10px 20px;
-	min-width: 140px;
+	padding: 10px 16px;
 	border: 1px solid #ffc107;
 	border-radius: 8px;
 	background: #343a40;
@@ -869,46 +891,27 @@
 	transition: 0.2s ease;
 }
 
-	.torch-btn.active {
-		background: #ffc107;
-		color: #212529;
-	}
-
-	.torch-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-@media (max-width: 400px) {
-	#barcode-video {
-		width: calc(100vw - 40px);
-		height: 220px;
-	}
+.torch-btn.active {
+	background: #ffc107;
+	color: #212529;
 }
 
-
-.torch-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	padding: 10px 20px;
-	min-width: 140px;
-	border: 1px solid #ffc107;
-	border-radius: 8px;
-	background: #343a40;
-	color: white;
-	font-weight: 600;
-	cursor: pointer;
-	transition: 0.2s ease;
+.torch-btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
 }
 
-	.torch-btn.active {
-		background: #ffc107;
-		color: #212529;
-	}
-
-	.torch-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
+.scanner-container.active::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 70%;
+	aspect-ratio: 1 / 1;
+	transform: translate(-50%, -50%);
+	border: 2px solid rgba(255, 255, 255, 0.85);
+	border-radius: 12px;
+	box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.25);
+	pointer-events: none;
+	z-index: 1;
+}

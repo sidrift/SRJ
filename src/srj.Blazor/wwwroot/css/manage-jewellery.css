@@ -883,9 +883,10 @@
 	background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
 }
 
-.scanner-container .cancel-btn {
-	padding: 10px 16px;
-	white-space: nowrap;
+.scanner-container .cancel-btn,
+.scanner-container .torch-btn {
+	padding: 8px 14px;
+	font-size: 0.9rem;
 }
 
 .torch-btn {

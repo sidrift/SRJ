@@ -484,6 +484,18 @@
 		.dialog-buttons button {
 			width: 100%;
 		}
+	.left-actions button,
+	.right-actions button,
+	.reprint-btn {
+		width: 100%;
+		margin-left: 0 !important;
+		background: #6b7280;
+		color: white;
+	}
+
+		.reprint-btn:hover {
+			background: #4b5563;
+		}
 }
 
 /* ============================
@@ -913,3 +925,30 @@
 	opacity: 0.5;
 	cursor: not-allowed;
 }
+
+.reprint-btn {
+	border: none;
+	border-radius: 10px;
+	padding: 11px 22px;
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	transition: 0.2s ease;
+	background: #6b7280;
+	color: white;
+	cursor: pointer;
+}
+
+	.reprint-btn:hover {
+		background: #4b5563;
+		transform: translateY(-2px);
+		box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+	}
+
+	.reprint-btn:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+		transform: none;
+	}

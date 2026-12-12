@@ -94,7 +94,7 @@ public sealed class PrintJobProcessor
             {
                 _logger.LogInformation("Generating barcode for SKU {Sku}.", item.Sku);
 
-                item.BarcodeFilePath = await _barcodeService.GenerateBarcodeAsync(item.Sku, item.WeightInGrams);
+                item.BarcodeFilePath = await _barcodeService.GenerateBarcodeAsync(item.Sku, item.WeightInGrams, item.HasStones, item.StoneWeight);
 
                 await _db.SaveChangesAsync(cancellationToken);
             }
@@ -107,7 +107,7 @@ public sealed class PrintJobProcessor
             {
                 _logger.LogWarning("Barcode not found in Azure for SKU {Sku}. Regenerating.", item.Sku);
 
-                item.BarcodeFilePath = await _barcodeService.GenerateBarcodeAsync(item.Sku, item.WeightInGrams);
+                item.BarcodeFilePath = await _barcodeService.GenerateBarcodeAsync(item.Sku, item.WeightInGrams, item.HasStones, item.StoneWeight);
 
                 await _db.SaveChangesAsync(cancellationToken);
 

@@ -52,10 +52,10 @@
 					</i>
 					Select Date
 				</label>
-                <input type="date"
+                <input @key="_datePickerKey"
+                       type="date"
                        class="form-control"
                        value="@_selectedDate.ToString("yyyy-MM-dd")"
-                       min="@_minDate.ToString("yyyy-MM-dd")"
                        max="@_today.ToString("yyyy-MM-dd")"
                        @onchange="DateChanged" />
             </div>
@@ -118,6 +118,8 @@
 
     private string? _warning;
 
+    private int _datePickerKey;
+
     private static readonly TimeZoneInfo IndiaTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
 
     private static DateOnly GetIndiaDate()
@@ -128,8 +130,6 @@
     }
 
     private DateOnly _today => GetIndiaDate();
-
-    private DateOnly _minDate => _today.AddDays(-30);
 
     private DateOnly _selectedDate = GetIndiaDate();
 
@@ -142,10 +142,17 @@
 
     private async Task DateChanged(ChangeEventArgs e)
     {
+        _datePickerKey++;
+
         if (e.Value is null)
             return;
 
-        if (!DateOnly.TryParseExact(e.Value.ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+        if (!DateOnly.TryParseExact(
+            e.Value.ToString(),
+            "yyyy-MM-dd",
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out var date))
             return;
 
         if (date > _today)
@@ -154,23 +161,14 @@
             return;
         }
 
-        if (date < _minDate)
-        {
-            _warning = "You can only view rates from the last 30 days.";
-            return;
-        }
+        // Clear previous validation warnings when a valid date is selected.
+        _warning = null;
 
         await LoadRates(date);
     }
 
     private async Task LoadRates(DateOnly date)
     {
-        if (date > _today || date < _minDate)
-        {
-            _warning = "Please select a date within the available date range.";
-            return;
-        }
-
         _loading = true;
         _warning = null;
 

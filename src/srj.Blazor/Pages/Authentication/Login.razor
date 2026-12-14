@@ -48,12 +48,28 @@
             </div>
 
             <div class="mb-4">
-                <label class="form-label"> Password </label>
+                <label class="form-label">Password</label>
 
-                <InputText class="form-control"
-                           type="password"
-                           placeholder="Enter your password"
-                           @bind-Value="_model.Password" />
+                <div class="password-input-wrapper">
+                    <InputText class="form-control"
+                               type="@(_showPassword ? "text" : "password")"
+                               placeholder="Enter your password"
+                               @bind-Value="_model.Password" />
+
+                    <button type="button"
+                            class="password-toggle"
+                            @onclick="TogglePasswordVisibility"
+                            aria-label="@(_showPassword ? "Hide password" : "Show password")">
+                        @if (_showPassword)
+                        {
+                            <i class="bi bi-eye-slash"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-eye"></i>
+                        }
+                    </button>
+                </div>
 
                 <ValidationMessage For="@(() => _model.Password)" class="validation-message" />
             </div>
@@ -78,6 +94,13 @@
     private bool _loading;
 
     private string? _error;
+
+    private bool _showPassword;
+
+    private void TogglePasswordVisibility()
+    {
+        _showPassword = !_showPassword;
+    }
 
     private async Task LoginAsync()
     {

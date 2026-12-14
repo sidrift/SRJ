@@ -20,6 +20,20 @@
 </HeadContent>
 
 <div class="gold-rate-container @(IsGold ? " gold-theme" : IsSilver ? "silver-theme" : "" )">
+    @if (_loading)
+    {
+        <div class="jewellery-loading-overlay">
+            <div class="jewellery-loading-content">
+                <div class="spinner-border text-warning jewellery-loading-spinner"
+                     role="status">
+                </div>
+
+                <h5>Fetching Jewellery Details</h5>
+
+                <p>Please wait while we retrieve the information...</p>
+            </div>
+        </div>
+    }
     <!-- Header -->
     <div class="gold-header">
         <div>
@@ -760,6 +774,8 @@
         _itemLoaded = false;
         _isEditing = false;
         _canUpdate = false;
+
+        await InvokeAsync(StateHasChanged);
 
         try
         {

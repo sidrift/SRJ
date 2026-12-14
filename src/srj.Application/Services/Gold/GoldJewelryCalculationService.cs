@@ -48,7 +48,7 @@ public class GoldJewelryCalculationService : IGoldJewelryCalculationService
         if (item.HasStones)
             grossGoldWeight += item.StoneWeight ?? 0m;
 
-        var makingChargeWeight = CalculateMakingChargeWeight(item, item.WeightInGrams);
+        var makingChargeWeight = CalculateMakingChargeWeight(item, item.HasStones ? grossGoldWeight : item.WeightInGrams);
 
         var goldWeightIncludingMaking = item.WeightInGrams + makingChargeWeight;
 

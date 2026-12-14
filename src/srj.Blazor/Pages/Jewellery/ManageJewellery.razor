@@ -785,7 +785,7 @@
                 return;
             }
 
-            var httpResponse = await Http.GetAsync($"jewelry/{Uri.EscapeDataString(_sku)}");
+            var httpResponse = await Http.GetAsync($"jewelry/{Uri.EscapeDataString(_sku.Trim())}");
 
             if (!httpResponse.IsSuccessStatusCode)
             {
@@ -931,7 +931,7 @@
 
             var request = new UpdateGoldJewelryRequest
             {
-                Sku = _goldItem.Sku,
+                Sku = _goldItem.Sku.Trim(),
                 CategoryId = _selectedCategoryId,
                 WeightInGrams = _goldItem.WeightInGrams,
                 HasStones = _goldItem.HasStones,
@@ -1103,7 +1103,7 @@
             var request =
                 new UpdateSilverJewelryRequest
                 {
-                    Sku = _silverItem.Sku,
+                    Sku = _silverItem.Sku.Trim(),
                     CategoryId = _selectedCategoryId,
                     WeightInGrams = _silverItem.WeightInGrams,
                     Purity = _silverItem.Purity,

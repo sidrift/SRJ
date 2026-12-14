@@ -484,18 +484,6 @@
 		.dialog-buttons button {
 			width: 100%;
 		}
-	.left-actions button,
-	.right-actions button,
-	.reprint-btn {
-		width: 100%;
-		margin-left: 0 !important;
-		background: #6b7280;
-		color: white;
-	}
-
-		.reprint-btn:hover {
-			background: #4b5563;
-		}
 }
 
 /* ============================
@@ -616,38 +604,7 @@
 ============================ */
 
 @media (max-width: 768px) {
-	.gold-rate-container {
-		padding: 12px;
-	}
 
-	.rate-card {
-		padding: 16px;
-	}
-
-	/* Header */
-	.gold-header {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-
-	/* Search */
-	.search-row {
-		flex-direction: column;
-		width: 100%;
-	}
-
-		.search-row input,
-		.search-row button {
-			width: 100%;
-		}
-
-	/* Barcode */
-	.barcode-image {
-		max-width: 100%;
-		padding: 8px;
-	}
-
-	/* Buttons */
 	.action-buttons {
 		flex-direction: column;
 		align-items: stretch;
@@ -658,12 +615,57 @@
 	.right-actions {
 		width: 100%;
 		flex-direction: column;
+		align-items: stretch;
 	}
 
 		.left-actions button,
 		.right-actions button {
 			width: 100%;
-			margin-left: 0 !important;
+			margin-left: 0;
+		}
+
+	/* Generate Estimate - Green */
+	.estimate-btn {
+		background: linear-gradient(135deg, #059669, #10b981);
+		color: white;
+	}
+
+	/* Reprint Tag - Grey */
+	.reprint-btn {
+		background: #6b7280;
+		color: white;
+	}
+
+	/* Edit - Gold / Silver theme */
+	.edit-btn {
+		background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+		color: white;
+	}
+
+	/* Update - Gold / Silver theme */
+	.save-btn {
+		background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+		color: white;
+	}
+
+	/* Cancel - Grey */
+	.cancel-btn {
+		background: #6c757d;
+		color: white;
+	}
+
+	/* Delete - Red */
+	.delete-btn {
+		background: #dc3545;
+		color: white;
+	}
+
+	.dialog-buttons {
+		flex-direction: column;
+	}
+
+		.dialog-buttons button {
+			width: 100%;
 		}
 }
 

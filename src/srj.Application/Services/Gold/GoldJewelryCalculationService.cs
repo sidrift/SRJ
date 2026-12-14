@@ -36,25 +36,35 @@ public class GoldJewelryCalculationService : IGoldJewelryCalculationService
             throw new InvalidOperationException("Today's gold price is not available.");
 
         var purityPercentage = item.PurityInPercentage;
+
         if (purityPercentage == 91.60m)
-        {
             purityPercentage = 92.0m;
-        }
 
         var goldRatePerGram = Math.Round(goldPrice.SellPrice24KImp * (purityPercentage / 100m), 2);
 
-        var grossGoldWeight = item.WeightInGrams;
+        // Net gold weight excludes stones.
+        var netGoldWeight = item.WeightInGrams;
 
-        if (item.HasStones)
-            grossGoldWeight += item.StoneWeight ?? 0m;
+        // Stone weight.
+        var stoneWeight = item.HasStones
+            ? item.StoneWeight ?? 0m
+            : 0m;
 
-        var makingChargeWeight = CalculateMakingChargeWeight(item, item.HasStones ? grossGoldWeight : item.WeightInGrams);
+        // Gross weight includes gold and stones.
+        var grossWeight = netGoldWeight + stoneWeight;
 
-        var goldWeightIncludingMaking = item.WeightInGrams + makingChargeWeight;
+        // Making charges are calculated only on net gold weight.
+        var makingChargeWeight = CalculateMakingChargeWeight(item, item.HasStones ? grossWeight : netGoldWeight);
 
-        var goldAmount = Math.Round(goldWeightIncludingMaking * goldRatePerGram, 2);
+        // Chargeable gold weight.
+        var totalChargeableGoldWeight = netGoldWeight + makingChargeWeight;
 
-        var stoneAmount = item.StonePrice ?? 0m;
+        var goldAmount = Math.Round(
+            totalChargeableGoldWeight * goldRatePerGram, 2);
+
+        var stoneAmount = item.HasStones
+            ? item.StonePrice ?? 0m
+            : 0m;
 
         var hallmarkAmount = item.HallMarkCharge ?? 0m;
 
@@ -62,16 +72,16 @@ public class GoldJewelryCalculationService : IGoldJewelryCalculationService
 
         var gstAmount = Math.Round(totalAmountExcludingGst * 0.03m, 2);
 
-        var totalAmountIncludingGst = gstAmount + totalAmountExcludingGst;
+        var totalAmountIncludingGst = totalAmountExcludingGst + gstAmount;
 
         return new GoldPriceCalculationResponse
         {
             Sku = item.Sku,
-            GrossWeight = grossGoldWeight,
-            StoneWeight = item.StoneWeight ?? 0m,
-            NetGoldWeight = item.WeightInGrams,
+            GrossWeight = grossWeight,
+            StoneWeight = stoneWeight,
+            NetGoldWeight = netGoldWeight,
             MakingChargeWeight = makingChargeWeight,
-            TotalChargeableGoldWeight = item.WeightInGrams + makingChargeWeight,
+            TotalChargeableGoldWeight = totalChargeableGoldWeight,
             GoldRatePerGram = goldRatePerGram,
             GoldAmount = goldAmount,
             StoneAmount = stoneAmount,
@@ -83,7 +93,7 @@ public class GoldJewelryCalculationService : IGoldJewelryCalculationService
             PurityInPercentage = item.PurityInPercentage,
             StoneType = item.StoneType,
             MakingChargePercentage = item.MakingChargePercentage,
-            HasStones = item.HasStones,
+            HasStones = item.HasStones
         };
     }
 

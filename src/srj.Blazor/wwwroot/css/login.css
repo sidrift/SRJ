@@ -257,3 +257,35 @@
 		margin-top: 20px;
 	}
 }
+
+.password-input-wrapper {
+	position: relative;
+}
+
+	.password-input-wrapper .form-control {
+		padding-right: 45px;
+	}
+
+.password-toggle {
+	position: absolute;
+	right: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	border: none;
+	background: transparent;
+	color: #777;
+	cursor: pointer;
+	padding: 5px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+}
+
+	.password-toggle:hover {
+		color: #333;
+	}
+
+	.password-toggle:focus {
+		outline: none;
+	}

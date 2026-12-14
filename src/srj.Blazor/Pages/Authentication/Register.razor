@@ -52,14 +52,29 @@
 
                 <ValidationMessage For="@(() => _model.Email)" class="validation-message" />
             </div>
-
             <div class="mb-4">
-                <label class="form-label"> Password </label>
+                <label class="form-label">Password</label>
 
-                <InputText class="form-control"
-                           type="password"
-                           placeholder="Create a password"
-                           @bind-Value="_model.Password" />
+                <div class="password-input-wrapper">
+                    <InputText class="form-control"
+                               type="@(_showPassword ? "text" : "password")"
+                               placeholder="Create a password"
+                               @bind-Value="_model.Password" />
+
+                    <button type="button"
+                            class="password-toggle"
+                            @onclick="TogglePasswordVisibility"
+                            aria-label="@(_showPassword ? "Hide password" : "Show password")">
+                        @if (_showPassword)
+                        {
+                            <i class="bi bi-eye-slash"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-eye"></i>
+                        }
+                    </button>
+                </div>
 
                 <ValidationMessage For="@(() => _model.Password)" class="validation-message" />
             </div>
@@ -77,14 +92,18 @@
     </div>
 </div>
 
-
-@code
-{
+@code {
     private readonly RegisterRequest _model = new();
 
     private bool _loading;
+    private bool _showPassword;
 
     private string? _error;
+
+    private void TogglePasswordVisibility()
+    {
+        _showPassword = !_showPassword;
+    }
 
     private async Task RegisterAsync()
     {

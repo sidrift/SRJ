@@ -58,7 +58,7 @@
                 @if (_goldEstimate.HasStones)
                 {
                     <span>
-                        Gross Weight
+                        Gross Weight (With stones)
                     </span>
                 }
                 else
@@ -98,14 +98,14 @@
                         - @_goldEstimate.StoneWeight.ToString("N3") gm
                     </strong>
                 </div>
-                <div class="price-row">
+                @* <div class="price-row">
                     <span>
                         Net Gold Weight
                     </span>
                     <strong>
                         @_goldEstimate.NetGoldWeight.ToString("N3") gm
                     </strong>
-                </div>
+                </div> *@
             }
             <div class="price-row highlight">
                 <span>

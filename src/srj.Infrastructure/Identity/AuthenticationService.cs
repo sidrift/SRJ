@@ -76,7 +76,7 @@ public class AuthenticationService : IAuthenticationService
 
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        var expiry = DateTime.UtcNow.AddDays(30);
+        var expiry = DateTime.UtcNow.AddHours(3);
 
         var token = new JwtSecurityToken(
             _configuration["Jwt:Issuer"],

@@ -1,7 +1,33 @@
 ﻿@using srj.Blazor.Components.Layout
-<Router AppAssembly="typeof(Program).Assembly">
-	<Found Context="routeData">
-		<RouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)"/>
-		<FocusOnNavigate RouteData="routeData" Selector="h1"/>
-	</Found>
+@using Microsoft.AspNetCore.Components.Routing
+@inject srj.Blazor.Services.TokenService TokenService
+@inject NavigationManager Navigation
+
+<Router AppAssembly="typeof(Program).Assembly"
+        OnNavigateAsync="CheckSession">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData"
+                   DefaultLayout="typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
 </Router>
+
+@code {
+    private Task CheckSession(NavigationContext context)
+    {
+        var path = context.Path.Trim('/');
+
+        // Login must always remain accessible.
+        if (string.Equals(path, "login", StringComparison.OrdinalIgnoreCase))
+            return Task.CompletedTask;
+
+        // Stop navigation when the session is missing or expired.
+        if (TokenService.IsExpired())
+        {
+            TokenService.Clear();
+            Navigation.NavigateTo("/login?expired=true", forceLoad: true);
+        }
+
+        return Task.CompletedTask;
+    }
+}

@@ -1,4 +1,3 @@
-using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -22,6 +21,8 @@ using srj.Application.Services.Silver;
 using srj.Infrastructure.DbContext;
 using srj.Infrastructure.Identity;
 using srj.Infrastructure.Repositories;
+using srj.Infrastructure.Repository;
+using System.Text;
 using TheSRJProject.BackgroundServices;
 using TheSRJProject.Hubs;
 using TheSRJProject.Service;
@@ -166,6 +167,9 @@ builder.Services.AddSingleton<IPrinterAvailabilityService>(sp =>
 );
 builder.Services.AddSingleton<IOutboxNotifier>(sp => sp.GetRequiredService<OutboxNotifier>());
 builder.Services.AddHostedService<OutboxPublisherService>();
+builder.Services.AddScoped<IPrinterOperationGuard, PrinterOperationGuard>();
+builder.Services.AddScoped<IPrinterSettingsRepository, PrinterSettingsRepository>();
+builder.Services.AddScoped<IPrinterSettingsService, PrinterSettingsService>();
 
 #endregion
 

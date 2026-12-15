@@ -10,7 +10,9 @@ public class TokenService
     {
         _token = token;
         _userName = userName;
-        _expiry = expiry;
+        _expiry = expiry.Kind == DateTimeKind.Utc
+            ? expiry
+            : expiry.ToUniversalTime();
     }
 
     public string? GetToken()
@@ -28,9 +30,15 @@ public class TokenService
         return _expiry;
     }
 
+    public bool IsExpired()
+    {
+        return string.IsNullOrWhiteSpace(_token) || DateTime.UtcNow >= _expiry;
+    }
+
     public void Clear()
     {
         _token = null;
         _userName = null;
+        _expiry = DateTime.MinValue;
     }
 }

@@ -9,16 +9,16 @@ namespace srj.Application.Services.Silver;
 
 public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemService
 {
-    private readonly IPrinterAvailabilityService _printerAvailabilityService;
+    private readonly IPrinterOperationGuard _printerOperationGuard;
 
-    public SilverJewelryItemService(IJewelryItemRepository repository, IItemCategoryRepository categoryRepository, ISkuGenerator skuGenerator, IOutboxNotifier outboxNotifier, IPrinterAvailabilityService printerAvailabilityService)
+    public SilverJewelryItemService(IJewelryItemRepository repository, IItemCategoryRepository categoryRepository, ISkuGenerator skuGenerator, IOutboxNotifier outboxNotifier, IPrinterOperationGuard printerOperationGuard)
      : base(repository, categoryRepository, skuGenerator, outboxNotifier)
     {
-        _printerAvailabilityService = printerAvailabilityService;
+        _printerOperationGuard = printerOperationGuard;
     }
     public async Task<JewelryItem> CreateAsync(CreateSilverJewelryRequest request)
     {
-        EnsurePrinterIsReady();
+        await EnsurePrinterIsReadyAsync();
 
         ValidatePurity(request.Purity);
 
@@ -94,7 +94,7 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
 
         if (weightChanged)
         {
-            EnsurePrinterIsReady();
+            await EnsurePrinterIsReadyAsync();
             item.BarcodeFilePath = null;
             await Repository.UpdateWithPrintJobAsync(item);
             OutboxNotifier.Notify();
@@ -115,7 +115,7 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
 
     public async Task<Guid> ReprintAsync(string sku)
     {
-        EnsurePrinterIsReady();
+        await EnsurePrinterIsReadyAsync();
 
         if (string.IsNullOrWhiteSpace(sku))
             throw new ArgumentException("SKU is required.", nameof(sku));
@@ -132,13 +132,14 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
         return printJobId;
     }
 
-    private void EnsurePrinterIsReady()
+    private async Task EnsurePrinterIsReadyAsync()
     {
-        var reason = _printerAvailabilityService.GetUnavailableReason();
+        var reason = await _printerOperationGuard.GetUnavailableReasonAsync();
 
         if (reason is not null)
         {
-            throw new InvalidOperationException($"Cannot add/edit jewellery or reprint tag while the printer is unavailable.\n{reason}");
+            throw new InvalidOperationException(
+                $"Cannot add/edit jewellery or reprint tag while the printer is unavailable.\n{reason}");
         }
     }
 }

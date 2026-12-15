@@ -15,6 +15,7 @@ public class JewelryDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<SilverPrice> SilverPrices { get; set; }
     public DbSet<OutboxMessage> OutboxMessages { get; set; }
     public DbSet<PrintJob> PrintJobs { get; set; }
+    public DbSet<PrinterSettings> PrinterSettings { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -106,6 +107,25 @@ public class JewelryDbContext : IdentityDbContext<ApplicationUser>
             entity.HasIndex(x => x.ProcessedAt);
             entity.HasIndex(x => x.CreatedAt);
             entity.HasIndex(x => x.NextAttemptAt);
+        });
+
+        // --------------------------
+        // Printer Settings
+        // --------------------------
+        modelBuilder.Entity<PrinterSettings>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.IsEnabled).HasDefaultValue(true);
+
+            entity.Property(x => x.UpdatedAt).IsRequired();
+
+            entity.HasData(new PrinterSettings
+            {
+                Id = 1,
+                IsEnabled = true,
+                UpdatedAt = new DateTime(2026, 12, 15, 0, 0, 0, DateTimeKind.Utc)
+            });
         });
     }
 }

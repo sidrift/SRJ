@@ -1,0 +1,256 @@
+﻿
+/* ======================================
+   PRINTER MANAGEMENT
+====================================== */
+
+.printer-container {
+    padding: 25px;
+}
+
+.printer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+    .printer-header h2 {
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+        .printer-header h2 i {
+            color: #d4af37;
+            margin-right: 8px;
+        }
+
+    .printer-header p {
+        color: #777;
+        margin-bottom: 0;
+    }
+
+/* Section */
+
+.printer-section {
+    margin-bottom: 35px;
+}
+
+.printer-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-weight: 700;
+    color: #8a6d00;
+    font-size: 1.25rem;
+}
+
+    .printer-section-title i {
+        color: #d4af37;
+    }
+
+/* Card */
+
+.printer-card {
+    background: #fff;
+    border: 1px solid #ead98c;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .08);
+    transition: .2s;
+}
+
+.printer-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 22px;
+    background: linear-gradient(135deg, #d4af37, #f7e27d);
+    color: #3b2700;
+}
+
+.printer-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.printer-card-heading {
+    flex: 1;
+}
+
+    .printer-card-heading h4 {
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
+    .printer-card-heading span {
+        font-size: .85rem;
+        opacity: .8;
+    }
+
+.printer-status {
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: .8rem;
+    font-weight: 700;
+    background: rgba(255,255,255,.65);
+}
+
+    .printer-status.enabled {
+        color: #155724;
+    }
+
+    .printer-status.disabled {
+        color: #842029;
+    }
+
+.printer-card-body {
+    padding: 22px;
+}
+
+/* Setting row */
+
+.printer-setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.printer-setting-info strong {
+    font-size: 1.05rem;
+}
+
+.printer-setting-info p {
+    color: #777;
+    margin: 5px 0 0;
+    font-size: .9rem;
+}
+
+.printer-switch {
+    padding-left: 0;
+    margin: 0;
+}
+
+    .printer-switch .form-check-input {
+        float: none;
+        margin: 0;
+        width: 3.2rem;
+        height: 1.65rem;
+        cursor: pointer;
+        border-color: #adb5bd;
+    }
+
+        .printer-switch .form-check-input:checked {
+            background-color: #b89626;
+            border-color: #b89626;
+        }
+
+        .printer-switch .form-check-input:focus {
+            box-shadow: 0 0 0 .2rem rgba(212,175,55,.25);
+        }
+
+/* Information */
+
+.printer-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 12px;
+}
+
+    .printer-info > i {
+        font-size: 1.25rem;
+        margin-top: 2px;
+    }
+
+    .printer-info strong {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .printer-info p {
+        margin: 0;
+        font-size: .9rem;
+    }
+
+.enabled-info {
+    background: #f0f8f1;
+    color: #276738;
+    border: 1px solid #d4edda;
+}
+
+.disabled-info {
+    background: #fff8e6;
+    color: #856404;
+    border: 1px solid #f5dfa0;
+}
+
+.printer-saving {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #777;
+    font-size: .9rem;
+    margin-top: 16px;
+}
+
+.printer-message {
+    border-radius: 12px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+    .printer-container {
+        padding: 15px;
+    }
+
+    .printer-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .printer-card-header {
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .printer-card-body {
+        padding: 17px;
+    }
+
+    .printer-setting-row {
+        align-items: flex-start;
+    }
+
+    .printer-setting-info {
+        flex: 1;
+    }
+
+    .printer-status {
+        font-size: .75rem;
+        padding: 5px 10px;
+    }
+}
+
+@media (max-width: 400px) {
+    .printer-card-header {
+        flex-wrap: wrap;
+    }
+
+    .printer-status {
+        margin-left: auto;
+    }
+}

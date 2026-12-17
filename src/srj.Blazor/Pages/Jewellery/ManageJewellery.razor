@@ -103,16 +103,17 @@
                         <label>
                             Category
                         </label>
-                        <InputSelect class="form-select" @bind-Value="_selectedCategoryId" @bind-Value:after="NotifyChange" @onchange="CategoryChanged" disabled="@(!_isEditing)">
-                            <option value="0">
-                                Select Category
-                            </option>
-                            @foreach (var category in _categories) {
-                            <option value="@category.Id">
-                                @category.Name
-                            </option>
-                            }
-                        </InputSelect>
+                                <InputSelect class="form-select"
+                                             @bind-Value="_selectedCategoryId"
+                                             disabled="true">
+                                    <option value="0">Select Category</option>
+                                    @foreach (var category in _categories)
+                                    {
+                                        <option value="@category.Id">
+                                            @category.Name
+                                        </option>
+                                    }
+                                </InputSelect>
                     </div>
                 </div>
                 <!-- Weight & Purity -->
@@ -286,16 +287,17 @@
                         <label>
                             Category
                         </label>
-                        <InputSelect class="form-select" @bind-Value="_selectedCategoryId" @bind-Value:after="CategoryChanged" disabled="@(!_isEditing)">
-                            <option value="0">
-                                Select Category
-                            </option>
-                            @foreach (var category in _categories) {
-                            <option value="@category.Id">
-                                @category.Name
-                            </option>
-                            }
-                        </InputSelect>
+                                <InputSelect class="form-select"
+                                             @bind-Value="_selectedCategoryId"
+                                             disabled="true">
+                                    <option value="0">Select Category</option>
+                                    @foreach (var category in _categories)
+                                    {
+                                        <option value="@category.Id">
+                                            @category.Name
+                                        </option>
+                                    }
+                                </InputSelect>
                     </div>
                 </div>
                 <!-- Weight & Purity -->
@@ -1303,8 +1305,7 @@
         if (_goldItem == null || _originalGoldItem == null)
             return false;
 
-        return _selectedCategoryId != _originalCategoryId ||
-               _goldItem.WeightInGrams != _originalGoldItem.WeightInGrams ||
+        return _goldItem.WeightInGrams != _originalGoldItem.WeightInGrams ||
                _goldItem.PurityInPercentage != _originalGoldItem.PurityInPercentage ||
                _goldItem.HasStones != _originalGoldItem.HasStones ||
                _goldItem.StoneType != _originalGoldItem.StoneType ||
@@ -1410,8 +1411,7 @@
         if (_silverItem == null || _originalSilverItem == null)
             return false;
 
-        return _selectedCategoryId != _originalCategoryId ||
-               _silverItem.WeightInGrams != _originalSilverItem.WeightInGrams ||
+        return _silverItem.WeightInGrams != _originalSilverItem.WeightInGrams ||
                _silverItem.Purity != _originalSilverItem.Purity ||
                _silverItem.SilverMakingChargePerGram !=
                    _originalSilverItem.SilverMakingChargePerGram ||
@@ -1424,9 +1424,6 @@
     private bool ValidateGold()
     {
         if (_goldItem == null)
-            return false;
-
-        if (_selectedCategoryId <= 0)
             return false;
 
         if (_goldItem.WeightInGrams <= 0)
@@ -1470,9 +1467,6 @@
     private bool ValidateSilver()
     {
         if (_silverItem == null)
-            return false;
-
-        if (_selectedCategoryId <= 0)
             return false;
 
         if (_silverItem.WeightInGrams <= 0)

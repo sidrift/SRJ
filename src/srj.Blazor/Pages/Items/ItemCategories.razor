@@ -196,7 +196,7 @@
     @if (_showEditDialog)
     {
         <div class="dialog-overlay" @onclick="CancelEdit">
-            <div class="edit-dialog" @onclick:stopPropagation="true">
+            <div class="edit-dialog @(_categoryToEdit?.Metal == 1 ? "gold-theme" : "silver-theme")">
                 <div class="edit-icon">
                     <i class="bi bi-pencil-fill"></i>
                 </div>

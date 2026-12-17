@@ -868,3 +868,24 @@
 			gap: 10px;
 		}
 }
+
+/* Edit popup icon */
+.edit-dialog .edit-icon {
+	background: var(--accent-light);
+	color: var(--accent-dark);
+	border: 1px solid var(--accent);
+}
+
+/* Gold theme */
+.edit-dialog.gold-theme {
+	--accent: #d4af37;
+	--accent-dark: #b88900;
+	--accent-light: #fff7d0;
+}
+
+/* Silver theme */
+.edit-dialog.silver-theme {
+	--accent: #adb5bd;
+	--accent-dark: #68737d;
+	--accent-light: #edf0f2;
+}

@@ -117,7 +117,7 @@
               response.Expiry
             );
 
-            NavigationManager.NavigateTo("/", true);
+            NavigationManager.NavigateTo("/", forceLoad: false);
         }
         catch (HttpRequestException ex)
         {

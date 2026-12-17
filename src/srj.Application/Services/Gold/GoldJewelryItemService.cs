@@ -85,10 +85,8 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
             throw new ArgumentException("Weight must be greater than zero.");
 
         var item = await GetBySkuAsync(request.Sku);
-        var category = await GetCategoryAsync(request.CategoryId);
 
-        if (category.Metal != Metal.Gold)
-            throw new InvalidOperationException("The selected category does not belong to Gold.");
+        var isStoneAdded = !item.HasStones && request.HasStones;
 
         if (!request.HasStones)
         {
@@ -97,41 +95,51 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
             request.StonePrice = null;
         }
 
-        CalculateNetWeight(request.WeightInGrams, request.HasStones, request.StoneWeight, out var netWeight);
+        // Existing stone items already receive net weight.
+        // Only subtract stone weight when stones are newly added.
+        var netWeight = request.WeightInGrams;
 
-        request.WeightInGrams = netWeight;
+        if (isStoneAdded)
+        {
+            CalculateNetWeight(
+                request.WeightInGrams,
+                request.HasStones,
+                request.StoneWeight,
+                out netWeight);
+        }
 
-        var isWeightChanged = item.WeightInGrams != request.WeightInGrams;
+        var isWeightChanged = item.WeightInGrams != netWeight;
 
-        var isStoneWeightChanged = item.HasStones != request.HasStones || (request.HasStones && request.StoneWeight != item.StoneWeight);
+        var isStoneWeightChanged =
+            item.HasStones != request.HasStones ||
+            item.StoneWeight != request.StoneWeight;
 
         var makingChargeWeight = CalculateMakingChargeWeight(
-            request.WeightInGrams,
+            netWeight,
             request.MakingChargeType,
             request.MakingChargePercentage,
             request.MakingChargeWeight);
 
-        item.CategoryId = category.Id;
-        item.WeightInGrams = request.WeightInGrams;
+        item.WeightInGrams = netWeight;
         item.HasStones = request.HasStones;
         item.StoneWeight = request.StoneWeight;
         item.StoneType = request.StoneType;
         item.StonePrice = request.StonePrice;
         item.PurityInPercentage = request.Purity;
         item.MakingChargeType = request.MakingChargeType;
-        item.MakingChargePercentage = request.MakingChargeType == MakingChargeType.Percentage ? request.MakingChargePercentage : null;
+        item.MakingChargePercentage =
+            request.MakingChargeType == MakingChargeType.Percentage
+                ? request.MakingChargePercentage
+                : null;
         item.MakingChargeWeight = makingChargeWeight;
         item.HallMarkCharge = request.HallMarkCharge;
+        item.IsSold = false;
+        item.DateOfSale = null;
 
         if (request.IsSold)
         {
             item.IsSold = true;
             item.DateOfSale = DateTime.UtcNow;
-        }
-        else
-        {
-            item.IsSold = false;
-            item.DateOfSale = null;
         }
 
         item.WorkerName = request.WorkerName;
@@ -139,7 +147,9 @@ public class GoldJewelryItemService : JewelryServiceBase, IGoldJewelryItemServic
         if (isWeightChanged || isStoneWeightChanged)
         {
             await EnsurePrinterIsReadyAsync();
+
             item.BarcodeFilePath = null;
+
             await Repository.UpdateWithPrintJobAsync(item);
             OutboxNotifier.Notify();
         }

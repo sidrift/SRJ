@@ -64,14 +64,9 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
             throw new ArgumentException("Weight must be greater than zero.");
 
         var item = await GetBySkuAsync(request.Sku);
-        var category = await GetCategoryAsync(request.CategoryId);
-
-        if (category.Metal != Metal.Silver)
-            throw new InvalidOperationException("The selected category does not belong to Silver.");
 
         var weightChanged = item.WeightInGrams != request.WeightInGrams;
 
-        item.CategoryId = category.Id;
         item.WeightInGrams = request.WeightInGrams;
         item.PurityInPercentage = request.Purity;
         item.SilverMakingChargePerGram = request.SilverMakingChargePerGram;
@@ -80,16 +75,13 @@ public class SilverJewelryItemService : JewelryServiceBase, ISilverJewelryItemSe
         item.StoneWeight = null;
         item.StoneType = null;
         item.StonePrice = null;
+        item.IsSold = false;
+        item.DateOfSale = null;
 
         if (request.IsSold)
         {
             item.IsSold = true;
             item.DateOfSale = DateTime.UtcNow;
-        }
-        else
-        {
-            item.IsSold = false;
-            item.DateOfSale = null;
         }
 
         if (weightChanged)

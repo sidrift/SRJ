@@ -12,16 +12,21 @@ builder.Services.ConfigureHttpJsonOptions(options => { options.SerializerOptions
 
 builder.Services.AddScoped<TokenService>();
 
-builder.Services.AddTransient<JwtHttpHandler>();
+builder.Services.AddScoped<HttpClient>(sp =>
+{
+    var tokenService = sp.GetRequiredService<TokenService>();
 
-builder.Services.AddHttpClient("Api", client =>
+    var handler = new JwtHttpHandler(tokenService)
     {
-        client.BaseAddress = new Uri(
-            builder.Configuration["ApiSettings:BaseUrl"]!);
-    })
-    .AddHttpMessageHandler<JwtHttpHandler>();
+        InnerHandler = new HttpClientHandler()
+    };
 
-builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("Api"));
+    return new HttpClient(handler)
+    {
+        BaseAddress = new Uri(
+            builder.Configuration["ApiSettings:BaseUrl"]!)
+    };
+});
 
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 

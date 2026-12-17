@@ -154,74 +154,120 @@
             <table class="table category-table align-middle">
                 <thead>
                     <tr>
-                        <th>
-                            Metal
-                        </th>
-                        <th>
-                            Category
-                        </th>
-                        <th>
-                            Actions
-                        </th>
+                        <th class="category-metal-cell">Metal</th>
+                        <th class="category-name-cell">Category</th>
+                        <th class="category-actions-cell">Actions</th>
                     </tr>
                 </thead>
+               
                 <tbody>
                     @foreach (var category in _categories)
                     {
                         <tr>
-                            <td>
-                                <span class="metal-badge @(category.Metal == 1 ? " gold" : "silver")">
-                                    <i class="bi @(category.Metal == 1 ? " bi-coin" : "bi-circle-half")">
-                                    </i>
+                            <td class="category-metal-cell">
+                                <span class="metal-badge @(category.Metal == 1 ? "gold" : "silver")">
+                                    <i class="bi @(category.Metal == 1 ? "bi-coin" : "bi-circle-half")"></i>
                                 </span>
                             </td>
-                            <td>
-                                @if (category.IsEditing)
-                                {
-                                    <div class="input-group category-name-input">
-                                        <span class="input-group-text">
-                                            @(category.Metal == 1 ? "G -" : "S -")
-                                        </span>
-                                        <input class="form-control" @bind="category.EditName" />
-                                    </div>
-                                }
-                                else
-                                {
-                                    <strong>
-                                        @category.Name
-                                    </strong>
-                                }
+                            <td class="category-name-cell">
+                                <strong>@category.Name</strong>
                             </td>
-                            <td>
-                                @if (category.IsEditing)
-                                {
-                                    <button class="btn-action btn-save-action" @onclick="() =>
-                                            Update(category)"><i class="bi bi-check-lg">
-                                        </i>
-                                    </button>
-                                    <button class="btn-action btn-cancel" @onclick="() =>
-                                            CancelEdit(category)"><i class="bi bi-x-lg">
-                                            </i>
-                                    </button>
-                                }
-                                else
-                                {
-                                    <button class="btn-action @(category.Metal == 1 ? "btn-edit-gold" : "btn-edit-silver")"
-                                            @onclick="() => Edit(category)">
-                                        <i class="bi bi-pencil-fill"></i>
-                                    </button>
-                                    <button class="btn-action btn-delete" @onclick="() =>
-                                            Delete(category)"><i class="bi bi-trash-fill">
-                                        </i>
-                                    </button>
-                                }
+                            <td class="category-actions-cell">
+                                <button class="btn-action @(category.Metal == 1 ? "btn-edit-gold" : "btn-edit-silver")"
+                                        title="Edit"
+                                        @onclick="() => Edit(category)">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </button>
+
+                                <button class="btn-action btn-delete"
+                                        title="Delete"
+                                        @onclick="() => Delete(category)">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
                             </td>
                         </tr>
                     }
                 </tbody>
+
             </table>
         }
     </div>
+    
+    @if (_showEditDialog)
+    {
+        <div class="dialog-overlay" @onclick="CancelEdit">
+            <div class="edit-dialog" @onclick:stopPropagation="true">
+                <div class="edit-icon">
+                    <i class="bi bi-pencil-fill"></i>
+                </div>
+
+                <h4>Edit Category</h4>
+
+                <p>Update the category name below.</p>
+
+                <div class="text-start mb-4">
+                    <div class="edit-metal-row">
+                        <label class="form-label mb-0">Metal</label>
+
+                        <div class="edit-metal-display">
+                            <span class="metal-badge @(_categoryToEdit?.Metal == 1 ? "gold" : "silver")">
+                                <i class="bi @(_categoryToEdit?.Metal == 1 ? "bi-coin" : "bi-circle-half")"></i>
+                                @(_categoryToEdit?.Metal == 1 ? "Gold" : "Silver")
+                            </span>
+                        </div>
+                    </div>
+
+                    <label class="form-label mt-3">Category Name</label>
+
+                    <div class="input-group category-name-input">
+                        <span class="input-group-text">
+                            @(_categoryToEdit?.Metal == 1 ? "G -" : "S -")
+                        </span>
+
+                        <input class="form-control"
+                               @bind="_editName"
+                               @bind:event="oninput"
+                               placeholder="Enter category name..."
+                               maxlength="100" />
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(_editDialogError))
+                {
+                    <div class="alert alert-danger mt-3">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        @_editDialogError
+                    </div>
+                }
+
+                <div class="dialog-buttons">
+                    <button class="btn-cancel"
+                            disabled="@_editSaving"
+                            @onclick="CancelEdit">
+                        Cancel
+                    </button>
+
+                    <button class="btn-edit-confirm @(_categoryToEdit?.Metal == 1 ? "gold" : "silver")"
+                            disabled="@(_editSaving ||
+                            string.IsNullOrWhiteSpace(_editName) ||
+                            string.Equals(_editName.Trim(), _originalEditName, StringComparison.Ordinal))"
+                            @onclick="Update">
+
+                        @if (_editSaving)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                            <span>Saving...</span>
+                        }
+                        else
+                        {
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <span>Save Changes</span>
+                        }
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
     @if (_showDeleteDialog)
     {
         <div class="dialog-overlay">
@@ -301,6 +347,18 @@
     private string? _deleteDialogError;
 
     private bool _canSave;
+
+    private bool _showEditDialog;
+
+    private bool _editSaving;
+
+    private string _editName = string.Empty;
+
+    private string? _editDialogError;
+
+    private ItemCategoryDto? _categoryToEdit;
+
+    private string _originalEditName = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
@@ -461,41 +519,64 @@
         }
     }
 
+    
     private void Edit(ItemCategoryDto category)
     {
-        foreach (var item in _categories)
+        _categoryToEdit = category;
+
+        _editName = category.Name
+            .Replace("G-", "", StringComparison.OrdinalIgnoreCase)
+            .Replace("S-", "", StringComparison.OrdinalIgnoreCase)
+            .Trim();
+
+        _originalEditName = _editName;
+
+        _editDialogError = null;
+        _showEditDialog = true;
+    }
+
+    private void CancelEdit()
+    {
+        if (_editSaving)
+            return;
+
+        _showEditDialog = false;
+        _categoryToEdit = null;
+        _editName = string.Empty;
+        _editDialogError = null;
+    }
+
+    private async Task Update()
+    {
+        if (_categoryToEdit == null || _editSaving)
+            return;
+
+        if (string.IsNullOrWhiteSpace(_editName))
         {
-            item.IsEditing = false;
+            _editDialogError = "Category name is required.";
+            return;
         }
 
-        category.IsEditing = true;
-
-        category.EditName = category.Name.Replace("G-", "", StringComparison.OrdinalIgnoreCase)
-                                .Replace("S-", "", StringComparison.OrdinalIgnoreCase)
-                                .Trim();
-    }
-
-    private void CancelEdit(ItemCategoryDto category)
-    {
-        category.IsEditing = false;
-
-        category.EditName = category.Name;
-    }
-
-    private async Task Update(ItemCategoryDto category)
-    {
-        if (string.IsNullOrWhiteSpace(category.EditName))
-            return;
+        _editSaving = true;
+        _editDialogError = null;
 
         try
         {
-            var request =
-                new ItemCategoryRequest { Name = category.EditName, Metal = category.Metal };
+            var request = new ItemCategoryRequest
+            {
+                Name = _editName.Trim(),
+                Metal = _categoryToEdit.Metal
+            };
 
-            var response = await Http.PutAsJsonAsync($"item-categories/{category.Id}", request);
+            var response = await Http.PutAsJsonAsync(
+                $"item-categories/{_categoryToEdit.Id}", request);
 
             if (response.IsSuccessStatusCode)
             {
+                _showEditDialog = false;
+                _categoryToEdit = null;
+                _editName = string.Empty;
+
                 _successMessage = "Category updated successfully.";
 
                 await LoadCategories(_selectedMetal);
@@ -505,14 +586,19 @@
             {
                 var error = await response.Content.ReadFromJsonAsync<ApiErrorResponse>();
 
-                _errorMessage = error?.Message ?? "Unable to create category.";
+                _editDialogError = error?.Message ?? "Unable to update category.";
             }
         }
         catch
         {
-            _errorMessage = "Unable to update category.";
+            _editDialogError = "Unable to update category.";
+        }
+        finally
+        {
+            _editSaving = false;
         }
     }
+
 
     private void Delete(ItemCategoryDto category)
     {

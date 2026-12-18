@@ -454,6 +454,7 @@
     </div>
 }
 
+
 @code {
 
     private Metal _selectedMetal = Metal.Gold;
@@ -471,6 +472,8 @@
     private string _makingChargeType = "";
 
     private decimal? _itemWeightInGrams;
+
+    private CancellationTokenSource? _messageCts;
 
     private bool _loading;
     private bool _loadingSettings;
@@ -504,11 +507,67 @@
         await LoadCategories();
     }
 
+    // ==========================================
+    // NOTIFICATIONS - AUTO DISMISS AFTER 2 SEC
+    // ==========================================
+
+    private async Task ShowMessage(string message, bool isSuccess = false)
+    {
+        _messageCts?.Cancel();
+
+        var cts = new CancellationTokenSource();
+        _messageCts = cts;
+
+        _successMessage = isSuccess ? message : null;
+        _errorMessage = isSuccess ? null : message;
+
+        await InvokeAsync(StateHasChanged);
+
+        try
+        {
+            await JS.InvokeVoidAsync("scrollToTop");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+        }
+
+        try
+        {
+            await Task.Delay(2000, cts.Token);
+
+            if (_messageCts == cts)
+            {
+                _successMessage = null;
+                _errorMessage = null;
+                _messageCts = null;
+
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (TaskCanceledException)
+        {
+            // A newer notification has replaced this one.
+        }
+        finally
+        {
+            cts.Dispose();
+        }
+    }
+
+    // ==========================================
+    // WEIGHT
+    // ==========================================
+
     private void OnWeightChanged()
     {
         _priceEstimate = null;
         _errorMessage = null;
     }
+
+    // ==========================================
+    // MAKING CHARGE TYPE
+    // ==========================================
 
     private void SelectPercentageMakingChargeType()
     {
@@ -525,6 +584,10 @@
 
         _makingChargeType = "Weight";
     }
+
+    // ==========================================
+    // CHANGE METAL
+    // ==========================================
 
     private async Task ChangeMetal(Metal metal)
     {
@@ -544,11 +607,18 @@
         _showEditConfirmation = false;
         _hasSavedSettings = false;
 
+        _messageCts?.Cancel();
+        _messageCts = null;
+
         _successMessage = null;
         _errorMessage = null;
 
         await LoadCategories();
     }
+
+    // ==========================================
+    // LOAD CATEGORIES
+    // ==========================================
 
     private async Task LoadCategories()
     {
@@ -566,7 +636,10 @@
         catch (Exception ex)
         {
             _categories.Clear();
-            _errorMessage = "Unable to load miscellaneous categories.";
+
+            await ShowMessage(
+                "Unable to load miscellaneous categories.");
+
             Console.WriteLine(ex);
         }
         finally
@@ -575,8 +648,15 @@
         }
     }
 
+    // ==========================================
+    // CATEGORY SELECTION
+    // ==========================================
+
     private async Task OnCategoryChanged(ChangeEventArgs e)
     {
+        _messageCts?.Cancel();
+        _messageCts = null;
+
         _successMessage = null;
         _errorMessage = null;
 
@@ -659,7 +739,9 @@
         }
         catch (Exception ex)
         {
-            _errorMessage = "Unable to load category pricing settings.";
+            await ShowMessage(
+                "Unable to load category pricing settings.");
+
             Console.WriteLine(ex);
         }
         finally
@@ -668,16 +750,18 @@
         }
     }
 
+    // ==========================================
+    // API ERROR DTO
+    // ==========================================
+
     private class ApiErrorResponse
     {
         public string? Message { get; set; }
     }
 
-    private async Task ScrollToTop()
-    {
-        await InvokeAsync(StateHasChanged);
-        await JS.InvokeVoidAsync("scrollToTop");
-    }
+    // ==========================================
+    // ESTIMATE PRICE
+    // ==========================================
 
     private async Task EstimatePrice()
     {
@@ -703,12 +787,13 @@
 
             if (!response.IsSuccessStatusCode)
             {
-                var error = await response.Content.ReadFromJsonAsync<ApiErrorResponse>();
+                var error =
+                    await response.Content.ReadFromJsonAsync<ApiErrorResponse>();
 
-                _errorMessage = error?.Message
-                    ?? "Unable to calculate the price estimate.";
+                await ShowMessage(
+                    error?.Message ??
+                    "Unable to calculate the price estimate.");
 
-                await ScrollToTop();
                 return;
             }
 
@@ -717,23 +802,26 @@
 
             if (_priceEstimate == null)
             {
-                _errorMessage = "The price estimate response was empty.";
-                await ScrollToTop();
+                await ShowMessage(
+                    "The price estimate response was empty.");
             }
         }
         catch (Exception ex)
         {
             Console.WriteLine(ex);
 
-            _errorMessage = "An error occurred while calculating the price estimate.";
-
-            await ScrollToTop();
+            await ShowMessage(
+                "An error occurred while calculating the price estimate.");
         }
         finally
         {
             _estimatingPrice = false;
         }
     }
+
+    // ==========================================
+    // EDIT CONFIRMATION
+    // ==========================================
 
     private void ShowEditConfirmation()
     {
@@ -753,8 +841,6 @@
         _showEditConfirmation = false;
         _isEditing = true;
 
-        // Do not show an estimate calculated from settings
-        // that are now being edited.
         _priceEstimate = null;
 
         if (_selectedMetal == Metal.Gold &&
@@ -770,6 +856,10 @@
         }
     }
 
+    // ==========================================
+    // CANCEL EDIT
+    // ==========================================
+
     private async Task CancelEdit()
     {
         if (_selectedCategory == null)
@@ -783,18 +873,25 @@
         await SelectCategory(category);
     }
 
+    // ==========================================
+    // SAVE SETTINGS
+    // ==========================================
+
     private async Task SaveSettings()
     {
-        if (_selectedCategory == null)
+        if (_selectedCategory == null || _savingSettings)
             return;
 
         _successMessage = null;
         _errorMessage = null;
 
+        // PURITY VALIDATION
         if (_settings.PurityInPercentage <= 0 ||
             _settings.PurityInPercentage > 100)
         {
-            _errorMessage = "Purity must be greater than 0 and cannot exceed 100.";
+            await ShowMessage(
+                "Purity must be greater than 0 and cannot exceed 100.");
+
             return;
         }
 
@@ -803,12 +900,18 @@
             PurityInPercentage = _settings.PurityInPercentage
         };
 
+        // ======================================
+        // GOLD SETTINGS
+        // ======================================
+
         if (_selectedMetal == Metal.Gold)
         {
             if (_settings.HallMarkCharge.HasValue &&
                 _settings.HallMarkCharge.Value < 0)
             {
-                _errorMessage = "Hallmark charge cannot be negative.";
+                await ShowMessage(
+                    "Hallmark charge cannot be negative.");
+
                 return;
             }
 
@@ -823,7 +926,9 @@
 
             if (!chargeType.HasValue)
             {
-                _errorMessage = "Select a making charge type.";
+                await ShowMessage(
+                    "Select a making charge type.");
+
                 return;
             }
 
@@ -832,7 +937,9 @@
                 if (!_settings.MakingChargePercentage.HasValue ||
                     _settings.MakingChargePercentage.Value < 0)
                 {
-                    _errorMessage = "Enter a valid making charge percentage.";
+                    await ShowMessage(
+                        "Enter a valid making charge percentage.");
+
                     return;
                 }
 
@@ -845,7 +952,9 @@
                 if (!_settings.MakingChargeWeight.HasValue ||
                     _settings.MakingChargeWeight.Value < 0)
                 {
-                    _errorMessage = "Enter a valid making charge per gram.";
+                    await ShowMessage(
+                        "Enter a valid making charge per gram.");
+
                     return;
                 }
 
@@ -856,12 +965,19 @@
 
             request.SilverMakingChargePerGram = null;
         }
+
+        // ======================================
+        // SILVER SETTINGS
+        // ======================================
+
         else
         {
             if (!_settings.SilverMakingChargePerGram.HasValue ||
                 _settings.SilverMakingChargePerGram.Value < 0)
             {
-                _errorMessage = "Enter a valid silver making charge per gram.";
+                await ShowMessage(
+                    "Enter a valid silver making charge per gram.");
+
                 return;
             }
 
@@ -869,9 +985,14 @@
             request.MakingChargePercentage = null;
             request.MakingChargeWeight = null;
             request.HallMarkCharge = null;
+
             request.SilverMakingChargePerGram =
                 _settings.SilverMakingChargePerGram;
         }
+
+        // ======================================
+        // SAVE TO API
+        // ======================================
 
         try
         {
@@ -887,46 +1008,35 @@
             {
                 await SelectCategory(category);
 
-                _successMessage =
-                    $"{category.Name} settings saved successfully.";
-
-                await InvokeAsync(StateHasChanged);
-                await Task.Yield();
-
-                try
-                {
-                    await JS.InvokeVoidAsync(
-                        "window.scrollTo",
-                        new
-                        {
-                            top = 0,
-                            behavior = "smooth"
-                        });
-                }
-                catch (Exception jsEx)
-                {
-                    Console.WriteLine(jsEx);
-                }
+                await ShowMessage(
+                    $"{category.Name} settings saved successfully.",
+                    true);
             }
             else
             {
                 var error = await response.Content.ReadAsStringAsync();
 
-                _errorMessage = string.IsNullOrWhiteSpace(error)
-                    ? "Unable to save settings."
-                    : error;
+                await ShowMessage(
+                    string.IsNullOrWhiteSpace(error)
+                        ? "Unable to save settings."
+                        : error);
             }
         }
         catch (Exception ex)
         {
-            _errorMessage = "An error occurred while saving settings.";
             Console.WriteLine(ex);
+
+            await ShowMessage("An error occurred while saving settings.");
         }
         finally
         {
             _savingSettings = false;
         }
     }
+
+    // ==========================================
+    // DTO
+    // ==========================================
 
     private class MiscCategoryOption
     {
@@ -935,3 +1045,4 @@
         public string Name { get; set; } = "";
     }
 }
+

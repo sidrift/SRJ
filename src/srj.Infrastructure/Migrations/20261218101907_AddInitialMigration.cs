@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace srj.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class AddInitialMigrations : Migration
+    public partial class AddInitialMigration : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -79,7 +79,8 @@ namespace srj.Infrastructure.Migrations
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
-                    Metal = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false)
+                    Metal = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
+                    IsMisc = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false)
                 },
                 constraints: table =>
                 {
@@ -276,6 +277,31 @@ namespace srj.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "MiscItemCategorySettings",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    ItemCategoryId = table.Column<long>(type: "bigint", nullable: false),
+                    PurityInPercentage = table.Column<decimal>(type: "numeric(5,2)", nullable: false),
+                    MakingChargeType = table.Column<int>(type: "integer", nullable: true),
+                    MakingChargePercentage = table.Column<decimal>(type: "numeric(10,2)", nullable: true),
+                    MakingChargeWeight = table.Column<decimal>(type: "numeric(10,2)", nullable: true),
+                    HallMarkCharge = table.Column<decimal>(type: "numeric(10,2)", nullable: true),
+                    SilverMakingChargePerGram = table.Column<decimal>(type: "numeric", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MiscItemCategorySettings", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_MiscItemCategorySettings_ItemCategories_ItemCategoryId",
+                        column: x => x.ItemCategoryId,
+                        principalTable: "ItemCategories",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "PrintJobs",
                 columns: table => new
                 {
@@ -351,9 +377,9 @@ namespace srj.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_ItemCategories_Metal_Name",
+                name: "IX_ItemCategories_Metal_Name_IsMisc",
                 table: "ItemCategories",
-                columns: new[] { "Metal", "Name" },
+                columns: new[] { "Metal", "Name", "IsMisc" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -365,6 +391,12 @@ namespace srj.Infrastructure.Migrations
                 name: "IX_JewelryItems_Sku",
                 table: "JewelryItems",
                 column: "Sku",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MiscItemCategorySettings_ItemCategoryId",
+                table: "MiscItemCategorySettings",
+                column: "ItemCategoryId",
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -429,6 +461,9 @@ namespace srj.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "GoldPrices");
+
+            migrationBuilder.DropTable(
+                name: "MiscItemCategorySettings");
 
             migrationBuilder.DropTable(
                 name: "OutboxMessages");

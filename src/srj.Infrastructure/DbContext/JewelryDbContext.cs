@@ -34,7 +34,7 @@ public class JewelryDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.Name).HasMaxLength(30).IsRequired();
             entity.Property(e => e.Metal).HasConversion<string>().HasMaxLength(10);
             entity.Property(e => e.IsMisc).HasDefaultValue(false);
-            entity.HasIndex(e => new { e.Metal, e.Name }).IsUnique();
+            entity.HasIndex(e => new { e.Metal, e.Name, e.IsMisc }).IsUnique();
             entity.HasOne(e => e.MiscSettings)
                 .WithOne(e => e.ItemCategory)
                 .HasForeignKey<MiscItemCategorySettings>(e => e.ItemCategoryId)

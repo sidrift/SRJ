@@ -111,7 +111,7 @@
 
             var response = await AuthenticationService.LoginAsync(_model);
 
-            TokenService.SetToken(
+            await TokenService.SetTokenAsync(
               response.Token,
               response.UserName,
               response.Expiry

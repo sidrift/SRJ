@@ -26,6 +26,9 @@ public abstract class JewelryServiceBase
         if (category == null)
             throw new KeyNotFoundException("Category not found.");
 
+        if (category.IsMisc || category.MiscSettings != null)
+            throw new InvalidOperationException("Miscellaneous categories cannot be used for regular jewellery items.");
+
         return category;
     }
 

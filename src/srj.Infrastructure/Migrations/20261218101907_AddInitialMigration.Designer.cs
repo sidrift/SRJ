@@ -12,8 +12,8 @@ using srj.Infrastructure.DbContext;
 namespace srj.Infrastructure.Migrations
 {
     [DbContext(typeof(JewelryDbContext))]
-    [Migration("20261218053619_AddMiscItemCategorySettings")]
-    partial class AddMiscItemCategorySettings
+    [Migration("20261218101907_AddInitialMigration")]
+    partial class AddInitialMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -224,7 +224,7 @@ namespace srj.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Metal", "Name")
+                    b.HasIndex("Metal", "Name", "IsMisc")
                         .IsUnique();
 
                     b.ToTable("ItemCategories");

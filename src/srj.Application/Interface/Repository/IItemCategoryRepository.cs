@@ -1,3 +1,4 @@
+using srj.Application.Dtos.Request.Items;
 using srj.Domain.Enums;
 using srj.Domain.Models;
 
@@ -14,4 +15,6 @@ public interface IItemCategoryRepository
     Task UpdateAsync(ItemCategory item);
 
     Task DeleteAsync(long id);
+
+    Task UpdateMiscSettingsAsync(long categoryId, UpdateMiscItemCategorySettingsRequest settings);
 }

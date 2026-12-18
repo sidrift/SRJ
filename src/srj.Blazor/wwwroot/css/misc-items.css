@@ -1,0 +1,735 @@
+
+/* ======================================
+   PAGE
+====================================== */
+
+.misc-items-container {
+	--accent: #adb5bd;
+	--accent-dark: #6c757d;
+	--accent-light: #edf0f2;
+	--text: #343a40;
+	--border: #dee2e6;
+	--surface: #ffffff;
+	width: 100%;
+	max-width: 1100px;
+	margin: 0 auto;
+	padding: 20px;
+	color: var(--text);
+}
+
+	.misc-items-container.gold-theme {
+		--accent: #d4af37;
+		--accent-dark: #b88900;
+		--accent-light: #fff7d0;
+		--text: #3b2700;
+		--border: #eadcae;
+		--surface: #ffffff;
+	}
+
+	.misc-items-container.silver-theme {
+		--accent: #adb5bd;
+		--accent-dark: #6c757d;
+		--accent-light: #edf0f2;
+		--text: #343a40;
+		--border: #d9dee3;
+		--surface: #ffffff;
+	}
+
+/* ======================================
+   HEADER
+====================================== */
+
+.page-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 24px;
+}
+
+	.page-header h2 {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin: 0;
+		color: var(--text);
+		font-size: 1.65rem;
+		font-weight: 700;
+	}
+
+		.page-header h2 i {
+			color: var(--accent-dark);
+		}
+
+	.page-header p {
+		margin: 6px 0 0;
+		color: #777;
+		font-size: 0.95rem;
+	}
+
+/* ======================================
+   ALERTS
+====================================== */
+
+.misc-items-container .alert {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	border-radius: 10px;
+	margin-bottom: 18px;
+}
+
+/* ======================================
+   CARDS
+====================================== */
+
+.category-card {
+	padding: 24px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 14px;
+	box-shadow: 0 3px 12px rgba(0, 0, 0, 0.045);
+}
+
+	.category-card h4 {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin: 0 0 20px;
+		color: var(--text);
+		font-size: 1.1rem;
+		font-weight: 700;
+	}
+
+		.category-card h4 i {
+			color: var(--accent-dark);
+		}
+
+/* ======================================
+   METAL SELECTION
+====================================== */
+
+.metal-buttons {
+	display: flex;
+	gap: 14px;
+}
+
+.metal-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	min-width: 140px;
+	padding: 12px 22px;
+	border: 1px solid var(--border);
+	border-radius: 9px;
+	background: #fff;
+	color: #555;
+	font-size: 0.95rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+	.metal-btn.gold.selected {
+		color: #795600;
+		border-color: #d4af37;
+		background: #fff7d0;
+	}
+
+	.metal-btn.silver.selected {
+		color: #495057;
+		border-color: #adb5bd;
+		background: #edf0f2;
+	}
+
+	.metal-btn:disabled {
+		opacity: 0.55;
+		cursor: not-allowed;
+	}
+
+/* ======================================
+   CATEGORY SELECT
+====================================== */
+
+.misc-items-container .form-select,
+.misc-items-container .form-control {
+	min-height: 44px;
+	border: 1px solid #ced4da;
+	border-radius: 8px;
+	color: #343a40;
+	background-color: #fff;
+	font-size: 0.95rem;
+}
+
+	.misc-items-container .form-control:focus,
+	.misc-items-container .form-select:focus {
+		border-color: var(--accent);
+		box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--accent) 20%, transparent);
+		outline: none;
+	}
+
+	.misc-items-container .form-control:disabled {
+		background-color: #f5f5f5;
+		cursor: not-allowed;
+	}
+
+/* ======================================
+   LOADING / EMPTY
+====================================== */
+
+.loading-message,
+.empty-message {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 16px 0;
+	color: #777;
+	font-size: 0.95rem;
+}
+
+	.empty-message i {
+		font-size: 1.3rem;
+	}
+
+/* ======================================
+   FORM GROUPS
+====================================== */
+
+.misc-items-container .form-group {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: 20px;
+}
+
+	.misc-items-container .form-group label {
+		color: var(--text);
+		font-size: 0.92rem;
+		font-weight: 600;
+	}
+
+/* ======================================
+   WEIGHT SECTION
+====================================== */
+
+.weight-section {
+	border-top: 3px solid var(--accent);
+}
+
+.weight-header {
+	margin-bottom: 20px;
+}
+
+	.weight-header h4 {
+		margin-bottom: 7px;
+	}
+
+	.weight-header p {
+		margin: 0;
+		color: #777;
+		font-size: 0.9rem;
+	}
+
+.weight-section .form-group {
+	max-width: 420px;
+	margin-bottom: 16px;
+}
+
+/* ======================================
+   ESTIMATE BUTTON
+====================================== */
+
+.estimate-actions {
+	display: flex;
+	align-items: center;
+	margin-top: 6px;
+}
+
+.btn-estimate {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 180px;
+	min-height: 44px;
+	padding: 10px 20px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--accent-dark);
+	color: #fff;
+	font-size: 0.94rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.2s ease, transform 0.2s ease;
+}
+
+	.btn-estimate:hover:not(:disabled) {
+		background: var(--accent);
+		color: var(--text);
+		transform: translateY(-1px);
+	}
+
+	.btn-estimate:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+		transform: none;
+	}
+
+/* ======================================
+   ESTIMATE RESULT
+====================================== */
+
+.estimate-result {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	max-width: 520px;
+	margin-top: 22px;
+	padding: 20px;
+	border: 1px solid var(--border);
+	border-left: 4px solid var(--accent);
+	border-radius: 10px;
+	background: var(--accent-light);
+}
+
+.estimate-result-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.estimate-label {
+	color: var(--text);
+	font-size: 0.93rem;
+	font-weight: 600;
+}
+
+.estimate-value {
+	color: var(--text);
+	font-size: 1.1rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+	.estimate-value.final {
+		color: var(--accent-dark);
+		font-size: 1.25rem;
+	}
+
+.estimate-result-divider {
+	width: 100%;
+	height: 1px;
+	background: var(--border);
+}
+
+/* ======================================
+   PRICING SETTINGS
+====================================== */
+
+.settings-section {
+	border-top: 3px solid var(--accent);
+}
+
+.settings-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 24px;
+}
+
+	.settings-header h4 {
+		margin-bottom: 5px;
+	}
+
+	.settings-header p {
+		margin: 0;
+		color: #777;
+		font-size: 0.9rem;
+	}
+
+.metal-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 7px 13px;
+	border-radius: 20px;
+	font-size: 0.82rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+	.metal-badge.gold {
+		background: #fff2c2;
+		color: #795600;
+	}
+
+	.metal-badge.silver {
+		background: #e9ecef;
+		color: #495057;
+	}
+
+/* ======================================
+   SAVED SETTING VALUES
+====================================== */
+
+.saved-setting-value {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 10px 13px;
+	border: 1px solid #e5e5e5;
+	border-radius: 8px;
+	background: #f8f9fa;
+	color: #343a40;
+	font-size: 0.95rem;
+}
+
+/* ======================================
+   MAKING CHARGE TYPE
+====================================== */
+
+.charge-type-group {
+	display: flex;
+	gap: 12px;
+}
+
+.charge-option {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	min-height: 46px;
+	padding: 10px 14px;
+	border: 1px solid #d8d8d8;
+	border-radius: 8px;
+	background: #fff;
+	color: #666;
+	font-size: 0.92rem;
+	font-weight: 600;
+	transition: all 0.2s ease;
+}
+
+	.charge-option i {
+		font-size: 1rem;
+	}
+
+	.charge-option.saved {
+		cursor: default;
+		opacity: 0.75;
+	}
+
+	.charge-option.editable {
+		cursor: pointer;
+	}
+
+.gold-theme .charge-option.selected {
+	border-color: #d4af37;
+	background: #fff7d0;
+	color: #795600;
+}
+
+.silver-theme .charge-option.selected {
+	border-color: #adb5bd;
+	background: #edf0f2;
+	color: #495057;
+}
+
+.charge-type-hint {
+	margin: -6px 0 20px;
+	color: #777;
+	font-size: 0.85rem;
+}
+
+/* ======================================
+   SETTINGS ACTIONS
+====================================== */
+
+.settings-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 12px;
+	margin-top: 28px;
+	padding-top: 20px;
+	border-top: 1px solid #eee;
+}
+
+.btn-edit,
+.btn-save,
+.btn-cancel,
+.btn-edit-confirm {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 42px;
+	padding: 10px 20px;
+	border: 0;
+	border-radius: 8px;
+	font-size: 0.9rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+	.btn-save.gold {
+		background: #d4af37;
+		border-color: #d4af37;
+		color: #3b2700;
+	}
+
+		.btn-save.gold:hover:not(:disabled) {
+			background: #b88900;
+		}
+
+	.btn-save.silver {
+		background: #adb5bd;
+		border-color: #adb5bd;
+		color: #212529;
+	}
+
+		.btn-save.silver:hover:not(:disabled) {
+			background: #8f989f;
+		}
+
+.btn-edit {
+	background: var(--accent-dark);
+	color: #fff;
+}
+
+	.btn-edit:hover:not(:disabled) {
+		background: var(--accent);
+		color: var(--text);
+	}
+
+.btn-save {
+	background: #198754;
+	color: #fff;
+}
+
+	.btn-save:hover:not(:disabled) {
+		background: #157347;
+	}
+
+.misc-items-container .btn-cancel,
+.edit-dialog .btn-cancel {
+	background: #e9ecef;
+	color: #495057;
+}
+
+	.misc-items-container .btn-cancel:hover:not(:disabled),
+	.edit-dialog .btn-cancel:hover:not(:disabled) {
+		background: #dfe3e6;
+	}
+
+.btn-edit:disabled,
+.btn-save:disabled,
+.btn-cancel:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+/* ======================================
+   EDIT CONFIRMATION DIALOG
+====================================== */
+
+.dialog-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1050;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	background: rgba(0, 0, 0, 0.48);
+}
+
+.edit-dialog {
+	width: 100%;
+	max-width: 430px;
+	padding: 30px;
+	border-radius: 16px;
+	background: #fff;
+	text-align: center;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.edit-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 58px;
+	height: 58px;
+	margin: 0 auto 16px;
+	border-radius: 50%;
+	background: var(--accent-light);
+	color: var(--accent-dark);
+	font-size: 1.4rem;
+}
+
+.edit-dialog h4 {
+	margin-bottom: 10px;
+	color: var(--text);
+	font-size: 1.2rem;
+	font-weight: 700;
+}
+
+.edit-dialog p {
+	margin-bottom: 24px;
+	color: #6c757d;
+	font-size: 0.93rem;
+	line-height: 1.6;
+}
+
+.dialog-buttons {
+	display: flex;
+	justify-content: center;
+	gap: 12px;
+}
+
+.btn-edit-confirm.gold {
+	background: #d4af37;
+	color: #3b2700;
+}
+
+	.btn-edit-confirm.gold:hover {
+		background: #b88900;
+		color: #fff;
+	}
+
+.btn-edit-confirm.silver {
+	background: #6c757d;
+	color: #fff;
+}
+
+	.btn-edit-confirm.silver:hover {
+		background: #565e64;
+	}
+
+/* ======================================
+   RESPONSIVE
+====================================== */
+
+@media (max-width: 768px) {
+	.misc-items-container {
+		padding: 14px;
+	}
+
+	.category-card {
+		padding: 18px;
+	}
+
+	.page-header h2 {
+		font-size: 1.4rem;
+	}
+
+	.metal-buttons {
+		gap: 10px;
+	}
+
+	.metal-btn {
+		flex: 1;
+		min-width: 0;
+		padding: 11px 12px;
+	}
+
+	.weight-section .form-group {
+		max-width: none;
+	}
+
+	.estimate-result {
+		max-width: none;
+	}
+}
+
+@media (max-width: 480px) {
+	.misc-items-container {
+		padding: 10px;
+	}
+
+	.category-card {
+		padding: 16px;
+		border-radius: 11px;
+	}
+
+	.page-header h2 {
+		font-size: 1.25rem;
+	}
+
+	.page-header p {
+		font-size: 0.85rem;
+	}
+
+	.metal-buttons {
+		gap: 8px;
+	}
+
+	.metal-btn {
+		gap: 6px;
+		padding: 10px 8px;
+		font-size: 0.85rem;
+	}
+
+	.charge-type-group {
+		gap: 8px;
+	}
+
+	.charge-option {
+		gap: 6px;
+		padding: 10px 8px;
+		font-size: 0.83rem;
+	}
+
+	.settings-header {
+		gap: 10px;
+	}
+
+	.settings-actions {
+		flex-direction: column-reverse;
+	}
+
+		.settings-actions button {
+			width: 100%;
+		}
+
+	.estimate-actions {
+		width: 100%;
+	}
+
+	.btn-estimate {
+		width: 100%;
+	}
+
+	.estimate-result {
+		padding: 16px 13px;
+	}
+
+	.estimate-result-item {
+		align-items: flex-start;
+		gap: 8px;
+	}
+
+	.estimate-label {
+		font-size: 0.84rem;
+	}
+
+	.estimate-value {
+		font-size: 0.98rem;
+	}
+
+		.estimate-value.final {
+			font-size: 1.08rem;
+		}
+
+	.edit-dialog {
+		padding: 24px 18px;
+	}
+
+	.dialog-buttons {
+		flex-direction: column-reverse;
+	}
+
+		.dialog-buttons button {
+			width: 100%;
+		}
+}

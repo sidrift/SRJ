@@ -1,3 +1,5 @@
+using srj.Application.Dtos.Request.Items;
+using srj.Application.Dtos.Response.Items;
 using srj.Domain.Enums;
 using srj.Domain.Models;
 
@@ -14,4 +16,8 @@ public interface IItemCategoryService
     Task UpdateAsync(ItemCategory item);
 
     Task DeleteAsync(long id);
+
+    Task<MiscItemCategorySettingResponse?> GetMiscSettingsAsync(long categoryId);
+
+    Task<bool> SaveMiscSettingsAsync(long categoryId, UpdateMiscItemCategorySettingsRequest settings);
 }

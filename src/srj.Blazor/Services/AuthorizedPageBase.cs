@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Components;
 
 namespace srj.Blazor.Services;
@@ -10,16 +11,22 @@ public abstract class AuthorizedPageBase : ComponentBase
     [Inject]
     protected NavigationManager NavigationManager { get; set; } = default!;
 
-    protected override void OnInitialized()
-    {
-        var token = TokenService.GetToken();
+    protected bool IsAuthorized { get; private set; }
 
-        if (string.IsNullOrWhiteSpace(token))
+    protected override async Task OnInitializedAsync()
+    {
+        await TokenService.InitializeAsync();
+
+        if (await TokenService.IsExpiredAsync())
         {
-            NavigationManager.NavigateTo("/login", true);
+            await TokenService.ClearAsync();
+
+            NavigationManager.NavigateTo("/login", forceLoad: true);
             return;
         }
 
-        base.OnInitialized();
+        IsAuthorized = true;
+
+        await base.OnInitializedAsync();
     }
 }

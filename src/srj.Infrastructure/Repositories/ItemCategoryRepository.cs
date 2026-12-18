@@ -45,7 +45,6 @@ public class ItemCategoryRepository : IItemCategoryRepository
             .Include(x => x.MiscSettings)
             .ToListAsync();
     }
-
     public async Task<ItemCategory> CreateAsync(ItemCategory item)
     {
         if (string.IsNullOrWhiteSpace(item.Name))
@@ -57,10 +56,13 @@ public class ItemCategoryRepository : IItemCategoryRepository
 
         var fullName = prefix + normalizedName;
 
-        var exists = await _repo.ItemCategories.AnyAsync(x => x.Name.ToLower() == fullName.ToLower());
+        var exists = await _repo.ItemCategories.AnyAsync(x =>
+            x.Metal == item.Metal &&
+            x.IsMisc == item.IsMisc &&
+            x.Name.ToLower() == fullName.ToLower());
 
         if (exists)
-            throw new InvalidOperationException("Category already exists for this metal.");
+            throw new InvalidOperationException("Category already exists for this metal and category type.");
 
         item.Name = fullName;
 

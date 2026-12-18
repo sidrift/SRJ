@@ -450,7 +450,7 @@
     }
 
     // ==========================================
-    // TOP NOTIFICATION - AUTO DISMISS AFTER 2 SEC
+    // TOP NOTIFICATION - AUTO DISMISS AFTER 3 SEC
     // ==========================================
 
     private async Task ShowTopMessage(string message, string type = "success")
@@ -464,6 +464,9 @@
         _topMessageType = type;
 
         await InvokeAsync(StateHasChanged);
+
+        // Scroll to the top so the notification is visible.
+        await JS.InvokeVoidAsync("scrollToTop");
 
         try
         {
@@ -663,7 +666,6 @@
                 _canSave = false;
 
                 await LoadCategories(_selectedMetal);
-                await ScrollToTop();
 
                 await ShowTopMessage("Category created successfully.");
             }

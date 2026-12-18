@@ -221,7 +221,7 @@ namespace srj.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Metal", "Name")
+                    b.HasIndex("Metal", "Name", "IsMisc")
                         .IsUnique();
 
                     b.ToTable("ItemCategories");

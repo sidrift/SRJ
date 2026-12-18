@@ -21,9 +21,9 @@ public class ItemCategoryService : IItemCategoryService
         return await _categoryRepository.GetByIdAsync(id);
     }
 
-    public async Task<List<ItemCategory>> GetAllAsync(Metal? metal = null, string? name = null)
+    public async Task<List<ItemCategory>> GetAllAsync(Metal? metal = null, string? name = null, bool? isMisc = null)
     {
-        return await _categoryRepository.GetAllAsync(metal, name);
+        return await _categoryRepository.GetAllAsync(metal, name, isMisc);
     }
 
     public async Task<ItemCategory> CreateAsync(ItemCategory item)
@@ -32,6 +32,12 @@ public class ItemCategoryService : IItemCategoryService
         {
             throw new ArgumentException("Category name is required.");
         }
+
+        if (item.IsMisc && item.MiscSettings == null)
+            throw new ArgumentException("Miscellaneous settings are required.");
+
+        if (!item.IsMisc)
+            item.MiscSettings = null;
 
         return await _categoryRepository.CreateAsync(item);
     }

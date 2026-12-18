@@ -17,26 +17,32 @@ public class ItemCategoryRepository : IItemCategoryRepository
 
     public async Task<ItemCategory?> GetByIdAsync(long id)
     {
-        return await _repo.ItemCategories.FirstOrDefaultAsync(i => i.Id == id);
+        return await _repo.ItemCategories.Include(i => i.MiscSettings).FirstOrDefaultAsync(i => i.Id == id);
     }
 
-    public async Task<List<ItemCategory>> GetAllAsync(Metal? metal = null, string? name = null)
+    public async Task<List<ItemCategory>> GetAllAsync(Metal? metal = null, string? name = null, bool? isMisc = null)
     {
         var query = _repo.ItemCategories.AsQueryable();
 
         if (metal.HasValue)
-        {
             query = query.Where(x => x.Metal == metal.Value);
-        }
 
         if (!string.IsNullOrWhiteSpace(name))
         {
             name = name.Trim();
-
             query = query.Where(x => x.Name.ToLower().Contains(name.ToLower()));
         }
 
-        return await query.OrderBy(x => x.Metal).ThenBy(x => x.Name).ToListAsync();
+        if (isMisc.HasValue)
+        {
+            query = query.Where(x => x.IsMisc == isMisc.Value);
+        }
+
+        return await query
+            .OrderBy(x => x.Metal)
+            .ThenBy(x => x.Name)
+            .Include(x => x.MiscSettings)
+            .ToListAsync();
     }
 
     public async Task<ItemCategory> CreateAsync(ItemCategory item)

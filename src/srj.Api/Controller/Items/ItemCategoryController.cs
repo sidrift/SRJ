@@ -18,33 +18,37 @@ public class ItemCategoryController : ControllerBase
         _service = service;
     }
 
-    [HttpGet]
-    public async Task<ActionResult<List<ItemCategoryResponse>>> GetAll([FromQuery] Metal? metal, [FromQuery] string? name)
+    private static ItemCategoryResponse MapResponse(ItemCategory item)
     {
-        var items = await _service.GetAllAsync(metal, name);
-
-        var response = items.Select(x => new ItemCategoryResponse
+        return new ItemCategoryResponse
         {
-            Id = x.Id,
-            Name = x.Name,
-            Metal = x.Metal
-        }).ToList();
+            Id = item.Id,
+            Name = item.Name,
+            Metal = item.Metal,
+            IsMisc = item.IsMisc,
+            MiscSettings = MapMiscSettings(item.MiscSettings)
+        };
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<List<ItemCategoryResponse>>> GetAll([FromQuery] Metal? metal, [FromQuery] string? name, [FromQuery] bool? isMisc)
+    {
+        var items = await _service.GetAllAsync(metal, name, isMisc);
+
+        var response = items.Select(MapResponse).ToList();
 
         return Ok(response);
     }
+
     [HttpGet("{id:long}")]
     public async Task<ActionResult<ItemCategoryResponse>> GetById(long id)
     {
         var item = await _service.GetByIdAsync(id);
 
-        if (item == null) return NotFound();
+        if (item == null)
+            return NotFound();
 
-        return Ok(new ItemCategoryResponse
-        {
-            Id = item.Id,
-            Name = item.Name,
-            Metal = item.Metal
-        });
+        return Ok(MapResponse(item));
     }
 
     [HttpPost]
@@ -55,17 +59,27 @@ public class ItemCategoryController : ControllerBase
             var item = new ItemCategory
             {
                 Name = request.Name,
-                Metal = request.Metal
+                Metal = request.Metal,
+                IsMisc = request.IsMisc,
+                MiscSettings = null
             };
+
+            if (request.IsMisc)
+            {
+                item.MiscSettings = new MiscItemCategorySettings
+                {
+                    PurityInPercentage = request.Metal == Metal.Gold ? 91.6m : 92.0m,
+                    MakingChargeType = null,
+                    MakingChargePercentage = null,
+                    MakingChargeWeight = null,
+                    HallMarkCharge = 0m,
+                    SilverMakingChargePerGram = null
+                };
+            }
 
             var created = await _service.CreateAsync(item);
 
-            var response = new ItemCategoryResponse
-            {
-                Id = created.Id,
-                Name = created.Name,
-                Metal = created.Metal
-            };
+            var response = MapResponse(created);
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -104,6 +118,7 @@ public class ItemCategoryController : ControllerBase
             Id = id,
             Name = request.Name
         };
+
         await _service.UpdateAsync(item);
 
         return Ok();
@@ -132,5 +147,23 @@ public class ItemCategoryController : ControllerBase
                 message = ex.Message
             });
         }
+    }
+
+    private static MiscItemCategorySettingResponse? MapMiscSettings(MiscItemCategorySettings? settings)
+    {
+        if (settings == null)
+            return null;
+
+        return new MiscItemCategorySettingResponse
+        {
+            Id = settings.Id,
+            ItemCategoryId = settings.ItemCategoryId,
+            PurityInPercentage = settings.PurityInPercentage,
+            MakingChargeType = settings.MakingChargeType,
+            MakingChargePercentage = settings.MakingChargePercentage,
+            MakingChargeWeight = settings.MakingChargeWeight,
+            HallMarkCharge = settings.HallMarkCharge,
+            SilverMakingChargePerGram = settings.SilverMakingChargePerGram
+        };
     }
 }

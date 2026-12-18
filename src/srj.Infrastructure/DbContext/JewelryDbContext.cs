@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using srj.Domain.Models;
@@ -11,6 +12,7 @@ public class JewelryDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<JewelryItem> JewelryItems { get; set; }
     public DbSet<ItemCategory> ItemCategories { get; set; }
+    public DbSet<MiscItemCategorySettings> MiscItemCategorySettings { get; set; }
     public DbSet<GoldPrice> GoldPrices { get; set; }
     public DbSet<SilverPrice> SilverPrices { get; set; }
     public DbSet<OutboxMessage> OutboxMessages { get; set; }
@@ -31,7 +33,25 @@ public class JewelryDbContext : IdentityDbContext<ApplicationUser>
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Name).HasMaxLength(30).IsRequired();
             entity.Property(e => e.Metal).HasConversion<string>().HasMaxLength(10);
+            entity.Property(e => e.IsMisc).HasDefaultValue(false);
             entity.HasIndex(e => new { e.Metal, e.Name }).IsUnique();
+            entity.HasOne(e => e.MiscSettings)
+                .WithOne(e => e.ItemCategory)
+                .HasForeignKey<MiscItemCategorySettings>(e => e.ItemCategoryId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // --------------------------
+        // Misc Item Category Settings
+        // --------------------------
+        modelBuilder.Entity<MiscItemCategorySettings>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.ItemCategoryId).IsUnique();
+            entity.Property(e => e.PurityInPercentage).HasColumnType("decimal(5,2)");
+            entity.Property(e => e.MakingChargePercentage).HasColumnType("decimal(10,2)");
+            entity.Property(e => e.MakingChargeWeight).HasColumnType("decimal(10,2)");
+            entity.Property(e => e.HallMarkCharge).HasColumnType("decimal(10,2)");
         });
 
         // --------------------------

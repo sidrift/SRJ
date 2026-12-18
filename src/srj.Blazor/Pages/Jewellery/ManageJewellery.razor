@@ -706,20 +706,6 @@
 
     private bool IsSilver => string.Equals(_metal, "Silver", StringComparison.OrdinalIgnoreCase);
 
-    private async Task LoadCategories(string metal)
-    {
-        try
-        {
-            _categories = await Http.GetFromJsonAsync<List<CategoryDto>>(
-                              $"item-categories?metal={Uri.EscapeDataString(metal)}") ??
-                          new List<CategoryDto>();
-        }
-        catch
-        {
-            _categories = new List<CategoryDto>();
-        }
-    }
-
     private void CloseErrorDialog()
     {
         _showErrorDialog = false;
@@ -807,8 +793,6 @@
             }
 
             _metal = response.Metal;
-
-            await LoadCategories(_metal);
 
             if (_metal.Equals("Gold", StringComparison.OrdinalIgnoreCase))
             {

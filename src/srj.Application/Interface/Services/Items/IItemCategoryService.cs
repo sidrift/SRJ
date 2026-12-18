@@ -7,7 +7,7 @@ public interface IItemCategoryService
 {
     Task<ItemCategory?> GetByIdAsync(long id);
 
-    Task<List<ItemCategory>> GetAllAsync(Metal? metal = null, string? name = null);
+    Task<List<ItemCategory>> GetAllAsync(Metal? metal = null, string? name = null, bool? isMisc = null);
 
     Task<ItemCategory> CreateAsync(ItemCategory item);
 

@@ -303,13 +303,26 @@
 		}
 
 .category-name-cell {
-	white-space: normal;
-	overflow-wrap: anywhere;
-	word-break: normal;
+	white-space: nowrap;
+	overflow: hidden;
 }
 
-	.category-name-cell strong {
-		display: block;
+.category-name-scroll {
+	width: 100%;
+	overflow-x: auto;
+	overflow-y: hidden;
+	white-space: nowrap;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: none;
+}
+
+	.category-name-scroll::-webkit-scrollbar {
+		display: none;
+	}
+
+	.category-name-scroll strong {
+		display: inline-block;
+		white-space: nowrap;
 		line-height: 1.5;
 	}
 

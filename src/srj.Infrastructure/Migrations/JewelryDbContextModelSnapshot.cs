@@ -204,6 +204,11 @@ namespace srj.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<bool>("IsMisc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Metal")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -295,6 +300,43 @@ namespace srj.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("JewelryItems");
+                });
+
+            modelBuilder.Entity("srj.Domain.Models.MiscItemCategorySettings", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal?>("HallMarkCharge")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<long>("ItemCategoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal?>("MakingChargePercentage")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int?>("MakingChargeType")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("MakingChargeWeight")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("PurityInPercentage")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("SilverMakingChargePerGram")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemCategoryId")
+                        .IsUnique();
+
+                    b.ToTable("MiscItemCategorySettings");
                 });
 
             modelBuilder.Entity("srj.Domain.Models.OutboxMessage", b =>
@@ -585,6 +627,17 @@ namespace srj.Infrastructure.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("srj.Domain.Models.MiscItemCategorySettings", b =>
+                {
+                    b.HasOne("srj.Domain.Models.ItemCategory", "ItemCategory")
+                        .WithOne("MiscSettings")
+                        .HasForeignKey("srj.Domain.Models.MiscItemCategorySettings", "ItemCategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ItemCategory");
+                });
+
             modelBuilder.Entity("srj.Domain.Models.PrintJob", b =>
                 {
                     b.HasOne("srj.Domain.Models.JewelryItem", null)
@@ -592,6 +645,11 @@ namespace srj.Infrastructure.Migrations
                         .HasForeignKey("JewelryItemId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("srj.Domain.Models.ItemCategory", b =>
+                {
+                    b.Navigation("MiscSettings");
                 });
 #pragma warning restore 612, 618
         }

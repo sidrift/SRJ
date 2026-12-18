@@ -286,7 +286,7 @@
 
 		try
 		{
-			_categories = await Http.GetFromJsonAsync<List<CategoryDto>>("item-categories?metal=1") ??
+			_categories = await Http.GetFromJsonAsync<List<CategoryDto>>("item-categories?metal=1&isMisc=false") ??
 						  new List<CategoryDto>();
 		}
 		catch

@@ -9,141 +9,182 @@
 <PageTitle>Item Categories</PageTitle>
 
 <HeadContent>
-	<link href = "css/item-category.css" rel = "stylesheet" />
+    <link href="css/item-category.css" rel="stylesheet" />
 </HeadContent>
 
 <div class="item-category-container">
-    @if (!string.IsNullOrWhiteSpace(_successMessage))
+
+    @* TOP NOTIFICATION *@
+    @if (!string.IsNullOrWhiteSpace(_topMessage))
     {
-        <div class="alert alert-success">
-            <i class="bi bi-check-circle-fill">
-            </i>
-            @_successMessage
+        <div class="alert alert-@_topMessageType">
+            @if (_topMessageType == "success")
+            {
+                <i class="bi bi-check-circle-fill"></i>
+            }
+            else
+            {
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            }
+            @_topMessage
         </div>
     }
 
-    @if (!string.IsNullOrWhiteSpace(_errorMessage))
-    {
-        <div class="alert alert-danger">
-            <i class="bi bi-exclamation-triangle-fill">
-            </i>
-            @_errorMessage
-        </div>
-    }
     <!-- HEADER -->
     <div class="page-header">
         <h2>
-            <i class="bi bi-tags-fill">
-            </i>
+            <i class="bi bi-tags-fill"></i>
             Item Categories
         </h2>
+
+        <div class="category-mode-switch" role="group" aria-label="Category type">
+            <button type="button"
+                    class="mode-btn @(!_isMiscMode ? "normal-active" : "")"
+                    aria-pressed="@(!_isMiscMode)"
+                    @onclick="SwitchToNormal">
+                <i class="bi bi-tags-fill"></i>
+                Normal
+            </button>
+
+            <button type="button"
+                    class="mode-btn @(_isMiscMode ? "misc-active" : "")"
+                    aria-pressed="@_isMiscMode"
+                    @onclick="SwitchToMisc">
+                <i class="bi bi-box-seam-fill"></i>
+                Misc
+            </button>
+        </div>
     </div>
+
     <!-- ADD CATEGORY -->
-    <div class="category-card @(_model.Metal == 1 ? " gold-theme" : "silver-theme")">
+    <div class="category-card @(_model.Metal == 1 ? "gold-theme" : "silver-theme")">
         <h4>
-            <i class="bi @(" bi-plus-circle-fill")">
-            </i>
-            Add @(_model.Metal == 1 ? "Gold" : "Silver") Category
+            <i class="bi bi-plus-circle-fill"></i>
+            Add @(_model.Metal == 1 ? "Gold" : "Silver")
+            @(_isMiscMode ? "Misc" : "") Category
         </h4>
+
         <div class="metal-selection">
             <label class="section-label">
                 Select Metal
             </label>
+
             <div class="metal-buttons">
-                <button type="button" class="metal-btn gold @(_model.Metal == 1 ? " selected" : "")" @onclick="SelectGold">
-                    <i class="bi bi-coin">
-                    </i>
+                <button type="button"
+                        class="metal-btn gold @(_model.Metal == 1 ? "selected" : "")"
+                        @onclick="SelectGold">
+                    <i class="bi bi-coin"></i>
                     Gold
                 </button>
-                <button type="button" class="metal-btn silver @(_model.Metal == 2 ? " selected" : "")" @onclick="SelectSilver">
-                    <i class="bi bi-circle-half">
-                    </i>
+
+                <button type="button"
+                        class="metal-btn silver @(_model.Metal == 2 ? "selected" : "")"
+                        @onclick="SelectSilver">
+                    <i class="bi bi-circle-half"></i>
                     Silver
                 </button>
             </div>
         </div>
+
         <div class="form-check remember-choice mt-3">
-            <input class="form-check-input" type="checkbox" id="rememberChoice" @bind="_rememberSelection" />
+            <input class="form-check-input"
+                   type="checkbox"
+                   id="rememberChoice"
+                   @bind="_rememberSelection" />
+
             <label class="form-check-label" for="rememberChoice">
                 Remember selected metal for next category
             </label>
         </div>
+
         <div class="mt-4">
             <label class="form-label">
                 Category Name
             </label>
+
             <div class="input-group category-name-input">
                 <span class="input-group-text">
                     @(_model.Metal == 1 ? "G -" : "S -")
                 </span>
-                <input class="form-control" placeholder="Enter category name..." value="@_model.Name" @oninput="OnNameChanged" />
+
+                <input class="form-control"
+                       placeholder="Enter category name..."
+                       value="@_model.Name"
+                       @oninput="OnNameChanged" />
             </div>
         </div>
+
         <div class="mt-4">
-            <button class="btn-save" disabled="@(!_canSave || _saving)" @onclick="SaveCategory">
+            <button class="btn-save"
+                    disabled="@(!_canSave || _saving)"
+                    @onclick="SaveCategory">
+
                 @if (_saving)
                 {
-                    <span class="spinner-border spinner-border-sm me-2">
-                    </span>
+                    <span class="spinner-border spinner-border-sm me-2"></span>
                 }
                 else
                 {
-                    <i class="bi bi-check-circle-fill me-2">
-                    </i>
+                    <i class="bi bi-check-circle-fill me-2"></i>
                 }
 
                 Save Category
             </button>
         </div>
     </div>
+
     <!-- CATEGORY LIST -->
     <div class="category-card mt-4">
         <div class="category-header-row">
             <div class="category-title">
                 <h4 class="mb-0">
-                    <i class="bi bi-list-ul">
-                    </i>
-                    Existing Categories
+                    <i class="bi bi-list-ul"></i>
+                    @(_isMiscMode ? "Misc " : "")Categories
                 </h4>
             </div>
+
             <div class="category-toolbar">
                 @if (_loading)
                 {
-                    <span class="spinner-border spinner-border-sm">
-                    </span>
+                    <span class="spinner-border spinner-border-sm"></span>
                 }
+
                 <div class="category-search">
-                    <i class="bi bi-search">
-                    </i>
-                    <input class="form-control" placeholder="Search category..." value="@_search" autocomplete="off" @oninput="OnSearchChanged" />
+                    <i class="bi bi-search"></i>
+
+                    <input class="form-control"
+                           placeholder="Search category..."
+                           value="@_search"
+                           autocomplete="off"
+                           @oninput="OnSearchChanged" />
                 </div>
+
                 <div class="filter-buttons">
-                    <button class="filter-btn @(_selectedMetal == null ? " active" : "")" @onclick="() =>
-                            ChangeFilter(null)">
-<i class="bi bi-grid">
-                        </i>
+                    <button class="filter-btn @(_selectedMetal == null ? "active" : "")"
+                            @onclick="() => ChangeFilter(null)">
+                        <i class="bi bi-grid"></i>
                         All
                     </button>
-                    <button class="filter-btn gold @(_selectedMetal == 1 ? " active" : "")" @onclick="() =>
-                            ChangeFilter(1)">
-<i class="bi bi-coin">
-                        </i>
+
+                    <button class="filter-btn gold @(_selectedMetal == 1 ? "active" : "")"
+                            @onclick="() => ChangeFilter(1)">
+                        <i class="bi bi-coin"></i>
                         Gold
                     </button>
-                    <button class="filter-btn silver @(_selectedMetal == 2 ? " active" : "")" @onclick="() =>
-                            ChangeFilter(2)">
-<i class="bi bi-circle-half">
-                        </i>
+
+                    <button class="filter-btn silver @(_selectedMetal == 2 ? "active" : "")"
+                            @onclick="() => ChangeFilter(2)">
+                        <i class="bi bi-circle-half"></i>
                         Silver
                     </button>
                 </div>
             </div>
         </div>
+
         @if (!_loading && !_categories.Any())
         {
             <div class="text-center text-muted py-5">
-                <i class="bi bi-inbox fs-1">
-                </i>
+                <i class="bi bi-inbox fs-1"></i>
                 <div>
                     No categories found.
                 </div>
@@ -159,7 +200,7 @@
                         <th class="category-actions-cell">Actions</th>
                     </tr>
                 </thead>
-               
+
                 <tbody>
                     @foreach (var category in _categories)
                     {
@@ -169,9 +210,11 @@
                                     <i class="bi @(category.Metal == 1 ? "bi-coin" : "bi-circle-half")"></i>
                                 </span>
                             </td>
+
                             <td class="category-name-cell">
                                 <strong>@category.Name</strong>
                             </td>
+
                             <td class="category-actions-cell">
                                 <button class="btn-action @(category.Metal == 1 ? "btn-edit-gold" : "btn-edit-silver")"
                                         title="Edit"
@@ -188,15 +231,17 @@
                         </tr>
                     }
                 </tbody>
-
             </table>
         }
     </div>
-    
+
+    <!-- EDIT DIALOG -->
     @if (_showEditDialog)
     {
         <div class="dialog-overlay" @onclick="CancelEdit">
-            <div class="edit-dialog @(_categoryToEdit?.Metal == 1 ? "gold-theme" : "silver-theme")">
+            <div class="edit-dialog @(_categoryToEdit?.Metal == 1 ? "gold-theme" : "silver-theme")"
+                 @onclick:stopPropagation="true">
+
                 <div class="edit-icon">
                     <i class="bi bi-pencil-fill"></i>
                 </div>
@@ -249,8 +294,8 @@
 
                     <button class="btn-edit-confirm @(_categoryToEdit?.Metal == 1 ? "gold" : "silver")"
                             disabled="@(_editSaving ||
-                            string.IsNullOrWhiteSpace(_editName) ||
-                            string.Equals(_editName.Trim(), _originalEditName, StringComparison.Ordinal))"
+                                string.IsNullOrWhiteSpace(_editName) ||
+                                string.Equals(_editName.Trim(), _originalEditName, StringComparison.Ordinal))"
                             @onclick="Update">
 
                         @if (_editSaving)
@@ -268,44 +313,85 @@
             </div>
         </div>
     }
+
+    <!-- DELETE DIALOG -->
     @if (_showDeleteDialog)
     {
         <div class="dialog-overlay">
             <div class="delete-dialog">
                 <div class="delete-icon">
-                    <i class="bi bi-trash-fill">
-                    </i>
+                    <i class="bi bi-trash-fill"></i>
                 </div>
-                <h4>
-                    Delete Category?
-                </h4>
+
+                <h4>Delete Category?</h4>
+
                 <p>
                     Are you sure you want to delete this category?
                 </p>
+
                 <div class="delete-summary">
                     <strong>
                         @_categoryToDelete?.Name
                     </strong>
-                    <span class="metal-badge @(_categoryToDelete?.Metal == 1 ? " gold" : "silver")">
+
+                    <span class="metal-badge @(_categoryToDelete?.Metal == 1 ? "gold" : "silver")">
                         @(_categoryToDelete?.Metal == 1 ? "Gold" : "Silver")
                     </span>
                 </div>
+
                 @if (!string.IsNullOrWhiteSpace(_deleteDialogError))
                 {
                     <div class="alert alert-danger mt-3">
-                        <i class="bi bi-exclamation-triangle-fill me-2">
-                        </i>
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
                         @_deleteDialogError
                     </div>
                 }
+
                 <div class="dialog-buttons">
                     <button class="btn-cancel" @onclick="CancelDelete">
                         Cancel
                     </button>
+
                     <button class="btn-delete-confirm" @onclick="ConfirmDelete">
-                        <i class="bi bi-trash-fill me-2">
-                        </i>
+                        <i class="bi bi-trash-fill me-2"></i>
                         Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- MISC WARNING DIALOG -->
+    @if (_showMiscWarningDialog)
+    {
+        <div class="dialog-overlay">
+            <div class="edit-dialog misc-warning-dialog">
+                <div class="edit-icon misc-warning-icon">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+
+                <h4>Switch to Misc Categories?</h4>
+
+                <p>
+                    You are switching to Misc Category mode.
+                </p>
+
+                <p class="misc-warning-message">
+                    <strong>Jewellery cannot be added to Misc categories.</strong>
+                    Misc categories are managed separately from normal jewellery categories.
+                </p>
+
+                <div class="dialog-buttons">
+                    <button type="button"
+                            class="btn-cancel"
+                            @onclick="CancelMiscMode">
+                        Cancel
+                    </button>
+
+                    <button type="button"
+                            class="btn-edit-confirm misc-confirm-btn"
+                            @onclick="ConfirmMiscMode">
+                        Continue
                     </button>
                 </div>
             </div>
@@ -313,52 +399,42 @@
     }
 </div>
 
-
-@code 
+@code
 {
     private List<ItemCategoryDto> _categories = new();
 
     private ItemCategoryRequest _model = new() { Metal = 1 };
 
     private bool _loading;
-
+    private bool _isMiscMode;
+    private bool _showMiscWarningDialog;
     private bool _saving;
-
     private bool _rememberSelection;
-
-    private string? _successMessage;
-
-    private string? _errorMessage;
-
-    private bool _showSuccessDialog;
 
     private string _search = "";
 
     private CancellationTokenSource? _searchDebounce;
-
     private CancellationTokenSource? _loadCancellation;
 
     private int? _selectedMetal;
 
     private bool _showDeleteDialog;
-
     private ItemCategoryDto? _categoryToDelete;
-
     private string? _deleteDialogError;
 
     private bool _canSave;
 
     private bool _showEditDialog;
-
     private bool _editSaving;
-
     private string _editName = string.Empty;
-
     private string? _editDialogError;
-
     private ItemCategoryDto? _categoryToEdit;
-
     private string _originalEditName = string.Empty;
+
+    // TOP NOTIFICATION
+    private string? _topMessage;
+    private string _topMessageType = "success";
+    private CancellationTokenSource? _messageCts;
 
     protected override async Task OnInitializedAsync()
     {
@@ -371,6 +447,85 @@
         await JS.InvokeVoidAsync("scrollToTop");
     }
 
+    // ==========================================
+    // TOP NOTIFICATION - AUTO DISMISS AFTER 2 SEC
+    // ==========================================
+
+    private async Task ShowTopMessage(string message, string type = "success")
+    {
+        _messageCts?.Cancel();
+
+        var cts = new CancellationTokenSource();
+        _messageCts = cts;
+
+        _topMessage = message;
+        _topMessageType = type;
+
+        await InvokeAsync(StateHasChanged);
+
+        try
+        {
+            await Task.Delay(2000, cts.Token);
+
+            if (_messageCts == cts)
+            {
+                _topMessage = null;
+                _messageCts = null;
+
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (TaskCanceledException)
+        {
+            // A newer notification has replaced this one.
+        }
+        finally
+        {
+            cts.Dispose();
+        }
+    }
+
+    // ==========================================
+    // CATEGORY MODE
+    // ==========================================
+
+    private void SwitchToMisc()
+    {
+        if (_isMiscMode || _showMiscWarningDialog)
+            return;
+
+        _showMiscWarningDialog = true;
+    }
+
+    private void CancelMiscMode()
+    {
+        _showMiscWarningDialog = false;
+    }
+
+    private async Task ConfirmMiscMode()
+    {
+        _showMiscWarningDialog = false;
+        _isMiscMode = true;
+        _selectedMetal = null;
+
+        await LoadCategories();
+    }
+
+    private async Task SwitchToNormal()
+    {
+        if (!_isMiscMode)
+            return;
+
+        _isMiscMode = false;
+        _selectedMetal = null;
+
+        await LoadCategories();
+    }
+
+    // ==========================================
+    // LOAD CATEGORIES
+    // ==========================================
+
     private async Task LoadCategories(int? metal = null)
     {
         _loadCancellation?.Cancel();
@@ -381,11 +536,12 @@
 
         _loading = true;
 
-        _errorMessage = null;
-
         try
         {
-            var queryParams = new List<string>();
+            var queryParams = new List<string>
+            {
+                $"isMisc={_isMiscMode.ToString().ToLowerInvariant()}"
+            };
 
             if (metal.HasValue)
             {
@@ -397,12 +553,7 @@
                 queryParams.Add($"name={Uri.EscapeDataString(_search)}");
             }
 
-            var url = "item-categories";
-
-            if (queryParams.Any())
-            {
-                url += "?" + string.Join("&", queryParams);
-            }
+            var url = "item-categories?" + string.Join("&", queryParams);
 
             var result = await Http.GetFromJsonAsync<List<ItemCategoryDto>>(url, token);
 
@@ -416,7 +567,10 @@
         }
         catch
         {
-            _errorMessage = "Unable to load categories.";
+            if (!token.IsCancellationRequested)
+            {
+                await ShowTopMessage("Unable to load categories.", "danger");
+            }
         }
         finally
         {
@@ -426,6 +580,10 @@
             }
         }
     }
+
+    // ==========================================
+    // CATEGORY INPUT
+    // ==========================================
 
     private void OnNameChanged(ChangeEventArgs e)
     {
@@ -470,16 +628,15 @@
         _model.Metal = 2;
     }
 
+    // ==========================================
+    // CREATE CATEGORY
+    // ==========================================
+
     private async Task SaveCategory()
     {
-        _errorMessage = null;
-
-        _successMessage = null;
-
         if (string.IsNullOrWhiteSpace(_model.Name))
         {
-            _errorMessage = "Category name is required.";
-
+            await ShowTopMessage("Category name is required.", "danger");
             return;
         }
 
@@ -487,31 +644,39 @@
 
         try
         {
+            _model.IsMisc = _isMiscMode;
+
             var response = await Http.PostAsJsonAsync("item-categories", _model);
 
             if (response.IsSuccessStatusCode)
             {
-                _successMessage = "Category created successfully.";
-
                 var selectedMetal = _model.Metal;
 
-                _model = new ItemCategoryRequest { Metal = _rememberSelection ? selectedMetal : 1 };
+                _model = new ItemCategoryRequest
+                {
+                    Metal = _rememberSelection ? selectedMetal : 1,
+                    IsMisc = _isMiscMode
+                };
 
                 _canSave = false;
 
                 await LoadCategories(_selectedMetal);
                 await ScrollToTop();
+
+                await ShowTopMessage("Category created successfully.");
             }
             else
             {
                 var error = await response.Content.ReadFromJsonAsync<ApiErrorResponse>();
 
-                _errorMessage = error?.Message ?? "Unable to create category.";
+                await ShowTopMessage(
+                    error?.Message ?? "Unable to create category.",
+                    "danger");
             }
         }
         catch
         {
-            _errorMessage = "Unable to save category.";
+            await ShowTopMessage("Unable to save category.", "danger");
         }
         finally
         {
@@ -519,7 +684,10 @@
         }
     }
 
-    
+    // ==========================================
+    // EDIT CATEGORY
+    // ==========================================
+
     private void Edit(ItemCategoryDto category)
     {
         _categoryToEdit = category;
@@ -577,10 +745,10 @@
                 _categoryToEdit = null;
                 _editName = string.Empty;
 
-                _successMessage = "Category updated successfully.";
-
                 await LoadCategories(_selectedMetal);
                 await ScrollToTop();
+
+                await ShowTopMessage("Category updated successfully.");
             }
             else
             {
@@ -599,6 +767,9 @@
         }
     }
 
+    // ==========================================
+    // DELETE CATEGORY
+    // ==========================================
 
     private void Delete(ItemCategoryDto category)
     {
@@ -616,24 +787,24 @@
 
         try
         {
-            var response = await Http.DeleteAsync($"item-categories/{_categoryToDelete.Id}");
+            var response = await Http.DeleteAsync(
+                $"item-categories/{_categoryToDelete.Id}");
 
             if (response.IsSuccessStatusCode)
             {
-                _successMessage = "Category deleted successfully.";
-
                 _showDeleteDialog = false;
-
                 _categoryToDelete = null;
 
                 await LoadCategories(_selectedMetal);
                 await ScrollToTop();
+
+                await ShowTopMessage("Category deleted successfully.");
             }
             else
             {
                 var apiError = await response.Content.ReadFromJsonAsync<ApiErrorResponse>();
 
-                _deleteDialogError = apiError?.Message;
+                _deleteDialogError = apiError?.Message ?? "Unable to delete category.";
             }
         }
         catch
@@ -651,6 +822,10 @@
         _deleteDialogError = null;
     }
 
+    // ==========================================
+    // DTOs
+    // ==========================================
+
     public class ItemCategoryDto
     {
         public int Id { get; set; }
@@ -658,6 +833,8 @@
         public string Name { get; set; } = string.Empty;
 
         public int Metal { get; set; }
+
+        public bool IsMisc { get; set; }
 
         public bool IsEditing { get; set; }
 
@@ -669,6 +846,8 @@
         public string Name { get; set; } = string.Empty;
 
         public int Metal { get; set; }
+
+        public bool IsMisc { get; set; }
     }
 
     public class ApiErrorResponse

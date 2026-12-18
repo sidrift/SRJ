@@ -10,4 +10,7 @@ public class CreateItemCategoryRequest
 
     [EnumDataType(typeof(Metal))]
     public Metal Metal { get; set; }
+
+    [Required]
+    public bool IsMisc { get; set; } = false;
 }

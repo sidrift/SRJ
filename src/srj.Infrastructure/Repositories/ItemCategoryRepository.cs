@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using srj.Application.Dtos.Request.Items;
 using srj.Application.Interface.Repository;
 using srj.Domain.Enums;
 using srj.Domain.Models;
@@ -95,6 +96,47 @@ public class ItemCategoryRepository : IItemCategoryRepository
             throw new KeyNotFoundException($"Item category with ID {id} was not found.");
 
         _repo.ItemCategories.Remove(item);
+
+        await _repo.SaveChangesAsync();
+    }
+
+    public async Task UpdateMiscSettingsAsync(long categoryId, UpdateMiscItemCategorySettingsRequest settings)
+    {
+        var category = await _repo.ItemCategories.Include(x => x.MiscSettings).FirstOrDefaultAsync(x => x.Id == categoryId);
+
+        if (category == null)
+            throw new KeyNotFoundException("Category not found.");
+
+        if (!category.IsMisc)
+            throw new InvalidOperationException("Settings can only be updated for miscellaneous categories.");
+
+        if (category.MiscSettings == null)
+        {
+            category.MiscSettings = new MiscItemCategorySettings
+            {
+                ItemCategoryId = category.Id
+            };
+        }
+
+        var miscSettings = category.MiscSettings;
+        miscSettings.PurityInPercentage = settings.PurityInPercentage;
+
+        if (category.Metal == Metal.Gold)
+        {
+            miscSettings.MakingChargeType = settings.MakingChargeType;
+            miscSettings.MakingChargePercentage = settings.MakingChargePercentage;
+            miscSettings.MakingChargeWeight = settings.MakingChargeWeight;
+            miscSettings.HallMarkCharge = settings.HallMarkCharge;
+            miscSettings.SilverMakingChargePerGram = null;
+        }
+        else if (category.Metal == Metal.Silver)
+        {
+            miscSettings.MakingChargeType = null;
+            miscSettings.MakingChargePercentage = null;
+            miscSettings.MakingChargeWeight = null;
+            miscSettings.HallMarkCharge = 0;
+            miscSettings.SilverMakingChargePerGram = settings.SilverMakingChargePerGram;
+        }
 
         await _repo.SaveChangesAsync();
     }

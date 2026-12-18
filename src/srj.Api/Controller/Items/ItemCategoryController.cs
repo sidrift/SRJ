@@ -13,9 +13,12 @@ public class ItemCategoryController : ControllerBase
 {
     private readonly IItemCategoryService _service;
 
-    public ItemCategoryController(IItemCategoryService service)
+    private readonly IMiscItemPriceEstimationService _miscService;
+
+    public ItemCategoryController(IItemCategoryService service, IMiscItemPriceEstimationService miscService)
     {
         _service = service;
+        _miscService = miscService;
     }
 
     private static ItemCategoryResponse MapResponse(ItemCategory item)
@@ -146,6 +149,54 @@ public class ItemCategoryController : ControllerBase
             {
                 message = ex.Message
             });
+        }
+    }
+
+    [HttpGet("{id:long}/misc-settings")]
+    public async Task<IActionResult> GetMiscSettings(long id)
+    {
+        var settings = await _service.GetMiscSettingsAsync(id);
+
+        if (settings == null)
+            return NotFound("Misc category settings not found.");
+
+        return Ok(settings);
+    }
+
+    [HttpPut("{id:long}/misc-settings")]
+    public async Task<IActionResult> UpdateMiscSettings(long id, [FromBody] UpdateMiscItemCategorySettingsRequest request)
+    {
+        var updated = await _service.SaveMiscSettingsAsync(id, request);
+
+        if (!updated)
+            return NotFound("Misc category not found.");
+
+        return Ok(new
+        {
+            message = "Misc category settings saved successfully."
+        });
+    }
+
+    [HttpPost("misc-price-estimate")]
+    public async Task<IActionResult> EstimateMiscItemPrice([FromBody] MiscItemPriceEstimateRequest request)
+    {
+        try
+        {
+            var result = await _miscService.EstimateAsync(request);
+
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
         }
     }
 

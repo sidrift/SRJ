@@ -59,8 +59,7 @@ public class GoldJewelryCalculationService : IGoldJewelryCalculationService
         // Chargeable gold weight.
         var totalChargeableGoldWeight = netGoldWeight + makingChargeWeight;
 
-        var goldAmount = Math.Round(
-            totalChargeableGoldWeight * goldRatePerGram, 2);
+        var goldAmount = Math.Round(totalChargeableGoldWeight * goldRatePerGram, 2);
 
         var stoneAmount = item.HasStones
             ? item.StonePrice ?? 0m

@@ -150,6 +150,7 @@ builder.Services.AddScoped<IItemCategoryRepository, ItemCategoryRepository>();
 builder.Services.AddScoped<IGoldRateRepository, GoldRateRepository>();
 builder.Services.AddScoped<ISilverRateRepository, SilverRateRepository>();
 builder.Services.AddScoped<IItemCategoryService, ItemCategoryService>();
+builder.Services.AddScoped<IMiscItemPriceEstimationService, MiscItemPriceEstimationService>();
 builder.Services.AddScoped<IJewelryQueryService, JewelryQueryService>();
 builder.Services.AddScoped<IGoldJewelryItemService, GoldJewelryItemService>();
 builder.Services.AddScoped<ISilverJewelryItemService, SilverJewelryItemService>();
